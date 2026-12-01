@@ -1,14 +1,24 @@
 import type { ImageMetadata } from "astro";
 import productData from "./products.json";
 
+export interface MeshPhotoSpec {
+  file: string;
+  label: string;
+  /** Where the measurement starts and ends on the photo, in pixels: the centers of two wires */
+  from: [number, number];
+  to: [number, number];
+}
+
 export interface MeshSpec {
   shape: "square" | "diamond";
-  /** Clear opening in inches: [width, height] */
+  /** Mesh size in inches, center to center of the wires: [width, height] */
   opening: [number, number];
-  /** Wire diameter in inches */
+  /** Wire thickness in the drawing, in inches. Type 333 is drawn heavier so it stands out. */
   wire: number;
   woven: boolean;
   caption: string;
+  /** Shown instead of the drawing */
+  photo?: MeshPhotoSpec;
 }
 
 export interface Product {
@@ -54,16 +64,19 @@ export interface Sheet {
   shape: "Square" | "Diamond" | "Rectangular";
   opening: [number, number];
   woven: boolean;
+  /** Pattern photo from cawire.com. Without one, the pattern is drawn. */
+  photo?: string;
 }
 
-// Drawings follow the pattern photos on cawire.com. The 1 × 2 in. photo shows wide
-// openings and straight wires, although its name says woven.
+// cawire.com uses the same photo for 1 × 1 in. basket weave and 2 × 2 in. open weave.
+// Its 1 × 2 in. photo is too small to use. It shows wide openings and straight wires,
+// although the name says woven, so the drawing follows the photo.
 export const sheets: Sheet[] = [
-  { slug: "basket-square", name: "Basket square weave", size: "1 × 1 in.", shape: "Square", opening: [1, 1], woven: true },
-  { slug: "diamond", name: "Diamond weave", size: "1½ × 1½ in.", shape: "Diamond", opening: [1.5, 1.5], woven: true },
-  { slug: "open-square-1", name: "Open weave", size: "1 × 1 in.", shape: "Square", opening: [1, 1], woven: true },
-  { slug: "open-square-2", name: "Open weave", size: "2 × 2 in.", shape: "Square", opening: [2, 2], woven: true },
-  { slug: "open-welded", name: "Open welded mesh", size: "2 × 2 in.", shape: "Square", opening: [2, 2], woven: false },
+  { slug: "basket-square", name: "Basket square weave", size: "1 × 1 in.", shape: "Square", opening: [1, 1], woven: true, photo: "mesh-basket.jpg" },
+  { slug: "diamond", name: "Diamond weave", size: "1½ × 1½ in.", shape: "Diamond", opening: [1.5, 1.5], woven: true, photo: "mesh-diamond.jpg" },
+  { slug: "open-square-1", name: "Open weave", size: "1 × 1 in.", shape: "Square", opening: [1, 1], woven: true, photo: "mesh-open-1.jpg" },
+  { slug: "open-square-2", name: "Open weave", size: "2 × 2 in.", shape: "Square", opening: [2, 2], woven: true, photo: "mesh-open-2.jpg" },
+  { slug: "open-welded", name: "Open welded mesh", size: "2 × 2 in.", shape: "Square", opening: [2, 2], woven: false, photo: "mesh-welded.jpg" },
   { slug: "open-rectangular", name: "Open woven mesh", size: "1 × 2 in.", shape: "Rectangular", opening: [2, 1], woven: false },
 ];
 

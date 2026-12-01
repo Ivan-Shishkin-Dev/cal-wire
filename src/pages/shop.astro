@@ -1,7 +1,8 @@
 ---
+import { Image } from "astro:assets";
 import Mesh from "../components/Mesh.astro";
 import SectionHeader from "../components/SectionHeader.astro";
-import { quotePath, sheetLabel, sheets } from "../data/catalog";
+import { photo, quotePath, sheetLabel, sheets } from "../data/catalog";
 import Base from "../layouts/Base.astro";
 ---
 <Base title="Mesh shop | Cal Wire" description="Browse wire mesh sheet patterns and request pricing from Cal Wire.">
@@ -18,17 +19,21 @@ import Base from "../layouts/Base.astro";
     </div>
   </section>
   <section class="wrap py-20 lg:py-24">
-    <SectionHeader title="Sheet options" intro="All six openings are drawn to the same scale. Weave and wire thickness are simplified." />
+    <SectionHeader title="Sheet options" intro="Mesh sizes are measured center to center of the wires. The pictures aren’t shown to the same scale." />
     <ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {sheets.map(sheet => (
         <li class="panel flex flex-col">
-          <Mesh
-            class="w-full border-b border-ink/10"
-            shape={sheet.shape === "Diamond" ? "diamond" : "square"}
-            opening={sheet.opening} wire={0.12} woven={sheet.woven} scale={64} size={[400, 320]}
-            dimensions={[{ axis: "width", at: [0, 0] }, { axis: "height", at: [1, 0] }]}
-            label={`Drawing of ${sheetLabel(sheet)} mesh`}
-          />
+          {sheet.photo ? (
+            <Image class="aspect-[5/4] w-full border-b border-ink/10 object-cover" src={photo(sheet.photo)} alt={`${sheetLabel(sheet)} mesh`} widths={[480, 768]} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" quality={88} />
+          ) : (
+            <Mesh
+              class="aspect-[5/4] w-full border-b border-ink/10"
+              shape={sheet.shape === "Diamond" ? "diamond" : "square"}
+              opening={sheet.opening} wire={0.12} woven={sheet.woven} scale={64} size={[400, 320]}
+              dimensions={[{ axis: "width", at: [0, 0] }, { axis: "height", at: [1, 0] }]}
+              label={`Drawing of ${sheetLabel(sheet)} mesh`}
+            />
+          )}
           <h3 class="px-6 py-5 text-xl">{sheet.name}</h3>
           <dl class="grid grid-cols-2 divide-x divide-ink/10 border-t border-ink/10 tabular-nums">
             <div class="px-6 py-4"><dt class="text-sm text-ink-3">Opening</dt><dd class="mt-1">{sheet.size}</dd></div>

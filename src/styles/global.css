@@ -66,11 +66,6 @@
 .mesh { --edge: #56677a; --body: #94a3b2; --shine: #e6edf3; --dim: var(--color-ink); display: block; }
 .on-navy .mesh { --edge: #050f19; --body: #8495a6; --shine: #dbe5ee; --dim: var(--color-amber); }
 
-/* The hero mesh switch is two radio buttons, so it works without JavaScript */
-.mesh-view { opacity: 0; visibility: hidden; transition: opacity 300ms var(--ease-steel), visibility 300ms; }
-.mesh-switch:has([value="diamond"]:checked) .mesh-view[data-view="diamond"],
-.mesh-switch:has([value="square"]:checked) .mesh-view[data-view="square"] { opacity: 1; visibility: visible; }
-
 /* Blog post text, which comes from Markdown */
 .prose { color: var(--color-ink-2); font-size: 1.0625rem; line-height: 1.75; overflow-wrap: anywhere; }
 .prose > * + * { margin-top: 1.25rem; }

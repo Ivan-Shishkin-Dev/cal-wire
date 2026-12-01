@@ -1,5 +1,6 @@
 ---
-// Draws wire mesh from real sizes. Openings and wire are in inches; `scale` is
+// Draws wire mesh from real sizes. Mesh sizes are measured from the center of one
+// wire to the center of the next. Sizes and wire are in inches; `scale` is
 // drawing units per inch, so drawings that share a scale can be compared.
 interface Dimension {
   axis: "width" | "height";
@@ -30,7 +31,7 @@ const {
 
 const [width, height] = size;
 const d = wire * scale;
-const pitch = opening.map(value => (value + wire) * scale);
+const pitch = opening.map(value => value * scale);
 const reach = Math.hypot(width, height);
 const n = (value: number) => Number(value.toFixed(2));
 
@@ -111,7 +112,7 @@ const marks = dimensions.map(({ axis, at }) => {
     ))}
     {marks.map(mark => (
       <g transform={mark.place} stroke="var(--dim)" stroke-width="2">
-        <path d={`M${n(-mark.half)} 0H${n(-mark.gap)}M${n(mark.gap)} 0H${n(mark.half)}M${n(-mark.half)} -7v14M${n(mark.half)} -7v14`} />
+        <path d={`M${n(-mark.half)} 0H${n(-mark.gap)}M${n(mark.gap)} 0H${n(mark.half)}M${n(-mark.half)} -14v28M${n(mark.half)} -14v28`} />
         <text fill="var(--dim)" stroke="none" font-size={n(font)} font-weight="500" text-anchor="middle" dominant-baseline="central">{mark.text}</text>
       </g>
     ))}

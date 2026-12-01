@@ -1,0 +1,26 @@
+---
+// A mesh photo with a measurement drawn from the center of one wire to the next.
+import { Image } from "astro:assets";
+import { photo, type MeshPhotoSpec } from "../data/catalog";
+
+interface Props {
+  spec: MeshPhotoSpec;
+  alt: string;
+}
+const { spec, alt } = Astro.props;
+const image = photo(spec.file);
+const [x1, y1] = spec.from;
+const [x2, y2] = spec.to;
+const half = Math.hypot(x2 - x1, y2 - y1) / 2;
+const angle = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
+const font = image.width * 0.03;
+const gap = spec.label.length * font * 0.27 + font * 0.25;
+const tick = font * 0.8;
+---
+<Image class="absolute inset-0 size-full object-cover" src={image} alt={alt} widths={[480, 820, image.width]} sizes="(min-width: 1024px) 50vw, 100vw" quality={88} />
+<svg class="absolute inset-0 size-full" viewBox={`0 0 ${image.width} ${image.height}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <g transform={`translate(${(x1 + x2) / 2} ${(y1 + y2) / 2}) rotate(${angle})`} stroke="var(--color-ink)" stroke-width={font * 0.1}>
+    <path d={`M${-half} 0H${-gap}M${gap} 0H${half}M${-half} ${-tick}V${tick}M${half} ${-tick}V${tick}`} />
+    <text fill="var(--color-ink)" stroke="none" font-size={font} font-weight="500" text-anchor="middle" dominant-baseline="central">{spec.label}</text>
+  </g>
+</svg>

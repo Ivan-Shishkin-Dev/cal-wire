@@ -1,6 +1,5 @@
 ---
 import { getImage, Image } from "astro:assets";
-import MeshCompare from "../components/MeshCompare.astro";
 import ProductCard from "../components/ProductCard.astro";
 import SectionHeader from "../components/SectionHeader.astro";
 import { photo, products, sheetLabel, sheets, steel } from "../data/catalog";
@@ -87,7 +86,6 @@ const downloads = [
       {products.map(product => <ProductCard product={product} />)}
     </div>
     <p id="result-count" class="sr-only" role="status"></p>
-    <MeshCompare />
   </section>
 
   <section id="applications" class="bg-white">

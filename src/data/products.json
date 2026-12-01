@@ -31,7 +31,19 @@
       ],
       "wire": 0.135,
       "woven": true,
-      "caption": "10-gauge woven wire with a 1½-inch diamond opening"
+      "caption": "10-gauge woven wire with 1½-inch diamond mesh",
+      "photo": {
+        "file": "mesh-diamond.jpg",
+        "label": "1½ in.",
+        "from": [
+          618,
+          692
+        ],
+        "to": [
+          805,
+          879
+        ]
+      }
     }
   },
   {
@@ -66,7 +78,7 @@
       ],
       "wire": 0.135,
       "woven": false,
-      "caption": "10-gauge welded wire with a 2-inch square opening"
+      "caption": "10-gauge welded wire with 2-inch square mesh"
     },
     "secondPhoto": {
       "file": "type-202-sample.jpg",
@@ -104,9 +116,14 @@
         2,
         2
       ],
-      "wire": 0.192,
+      "wire": 0.32,
       "woven": true,
-      "caption": "6-gauge woven wire with a 2-inch diamond opening"
+      "caption": "Heavy 6-gauge woven wire with 2-inch diamond mesh"
+    },
+    "secondPhoto": {
+      "file": "type-333-mesh.jpg",
+      "alt": "Close-up of thick, crimped woven wire mesh on a concrete floor",
+      "caption": "Type 333 woven wire up close"
     }
   },
   {
@@ -190,8 +207,8 @@
     "name": "Window guards, rack protection & more",
     "title": "Guarding & custom fabrication",
     "category": "other",
-    "photo": "guarding.jpg",
-    "alt": "Machine guard with a yellow frame, black mesh sides, and a round woven mesh panel",
+    "photo": "guarding-drawing.jpg",
+    "alt": "Drawing of gray wire mesh guarding with a gate around a machine",
     "doc": null,
     "text": "Fit wire mesh protection around equipment, pallet racks, and window openings.",
     "specs": [

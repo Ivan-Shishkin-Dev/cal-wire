@@ -3,12 +3,14 @@ import { Image } from "astro:assets";
 import { photo, quotePath, type Product } from "../data/catalog";
 import Base from "../layouts/Base.astro";
 import Mesh from "./Mesh.astro";
+import MeshPhoto from "./MeshPhoto.astro";
 
 interface Props {
   product: Product;
 }
 const { product } = Astro.props;
 const { mesh, slug, secondPhoto } = product;
+const drawing = slug === "type-333" || slug === "guarding";
 const image = product.photo ? photo(product.photo) : null;
 // Tall photos take the last third of the grid, and wide photos take the right half.
 const tall = image ? image.height > image.width : false;
@@ -33,7 +35,7 @@ const shape = tall ? "aspect-[5/7]" : image && image.width > image.height * 1.9 
           <figure class:list={["flex flex-col overflow-hidden rounded-2xl border border-frost/20", tall ? "lg:col-span-4" : "lg:col-span-6"]}>
             <div class:list={["relative flex-1", shape]}>
             <Image
-              class:list={["absolute inset-0 size-full", slug === "type-333" ? "bg-white object-contain p-6" : "object-cover"]}
+              class:list={["absolute inset-0 size-full", drawing ? "bg-white object-contain p-6" : "object-cover"]}
               src={image} alt={product.alt ?? ""} widths={[480, 820, Math.min(image.width, 1400)]} quality={85}
               loading="eager" decoding="sync" fetchpriority="high"
               sizes={tall ? "(min-width: 1024px) 33vw, 100vw" : "(min-width: 1024px) 50vw, 100vw"}
@@ -58,14 +60,14 @@ const shape = tall ? "aspect-[5/7]" : image && image.width > image.height * 1.9 
     {mesh && (
       <figure class:list={["panel flex flex-col", secondPhoto && "lg:order-1 lg:col-span-2"]}>
         <div class:list={["relative aspect-[6/5] lg:aspect-auto lg:flex-1", secondPhoto ? "lg:min-h-[360px]" : "lg:min-h-[440px]"]}>
-          <Mesh
+          {mesh.photo ? <MeshPhoto spec={mesh.photo} alt={`${mesh.caption}, with the size marked`} /> : <Mesh
             class="absolute inset-0 size-full"
             shape={mesh.shape} opening={mesh.opening} wire={mesh.wire} woven={mesh.woven}
             scale={60} size={secondPhoto ? [1280, 400] : [480, 400]} dimensions={[{ axis: "width", at: [0, 0] }]}
             label={`Drawing of ${product.name} mesh: ${mesh.caption}`}
-          />
+          />}
         </div>
-        <figcaption class="border-t border-ink/10 px-6 py-4 text-sm text-ink-2">{mesh.caption}. The opening and wire are drawn in proportion.</figcaption>
+        <figcaption class="border-t border-ink/10 px-6 py-4 text-sm text-ink-2">{mesh.caption}, measured center to center of the wires.</figcaption>
       </figure>
     )}
     <div class={mesh ? "flex flex-col gap-6" : "contents"}>

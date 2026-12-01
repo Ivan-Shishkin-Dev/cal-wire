@@ -14,6 +14,7 @@ const image = product.photo ? photo(product.photo) : null;
 // tall photos beside the text. All cards end with the same two-part action bar.
 const third = product.category === "partitions";
 const side = product.category === "lockers";
+const drawing = slug === "type-333" || slug === "guarding";
 const label = slug === "ta-50" ? "TA-50 product details" : slug === "guarding" ? "Browse guarding solutions" : "Product details";
 ---
 <article
@@ -24,7 +25,7 @@ const label = slug === "ta-50" ? "TA-50 product details" : slug === "guarding" ?
     {image && (
       <div class:list={["relative shrink-0 border-ink/10", side ? "aspect-square border-b xl:aspect-[5/7] xl:w-[46%] xl:border-r xl:border-b-0" : third ? "aspect-square border-b" : "aspect-square border-b lg:aspect-[2/1]"]}>
         <Image
-          class:list={["absolute inset-0 size-full", slug === "type-333" ? "object-contain p-6" : "object-cover", slug === "stor-n-lock" && "object-[62%_50%]", slug === "type-202" && "object-[85%_50%]"]}
+          class:list={["absolute inset-0 size-full", drawing ? "object-contain p-6" : "object-cover", slug === "stor-n-lock" && "object-[62%_50%]", slug === "type-202" && "object-[85%_50%]"]}
           src={image} alt={product.alt ?? ""} widths={[480, 820, Math.min(image.width, 1400)]} quality={85}
           sizes={side ? "(min-width: 1280px) 600px, (min-width: 640px) 50vw, 100vw" : "(min-width: 640px) 50vw, 100vw"}
         />
