@@ -30,13 +30,28 @@
     "group": "custom"
   },
   {
+    "file": "equipment-room.jpg",
+    "alt": "Gray wire mesh partitions and doors along a large equipment room",
+    "group": "partitions"
+  },
+  {
     "file": "sample-cage.jpg",
     "alt": "Gray welded wire cage with a sliding gate and ceiling panels on a shop floor",
     "group": "partitions"
   },
   {
+    "file": "patio-enclosure.jpg",
+    "alt": "Black wire mesh walls and gates enclosing a covered patio beside a garden",
+    "group": "custom"
+  },
+  {
     "file": "facility-cages.jpg",
     "alt": "Black wire mesh cages with mesh ceilings inside a large facility",
+    "group": "partitions"
+  },
+  {
+    "file": "purple-room-1.jpg",
+    "alt": "Gray woven wire mesh walls and doors in a room with blue and purple light",
     "group": "partitions"
   },
   {
@@ -45,9 +60,19 @@
     "group": "custom"
   },
   {
+    "file": "curved-staircase.jpg",
+    "alt": "Curved stair railing with wire mesh infill beside a pink stone building",
+    "group": "railing"
+  },
+  {
     "file": "storage-enclosures-2.jpg",
     "alt": "Row of gray wire mesh storage enclosures with mesh tops in a concrete room",
     "group": "lockers"
+  },
+  {
+    "file": "rack-enclosure-1.jpg",
+    "alt": "Black diamond mesh enclosure around rows of equipment racks",
+    "group": "partitions"
   },
   {
     "file": "curved-railing.jpg",
@@ -55,9 +80,19 @@
     "group": "railing"
   },
   {
+    "file": "perforated-entrance-1.jpg",
+    "alt": "Perforated metal entrance enclosure with a red canopy beside a gray building",
+    "group": "custom"
+  },
+  {
     "file": "tall-enclosure-2.jpg",
     "alt": "Long side of a tall black-framed wire mesh enclosure in a white warehouse",
     "group": "partitions"
+  },
+  {
+    "file": "tenant-lockers.jpg",
+    "alt": "Gray wire mesh storage lockers with bikes and belongings inside",
+    "group": "lockers"
   },
   {
     "file": "yellow-enclosures.jpg",
@@ -65,13 +100,28 @@
     "group": "partitions"
   },
   {
+    "file": "curved-balconies.jpg",
+    "alt": "Three curved balconies with wire mesh railing infill on a red building, with workers nearby",
+    "group": "railing"
+  },
+  {
     "file": "stair-railing.jpg",
     "alt": "Outdoor staircase at night with diamond mesh railing panels and lit globe lamps",
     "group": "railing"
   },
   {
+    "file": "keyed-door.jpg",
+    "alt": "Black wire mesh enclosure with a lockable sliding door on a tiled floor",
+    "group": "partitions"
+  },
+  {
     "file": "conveyor-guard-2.jpg",
     "alt": "Yellow-framed wire mesh guard panels beside blue roller conveyors",
+    "group": "custom"
+  },
+  {
+    "file": "base-sign.jpg",
+    "alt": "Marine Corps Air Ground Combat Center sign on a rock-filled wire mesh base, with a worker beside it",
     "group": "custom"
   },
   {
@@ -80,8 +130,18 @@
     "group": "lockers"
   },
   {
+    "file": "jai-alai.jpg",
+    "alt": "Black-and-white photo of a jai alai player leaping beside a wall of wire mesh",
+    "group": "custom"
+  },
+  {
     "file": "warehouse-cage.jpg",
     "alt": "Gated wire mesh cage beside stacked boxes on a warehouse floor",
+    "group": "partitions"
+  },
+  {
+    "file": "rack-enclosure-2.jpg",
+    "alt": "Black wire mesh enclosure with a sliding door around equipment racks",
     "group": "partitions"
   },
   {
@@ -90,8 +150,18 @@
     "group": "railing"
   },
   {
+    "file": "window-guards.jpg",
+    "alt": "Diamond mesh guards over a long row of interior windows",
+    "group": "custom"
+  },
+  {
     "file": "equipment-cage.jpg",
     "alt": "Blue wire mesh enclosure with a sliding door around a metal cabinet and a tall tank",
+    "group": "partitions"
+  },
+  {
+    "file": "access-door.jpg",
+    "alt": "Light-colored wire mesh door and walls beside a hand scanner",
     "group": "partitions"
   },
   {
@@ -100,9 +170,19 @@
     "group": "partitions"
   },
   {
+    "file": "perforated-entrance-2.jpg",
+    "alt": "Perforated metal enclosure with an open door beneath a red canopy",
+    "group": "custom"
+  },
+  {
     "file": "wall-openings.jpg",
     "alt": "White-framed mesh panels, one with a circular design, filling openings in a red block wall",
     "group": "custom"
+  },
+  {
+    "file": "stock-cage.jpg",
+    "alt": "Large diamond mesh cage with a mesh ceiling around shelves and boxes in a warehouse",
+    "group": "partitions"
   },
   {
     "file": "storage-enclosures-3.jpg",
@@ -110,13 +190,28 @@
     "group": "lockers"
   },
   {
+    "file": "rooftop-playground.jpg",
+    "alt": "Colorful rooftop play area with mesh panels along the top of its walls and people inside",
+    "group": "custom"
+  },
+  {
     "file": "colorful-railing.jpg",
     "alt": "Curved railing with white square mesh, blue frames and red posts at night",
     "group": "railing"
   },
   {
+    "file": "service-window.jpg",
+    "alt": "Diamond mesh partition with a service window overlooking a large room",
+    "group": "partitions"
+  },
+  {
     "file": "room-enclosure.jpg",
     "alt": "Gray diamond mesh enclosure with a hinged door in the corner of a dark room",
+    "group": "partitions"
+  },
+  {
+    "file": "purple-room-2.jpg",
+    "alt": "Woven wire mesh door and panels beside electrical cabinets in a purple-lit room",
     "group": "partitions"
   },
   {
@@ -125,14 +220,29 @@
     "group": "custom"
   },
   {
+    "file": "perforated-entrance-3.jpg",
+    "alt": "Perforated metal panels and an open gate in front of steel double doors",
+    "group": "custom"
+  },
+  {
     "file": "garage-opening-2.jpg",
     "alt": "Gray-framed woven wire mesh panel across a parking garage opening",
     "group": "railing"
   },
   {
+    "file": "crane-lift.jpg",
+    "alt": "Crane lifting a red steel frame at a desert site, with wire mesh baskets in front",
+    "group": "custom"
+  },
+  {
     "file": "conveyor-guard-3.jpg",
     "alt": "Black-framed wire mesh guard panels around roller conveyors",
     "group": "custom"
+  },
+  {
+    "file": "mesh-ceiling.jpg",
+    "alt": "Black wire mesh enclosure panels below a tiled ceiling",
+    "group": "partitions"
   },
   {
     "file": "corridor.jpg",
