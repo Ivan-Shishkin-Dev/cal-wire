@@ -1,0 +1,177 @@
+[
+  {
+    "slug": "type-101",
+    "name": "Type 101",
+    "title": "Woven wire partitions",
+    "category": "partitions",
+    "photo": "partition.jpg",
+    "alt": "Installed diamond-mesh partition with a swing gate",
+    "doc": "type-101",
+    "text": "10-gauge woven wire with 1½-inch diamond openings. Modular panels with hinged or sliding gate configurations.",
+    "specs": [
+      [
+        "Mesh",
+        "10-gauge woven wire"
+      ],
+      [
+        "Opening",
+        "1½-inch diamond"
+      ],
+      [
+        "Access",
+        "Hinged or sliding gates"
+      ]
+    ],
+    "planning": "Mark the partition runs, gate locations, and clear opening widths on your floor plan."
+  },
+  {
+    "slug": "type-202",
+    "name": "Type 202",
+    "title": "Welded wire partitions",
+    "category": "partitions",
+    "photo": "welded.jpg",
+    "alt": "Blue welded wire equipment cage",
+    "doc": "type-202",
+    "text": "10-gauge welded wire with 2-inch square openings. Configure wall panels, gates, ceiling panels, and service windows.",
+    "specs": [
+      [
+        "Mesh",
+        "10-gauge welded wire"
+      ],
+      [
+        "Opening",
+        "2-inch square"
+      ],
+      [
+        "Layout",
+        "Wall panels, gates, ceiling panels, and service windows"
+      ]
+    ],
+    "planning": "Include the enclosure footprint, ceiling clearance, and any openings needed for equipment or service access."
+  },
+  {
+    "slug": "type-333",
+    "name": "Type 333",
+    "title": "Heavy-duty woven partitions",
+    "category": "partitions",
+    "photo": "heavy.jpg",
+    "alt": "Heavy-duty partition and sliding gate layout",
+    "doc": "type-333",
+    "text": "6-gauge woven wire with 2-inch diamond openings and channel framing for industrial cages and controlled-access areas.",
+    "specs": [
+      [
+        "Mesh",
+        "6-gauge woven wire"
+      ],
+      [
+        "Opening",
+        "2-inch diamond"
+      ],
+      [
+        "Frame",
+        "Steel channel"
+      ]
+    ],
+    "planning": "Tell us what the cage will enclose and how people or equipment will move through the gate."
+  },
+  {
+    "slug": "stor-n-lock",
+    "name": "Stor-N-Lock",
+    "title": "Welded wire storage lockers",
+    "category": "lockers",
+    "photo": "hero.jpg",
+    "alt": "Single-tier storage lockers installed in a parking garage",
+    "doc": "stor-n-lock",
+    "text": "Single- and double-tier modular lockers for tenants and personnel, with starter and add-on modules.",
+    "specs": [
+      [
+        "Layout",
+        "Single- or double-tier"
+      ],
+      [
+        "Modules",
+        "Starter and add-on"
+      ],
+      [
+        "Applications",
+        "Tenant and personnel storage"
+      ]
+    ],
+    "planning": "Include the number of storage spaces, usable wall length, and any columns, pipes, or overhead obstructions."
+  },
+  {
+    "slug": "ta-50",
+    "name": "Military storage",
+    "title": "TA-50 gear lockers",
+    "category": "lockers",
+    "photo": "ta-50-gray.webp",
+    "alt": "Gray TA-50 gear locker with the door open, wire mesh sides, interior shelves, and a pull-out work surface",
+    "doc": null,
+    "text": "Give issued gear a dedicated place between shifts or training sessions. The open mesh provides a clear view of stored equipment during inspections.",
+    "specs": [
+      [
+        "Applications",
+        "Issued gear, training equipment, and personal belongings"
+      ],
+      [
+        "Interior shown",
+        "Separate compartments, shelves, and a pull-out surface"
+      ],
+      [
+        "Finish shown",
+        "Machinery gray"
+      ]
+    ],
+    "planning": "Include the locker quantity, the gear each locker will hold, and the available floor space. A sketch of the room helps us plan door swing and aisle clearance."
+  },
+  {
+    "slug": "mesh-infill",
+    "name": "Wire mesh infill",
+    "title": "Architectural railing infill",
+    "category": "infill",
+    "photo": "infill.jpg",
+    "alt": "Curved railing with framed wire mesh infill",
+    "doc": "mesh-infill",
+    "text": "Framed woven or welded mesh for stairs, balconies, and walkways. Available for level, raked, and curved layouts.",
+    "specs": [
+      [
+        "Mesh",
+        "Woven or welded"
+      ],
+      [
+        "Layouts",
+        "Level, raked, and curved"
+      ],
+      [
+        "Uses",
+        "Stairs, balconies, and walkways"
+      ]
+    ],
+    "planning": "Send the opening dimensions and railing elevations. Identify any sloped runs, curved sections, or finish requirements."
+  },
+  {
+    "slug": "guarding",
+    "name": "Window guards, rack protection & more",
+    "title": "Guarding & custom fabrication",
+    "category": "other",
+    "photo": null,
+    "alt": null,
+    "doc": null,
+    "text": "Fit wire mesh protection around equipment, pallet racks, and window openings.",
+    "specs": [
+      [
+        "Machine guarding",
+        "Plan an enclosure around machinery and its access points."
+      ],
+      [
+        "Pallet rack protection",
+        "Identify rack bays where mesh backing is needed."
+      ],
+      [
+        "Window guards",
+        "Fit mesh guards to window openings in commercial and industrial spaces."
+      ]
+    ],
+    "planning": "Send a photo or sketch of the area, the dimensions to cover, and where staff need access."
+  }
+]
