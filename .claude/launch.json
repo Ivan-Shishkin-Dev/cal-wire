@@ -1,0 +1,14 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "cal-wire",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "node scripts/build.mjs && (node --watch-path=public --watch-path=scripts --watch-path=worker scripts/build.mjs & exec python3 -m http.server 4173 --bind 127.0.0.1 --directory dist/client)"
+      ],
+      "port": 4173
+    }
+  ]
+}
