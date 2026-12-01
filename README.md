@@ -20,7 +20,11 @@ Where to edit:
 - `src/assets/img/` holds photos, which are optimized during the build. `public/` holds logos and PDFs.
 - `public/style.css` styles only the Worker's staff inbox. Keep it at that path.
 
-In the mesh shop, openings are drawn to scale, but weave and wire thickness are simplified. Types 101, 202, and 333 use the wire gauges from their product PDFs.
+Mesh sizes are measured from the center of one wire to the center of the next. Type 101 and five mesh shop patterns use photos from cawire.com. The 1 × 2 in. pattern is drawn because its photo is too small. Type 333 is drawn with heavier wire than its real gauge so it stands out.
+
+### Gallery
+
+Photos are in `src/assets/gallery/`, and `src/data/gallery.json` sets their order, description, and group (`partitions`, `lockers`, `railing`, or `custom`). The homepage shows the first six. Before adding a photo, remove its hidden data, give it a neutral file name, and check for faces, names, addresses, locks, and security equipment.
 
 ## Blog and search engines
 
