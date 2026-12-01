@@ -67,7 +67,8 @@
       "wire": 0.135,
       "woven": false,
       "caption": "10-gauge welded wire with a 2-inch square opening"
-    }
+    },
+    "caption": "A gated mesh enclosure keeps equipment visible from the aisle."
   },
   {
     "slug": "type-333",
@@ -185,8 +186,8 @@
     "name": "Window guards, rack protection & more",
     "title": "Guarding & custom fabrication",
     "category": "other",
-    "photo": null,
-    "alt": null,
+    "photo": "guarding.jpg",
+    "alt": "Machine guard with a yellow frame, black mesh sides, and a round woven mesh panel",
     "doc": null,
     "text": "Fit wire mesh protection around equipment, pallet racks, and window openings.",
     "specs": [

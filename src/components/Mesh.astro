@@ -49,13 +49,35 @@ function visible(x: number, y: number) {
   return px > -d * 2 && px < width + d * 2 && py > -d * 2 && py < height + d * 2;
 }
 
-const upright = columns.map(c => `M${n(c.at)} ${n(-reach)}V${n(reach)}`).join("");
-const across = rows.map(r => `M${n(-reach)} ${n(r.at)}H${n(reach)}`).join("");
+// Woven wire is crimped: it bends to one side, then the other, at each crossing.
+const bend = woven ? d * 0.3 : 0;
+const side = (a: number, b: number) => ((a + b) % 2 === 0 ? 1 : -1);
+const margin = Math.max(...pitch) * 1.5;
+const near = (x: number, y: number) => {
+  const px = focus[0] + x * Math.cos(angle) - y * Math.sin(angle);
+  const py = focus[1] + x * Math.sin(angle) + y * Math.cos(angle);
+  return px > -margin && px < width + margin && py > -margin && py < height + margin;
+};
+function curve(points: [number, number][], vertical: boolean) {
+  return points.map(([x, y], i) => {
+    if (i === 0) return `M${n(x)} ${n(y)}`;
+    const [x0, y0] = points[i - 1];
+    return vertical
+      ? `C${n(x0)} ${n((y0 + y) / 2)} ${n(x)} ${n((y0 + y) / 2)} ${n(x)} ${n(y)}`
+      : `C${n((x0 + x) / 2)} ${n(y0)} ${n((x0 + x) / 2)} ${n(y)} ${n(x)} ${n(y)}`;
+  }).join("");
+}
+const upright = woven
+  ? columns.map(c => curve(rows.filter(r => near(c.at, r.at)).map(r => [c.at + bend * side(c.index, r.index), r.at]), true)).join("")
+  : columns.map(c => `M${n(c.at)} ${n(-reach)}V${n(reach)}`).join("");
+const across = woven
+  ? rows.map(r => curve(columns.filter(c => near(c.at, r.at)).map(c => [c.at, r.at - bend * side(c.index, r.index)]), false)).join("")
+  : rows.map(r => `M${n(-reach)} ${n(r.at)}H${n(reach)}`).join("");
 // Where an upright wire passes over, redraw a short length on top.
 const over = woven
   ? columns.flatMap(c => rows
-      .filter(r => (c.index + r.index) % 2 === 0 && visible(c.at, r.at))
-      .map(r => `M${n(c.at)} ${n(r.at - d * 1.2)}v${n(d * 2.4)}`)).join("")
+      .filter(r => side(c.index, r.index) === 1 && visible(c.at, r.at))
+      .map(r => `M${n(c.at + bend)} ${n(r.at - bend - d * 1.1)}v${n(d * 2.2)}`)).join("")
   : "";
 
 const shine = d * 0.16;

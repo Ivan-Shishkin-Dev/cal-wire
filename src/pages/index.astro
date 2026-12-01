@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import HeroMesh from "../components/HeroMesh.astro";
+import MeshCompare from "../components/MeshCompare.astro";
 import ProductCard from "../components/ProductCard.astro";
 import SectionHeader from "../components/SectionHeader.astro";
 import { photo, products, sheetLabel, sheets, steel } from "../data/catalog";
@@ -26,15 +26,21 @@ const downloads = [
   title="California Wire Products | Wire Mesh Partitions, Cages & Panels"
   description="California Wire Products manufactures woven and welded wire partitions, security cages, storage lockers and railing infill in Corona, California."
 >
-  <section class="on-navy relative overflow-hidden bg-navy text-frost">
-    <div class="wrap grid gap-6 py-12 lg:min-h-[min(760px,calc(100svh-104px))] lg:grid-cols-2 lg:py-16">
+  <section class="on-navy relative isolate overflow-hidden bg-navy-deep text-frost">
+    <Image
+      class="absolute inset-0 -z-20 size-full object-cover object-[70%_60%]"
+      src={photo("facility.jpg")} alt="Black wire mesh cages with mesh ceilings inside a large facility"
+      widths={[960, 1440, 1920, 2560]} sizes="100vw" quality={80} loading="eager" decoding="sync" fetchpriority="high"
+    />
+    <div class="absolute inset-0 -z-10 bg-navy-deep/75 lg:bg-transparent lg:bg-linear-to-r lg:from-navy-deep lg:from-25% lg:to-navy-deep/10 lg:to-80%"></div>
+    <div class="wrap grid gap-6 py-20 lg:min-h-[min(760px,calc(100svh-104px))] lg:grid-cols-2 lg:py-16">
       <div class="flex flex-col justify-center gap-8">
         <div>
-          <p class="text-frost-2">Custom wire mesh systems</p>
+          <p class="text-frost">Custom wire mesh systems</p>
           <h1 class="mt-4 max-w-[12ch] text-hero">Wire mesh systems built to fit</h1>
         </div>
-        <div class="border-t border-frost/20 pt-8 lg:mr-12">
-          <p class="max-w-[32rem] text-lg text-frost-2">Configure partitions, security cages, storage lockers, and railing infill around the way your space needs to work.</p>
+        <div class="border-t border-frost/30 pt-8 lg:mr-12">
+          <p class="max-w-[30rem] text-lg text-frost">Configure partitions, security cages, storage lockers, and railing infill around the way your space needs to work.</p>
           <div class="mt-8 flex flex-wrap gap-3">
             <a class="btn btn-primary" href="#products">Explore products</a>
             <a class="btn btn-secondary" href="#resources">View drawings &amp; specs</a>
@@ -42,7 +48,6 @@ const downloads = [
         </div>
       </div>
     </div>
-    <HeroMesh />
   </section>
 
   <section id="products" class="wrap py-20 lg:py-24">
@@ -59,41 +64,37 @@ const downloads = [
       {products.map(product => <ProductCard product={product} />)}
     </div>
     <p id="result-count" class="sr-only" role="status"></p>
+    <MeshCompare />
   </section>
 
   <section id="applications" class="bg-white">
     <div class="wrap py-20 lg:py-24">
       <SectionHeader label="Applications" title="Find a system for your space" />
-      <div class="mt-6 grid gap-6 lg:grid-cols-12">
-        <div class="panel divide-y divide-ink/10 bg-page lg:col-span-8">
-          <article class="grid content-center gap-x-6 gap-y-3 p-6 lg:grid-cols-[12rem_1fr] lg:p-8">
+      <div class="mt-6 grid gap-6 lg:grid-cols-3">
+        <article class="panel flex flex-col bg-page">
+          <Image class="aspect-[3/2] w-full border-b border-ink/10 object-cover" src={photo("corridor.jpg")} alt="Corridor between floor-to-ceiling woven wire partitions" widths={[480, 819]} sizes="(min-width: 1024px) 33vw, 100vw" quality={85} />
+          <div class="flex-1 p-6">
             <h3 class="text-xl">Secure facilities</h3>
-            <div>
-              <p class="text-ink-2">Wire mesh cages, partitions, and gates help control access to equipment and storage areas in data centers, government buildings, and military facilities. <a class="link whitespace-nowrap" href="/products/ta-50/">TA-50 gear lockers</a> give personnel a dedicated place for issued gear and personal belongings.</p>
-              <p class="mt-4 flex flex-wrap gap-x-6 gap-y-2"><a class="link" data-category="partitions" href="#products">Explore partitions</a> <a class="link" data-category="lockers" href="#products">Explore lockers</a></p>
-            </div>
-          </article>
-          <article class="grid content-center gap-x-6 gap-y-3 p-6 lg:grid-cols-[12rem_1fr] lg:p-8">
-            <h3 class="text-xl">Warehouse &amp; business storage</h3>
-            <div>
-              <p class="text-ink-2">Turn open floor space into a stockroom with a view. Lockable wire mesh partitions keep inventory visible and tools close to the job. For manufacturing floors, add tool cribs, machine guarding, and pallet rack protection.</p>
-              <p class="mt-4 flex flex-wrap gap-x-6 gap-y-2"><a class="link" data-category="partitions" href="#products">Explore partitions</a> <a class="link" data-category="other" href="#products">Explore guarding</a></p>
-            </div>
-          </article>
-          <article class="grid content-center gap-x-6 gap-y-3 p-6 lg:grid-cols-[12rem_1fr] lg:p-8">
-            <h3 class="text-xl">Multifamily &amp; architecture</h3>
-            <div>
-              <p class="text-ink-2">Tenant storage for garages and shared rooms, plus framed mesh infill for stairs, balconies, and walkways.</p>
-              <p class="mt-4 flex flex-wrap gap-x-6 gap-y-2"><a class="link" data-category="lockers" href="#products">Explore lockers</a> <a class="link" data-category="infill" href="#products">Explore infill</a></p>
-            </div>
-          </article>
-        </div>
-        <figure class="panel flex flex-col bg-page lg:col-span-4">
-          <div class="relative aspect-[3/4] lg:aspect-auto lg:min-h-[480px] lg:flex-1">
-            <Image class="absolute inset-0 size-full object-cover" src={photo("welded.jpg")} alt="Industrial equipment behind a blue welded mesh enclosure with a hinged gate" widths={[480, 820, 1220]} sizes="(min-width: 1024px) 33vw, 100vw" quality={85} />
+            <p class="mt-3 text-ink-2">Wire mesh cages, partitions, and gates help control access to equipment and storage areas in data centers, government buildings, and military facilities. <a class="link whitespace-nowrap" href="/products/ta-50/">TA-50 gear lockers</a> give personnel a dedicated place for issued gear and personal belongings.</p>
           </div>
-          <figcaption class="border-t border-ink/10 px-6 py-4 text-sm text-ink-2">A gated mesh enclosure keeps equipment visible from the aisle.</figcaption>
-        </figure>
+          <div class="grid grid-cols-2 divide-x divide-ink/10 border-t border-ink/10"><a class="panel-action" data-category="partitions" href="#products">Explore partitions</a><a class="panel-action" data-category="lockers" href="#products">Explore lockers</a></div>
+        </article>
+        <article class="panel flex flex-col bg-page">
+          <Image class="aspect-[3/2] w-full border-b border-ink/10 object-cover" src={photo("warehouse-cage.jpg")} alt="Gated wire mesh cage beside stacked boxes on a warehouse floor" widths={[480, 819]} sizes="(min-width: 1024px) 33vw, 100vw" quality={85} />
+          <div class="flex-1 p-6">
+            <h3 class="text-xl">Warehouse &amp; business storage</h3>
+            <p class="mt-3 text-ink-2">Turn open floor space into a stockroom with a view. Lockable wire mesh partitions keep inventory visible and tools close to the job. For manufacturing floors, add tool cribs, machine guarding, and pallet rack protection.</p>
+          </div>
+          <div class="grid grid-cols-2 divide-x divide-ink/10 border-t border-ink/10"><a class="panel-action" data-category="partitions" href="#products">Explore partitions</a><a class="panel-action" data-category="other" href="#products">Explore guarding</a></div>
+        </article>
+        <article class="panel flex flex-col bg-page">
+          <Image class="aspect-[3/2] w-full border-b border-ink/10 object-cover" src={photo("hero.jpg")} alt="Installed steel wire mesh lockers in a concrete parking garage" widths={[480, 820]} sizes="(min-width: 1024px) 33vw, 100vw" quality={85} />
+          <div class="flex-1 p-6">
+            <h3 class="text-xl">Multifamily &amp; architecture</h3>
+            <p class="mt-3 text-ink-2">Tenant storage for garages and shared rooms, plus framed mesh infill for stairs, balconies, and walkways.</p>
+          </div>
+          <div class="grid grid-cols-2 divide-x divide-ink/10 border-t border-ink/10"><a class="panel-action" data-category="lockers" href="#products">Explore lockers</a><a class="panel-action" data-category="infill" href="#products">Explore infill</a></div>
+        </article>
       </div>
     </div>
   </section>

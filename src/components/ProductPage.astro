@@ -12,6 +12,7 @@ const { mesh, slug } = product;
 const image = product.photo ? photo(product.photo) : null;
 // Tall photos take the last third of the grid, and wide photos take the right half.
 const tall = image ? image.height > image.width : false;
+const shape = tall ? "aspect-[5/7]" : image && image.width > image.height * 1.9 ? "aspect-[2/1]" : "aspect-[4/3]";
 ---
 <Base title={`${product.title} | Cal Wire`} description={product.text} productSlug={slug}>
   <section class="on-navy bg-navy text-frost">
@@ -30,7 +31,7 @@ const tall = image ? image.height > image.width : false;
         </div>
         {image && (
           <figure class:list={["flex flex-col overflow-hidden rounded-2xl border border-frost/20", tall ? "lg:col-span-4" : "lg:col-span-6"]}>
-            <div class:list={["relative flex-1", tall ? "aspect-[5/7]" : "aspect-[4/3]"]}>
+            <div class:list={["relative flex-1", shape]}>
             <Image
               class:list={["absolute inset-0 size-full", slug === "type-333" ? "bg-white object-contain p-6" : "object-cover"]}
               src={image} alt={product.alt ?? ""} widths={[480, 820, Math.min(image.width, 1400)]} quality={85}

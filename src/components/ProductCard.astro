@@ -17,7 +17,7 @@ const side = product.category === "lockers";
 const label = slug === "ta-50" ? "TA-50 product details" : slug === "guarding" ? "Browse guarding solutions" : "Product details";
 ---
 <article
-  class:list={["card panel flex flex-col sm:col-span-6", third && "lg:col-span-4", !image && "on-navy border-navy bg-navy text-frost"]}
+  class:list={["card panel flex flex-col sm:col-span-6", third && "lg:col-span-4"]}
   data-group={product.category}
 >
   <div class:list={["flex flex-1 flex-col", side && "xl:flex-row"]}>
@@ -31,22 +31,17 @@ const label = slug === "ta-50" ? "TA-50 product details" : slug === "guarding" ?
       </div>
     )}
     <div class="flex flex-1 flex-col p-6">
-      <p class:list={["text-sm", image ? "text-ink-3" : "text-frost-2"]}>{product.name}</p>
+      <p class="text-sm text-ink-3">{product.name}</p>
       <h3 class="mt-2 text-xl"><a class="hover:underline hover:decoration-1 hover:underline-offset-4" href={route}>{product.title}</a></h3>
-      <p class:list={["mt-3 max-w-[60ch]", image ? "text-ink-2" : "text-frost-2"]}>{product.text}</p>
-      {!image && (
-        <ul class="mt-6 divide-y divide-frost/20 border-y border-frost/20">
-          {product.specs.map(([term]) => <li class="py-3">{term}</li>)}
-        </ul>
-      )}
+      <p class="mt-3 max-w-[60ch] text-ink-2">{product.text}</p>
       <div class="mt-auto pt-6 text-sm empty:hidden">
         {product.doc && <a class="link" href={`/docs/${product.doc}.pdf`}>Customer package (PDF)</a>}
         {slug === "guarding" && <a class="link" href="/structural-steel/">Structural steel</a>}
       </div>
     </div>
   </div>
-  <div class:list={["grid grid-cols-2 divide-x border-t", image ? "divide-ink/10 border-ink/10" : "divide-frost/20 border-frost/20"]}>
-    <a class:list={["panel-action", !image && "hover:bg-navy-up"]} href={route}>{label}</a>
-    <a class:list={["panel-action quote-link", !image && "hover:bg-navy-up"]} data-product={slug} href={quotePath(slug)}>Request pricing</a>
+  <div class="grid grid-cols-2 divide-x divide-ink/10 border-t border-ink/10">
+    <a class="panel-action" href={route}>{label}</a>
+    <a class="panel-action quote-link" data-product={slug} href={quotePath(slug)}>Request pricing</a>
   </div>
 </article>

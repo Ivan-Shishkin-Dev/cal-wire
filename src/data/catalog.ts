@@ -54,13 +54,15 @@ export interface Sheet {
   woven: boolean;
 }
 
+// Drawings follow the pattern photos on cawire.com. The 1 × 2 in. photo shows wide
+// openings and straight wires, although its name says woven.
 export const sheets: Sheet[] = [
   { slug: "basket-square", name: "Basket square weave", size: "1 × 1 in.", shape: "Square", opening: [1, 1], woven: true },
   { slug: "diamond", name: "Diamond weave", size: "1½ × 1½ in.", shape: "Diamond", opening: [1.5, 1.5], woven: true },
   { slug: "open-square-1", name: "Open weave", size: "1 × 1 in.", shape: "Square", opening: [1, 1], woven: true },
   { slug: "open-square-2", name: "Open weave", size: "2 × 2 in.", shape: "Square", opening: [2, 2], woven: true },
   { slug: "open-welded", name: "Open welded mesh", size: "2 × 2 in.", shape: "Square", opening: [2, 2], woven: false },
-  { slug: "open-rectangular", name: "Open woven mesh", size: "1 × 2 in.", shape: "Rectangular", opening: [1, 2], woven: true },
+  { slug: "open-rectangular", name: "Open woven mesh", size: "1 × 2 in.", shape: "Rectangular", opening: [2, 1], woven: false },
 ];
 
 export const sheetLabel = (sheet: Sheet) => `${sheet.name} (${sheet.size})`;
