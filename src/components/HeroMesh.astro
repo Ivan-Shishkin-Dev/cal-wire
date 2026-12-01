@@ -14,10 +14,10 @@ const views = [
   return { ...view, product, mesh: product.mesh };
 });
 ---
-<div class="mesh-switch relative h-[480px] lg:mt-16 lg:h-auto">
+<div class="mesh-switch relative h-[480px] lg:absolute lg:top-16 lg:right-0 lg:bottom-0 lg:left-[calc(50%+12px)] lg:h-auto">
   <div class="absolute inset-0 overflow-hidden rounded-tl-lg bg-navy-deep max-lg:rounded-none">
     {views.map(({ mesh, focus, product }) => (
-      <div class="mesh-view absolute inset-0" data-view={mesh.shape}>
+      <div class="mesh-view absolute inset-px" data-view={mesh.shape}>
         <Mesh
           class="size-full"
           shape={mesh.shape} opening={mesh.opening} wire={mesh.wire} woven={mesh.woven}
@@ -28,14 +28,14 @@ const views = [
       </div>
     ))}
     <svg class="mesh absolute inset-0 size-full" viewBox={`0 0 ${size[0]} ${size[1]}`} preserveAspectRatio="xMinYMin slice" aria-hidden="true">
-      <path d={`M0 0H${size[0]}V${bar}H${bar}V${size[1]}H0Z`} fill="var(--body)" />
-      <path d={`M0 0H${size[0]}V10H10V${size[1]}H0Z`} fill="var(--shine)" opacity="0.7" />
+      <path d={`M-4 -4H${size[0]}V${bar}H${bar}V${size[1]}H-4Z`} fill="var(--body)" />
+      <path d={`M-4 -4H${size[0]}V10H10V${size[1]}H-4Z`} fill="var(--shine)" opacity="0.7" />
       <path d={`M${size[0]} ${bar}H${bar}V${size[1]}h-10V${bar - 10}H${size[0]}Z`} fill="var(--edge)" opacity="0.55" />
       <path d={`M0 0L${bar} ${bar}`} stroke="var(--edge)" stroke-width="1.5" />
     </svg>
   </div>
 
-  <fieldset class="absolute inset-x-5 bottom-5 rounded-2xl bg-white p-4 text-ink sm:right-auto sm:w-[392px] lg:bottom-8 lg:left-32">
+  <fieldset class="absolute inset-x-5 bottom-5 rounded-2xl bg-white p-4 text-ink sm:right-auto sm:w-[392px] lg:bottom-16 lg:left-32">
     <legend class="sr-only">Mesh opening</legend>
     <div class="grid grid-cols-2 gap-1 rounded-lg bg-raised p-1">
       {views.map(({ mesh, text }, index) => (

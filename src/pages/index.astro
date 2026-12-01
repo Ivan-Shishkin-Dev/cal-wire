@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 import HeroMesh from "../components/HeroMesh.astro";
 import ProductCard from "../components/ProductCard.astro";
+import SectionHeader from "../components/SectionHeader.astro";
 import { photo, products, sheetLabel, sheets, steel } from "../data/catalog";
 import Base from "../layouts/Base.astro";
 
@@ -25,23 +26,28 @@ const downloads = [
   title="California Wire Products | Wire Mesh Partitions, Cages & Panels"
   description="California Wire Products manufactures woven and welded wire partitions, security cages, storage lockers and railing infill in Corona, California."
 >
-  <section class="on-navy grid overflow-hidden bg-navy text-frost lg:min-h-[min(760px,calc(100svh-104px))] lg:grid-cols-2">
-    <div class="self-center px-5 py-12 sm:px-12 lg:py-16 lg:pr-12 lg:pl-[max(48px,calc((100vw-1280px)/2))]">
-      <p class="text-frost-2">Custom wire mesh systems</p>
-      <h1 class="mt-4 text-hero">Wire mesh systems built to fit</h1>
-      <p class="mt-6 max-w-[32rem] text-lg text-frost-2">Configure partitions, security cages, storage lockers, and railing infill around the way your space needs to work.</p>
-      <div class="mt-8 flex flex-wrap gap-3">
-        <a class="btn btn-primary" href="#products">Explore products</a>
-        <a class="btn btn-secondary" href="#resources">View drawings &amp; specs</a>
+  <section class="on-navy relative overflow-hidden bg-navy text-frost">
+    <div class="wrap grid gap-6 py-12 lg:min-h-[min(760px,calc(100svh-104px))] lg:grid-cols-2 lg:py-16">
+      <div class="flex flex-col justify-center gap-8">
+        <div>
+          <p class="text-frost-2">Custom wire mesh systems</p>
+          <h1 class="mt-4 max-w-[12ch] text-hero">Wire mesh systems built to fit</h1>
+        </div>
+        <div class="border-t border-frost/20 pt-8 lg:mr-12">
+          <p class="max-w-[32rem] text-lg text-frost-2">Configure partitions, security cages, storage lockers, and railing infill around the way your space needs to work.</p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a class="btn btn-primary" href="#products">Explore products</a>
+            <a class="btn btn-secondary" href="#resources">View drawings &amp; specs</a>
+          </div>
+        </div>
       </div>
     </div>
     <HeroMesh />
   </section>
 
-  <section id="products" class="wrap py-20 lg:py-28">
-    <h2 class="max-w-[20ch] text-section">Find your partition, locker or railing infill</h2>
-    <p class="mt-4 max-w-[60ch] text-lg text-ink-2">Compare mesh types, explore configurations, and download drawings for your project.</p>
-    <div class="mt-8 flex flex-wrap gap-2" role="group" aria-label="Filter products">
+  <section id="products" class="wrap py-20 lg:py-24">
+    <SectionHeader label="Products" title="Find your partition, locker or railing infill" intro="Compare mesh types, explore configurations, and download drawings for your project." />
+    <div class="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filter products">
       {filters.map(([value, text]) => (
         <button
           class="min-h-11 cursor-pointer rounded-lg border border-ink/15 bg-white px-4 text-sm font-medium transition-colors hover:border-ink/40 aria-pressed:border-navy aria-pressed:bg-navy aria-pressed:text-frost"
@@ -49,52 +55,61 @@ const downloads = [
         >{text}</button>
       ))}
     </div>
-    <div id="catalog" class="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-12">
+    <div id="catalog" class="mt-6 grid gap-6 sm:grid-cols-12">
       {products.map(product => <ProductCard product={product} />)}
     </div>
     <p id="result-count" class="sr-only" role="status"></p>
   </section>
 
   <section id="applications" class="bg-white">
-    <div class="wrap grid gap-12 py-20 lg:grid-cols-12 lg:py-28">
-      <h2 class="text-section lg:col-span-12">Find a system for your space</h2>
-      <div class="lg:col-span-7 lg:pr-12">
-        <article class="pb-8">
-          <h3 class="text-xl">Secure facilities</h3>
-          <p class="mt-3 text-ink-2">Wire mesh cages, partitions, and gates help control access to equipment and storage areas in data centers, government buildings, and military facilities. <a class="link" href="/products/ta-50/">TA-50 gear lockers</a> give personnel a dedicated place for issued gear and personal belongings.</p>
-          <p class="mt-4 flex flex-wrap gap-x-5 gap-y-2"><a class="link" data-category="partitions" href="#products">Explore partitions</a> <a class="link" data-category="lockers" href="#products">Explore lockers</a></p>
-        </article>
-        <article class="border-t border-ink/10 py-8">
-          <h3 class="text-xl">Warehouse &amp; business storage</h3>
-          <p class="mt-3 text-ink-2">Turn open floor space into a stockroom with a view. Lockable wire mesh partitions keep inventory visible and tools close to the job. For manufacturing floors, add tool cribs, machine guarding, and pallet rack protection.</p>
-          <p class="mt-4 flex flex-wrap gap-x-5 gap-y-2"><a class="link" data-category="partitions" href="#products">Explore partitions</a> <a class="link" data-category="other" href="#products">Explore guarding</a></p>
-        </article>
-        <article class="border-t border-ink/10 pt-8">
-          <h3 class="text-xl">Multifamily &amp; architecture</h3>
-          <p class="mt-3 text-ink-2">Tenant storage for garages and shared rooms, plus framed mesh infill for stairs, balconies, and walkways.</p>
-          <p class="mt-4 flex flex-wrap gap-x-5 gap-y-2"><a class="link" data-category="lockers" href="#products">Explore lockers</a> <a class="link" data-category="infill" href="#products">Explore infill</a></p>
-        </article>
+    <div class="wrap py-20 lg:py-24">
+      <SectionHeader label="Applications" title="Find a system for your space" />
+      <div class="mt-6 grid gap-6 lg:grid-cols-12">
+        <div class="panel divide-y divide-ink/10 bg-page lg:col-span-8">
+          <article class="grid content-center gap-x-6 gap-y-3 p-6 lg:grid-cols-[12rem_1fr] lg:p-8">
+            <h3 class="text-xl">Secure facilities</h3>
+            <div>
+              <p class="text-ink-2">Wire mesh cages, partitions, and gates help control access to equipment and storage areas in data centers, government buildings, and military facilities. <a class="link whitespace-nowrap" href="/products/ta-50/">TA-50 gear lockers</a> give personnel a dedicated place for issued gear and personal belongings.</p>
+              <p class="mt-4 flex flex-wrap gap-x-6 gap-y-2"><a class="link" data-category="partitions" href="#products">Explore partitions</a> <a class="link" data-category="lockers" href="#products">Explore lockers</a></p>
+            </div>
+          </article>
+          <article class="grid content-center gap-x-6 gap-y-3 p-6 lg:grid-cols-[12rem_1fr] lg:p-8">
+            <h3 class="text-xl">Warehouse &amp; business storage</h3>
+            <div>
+              <p class="text-ink-2">Turn open floor space into a stockroom with a view. Lockable wire mesh partitions keep inventory visible and tools close to the job. For manufacturing floors, add tool cribs, machine guarding, and pallet rack protection.</p>
+              <p class="mt-4 flex flex-wrap gap-x-6 gap-y-2"><a class="link" data-category="partitions" href="#products">Explore partitions</a> <a class="link" data-category="other" href="#products">Explore guarding</a></p>
+            </div>
+          </article>
+          <article class="grid content-center gap-x-6 gap-y-3 p-6 lg:grid-cols-[12rem_1fr] lg:p-8">
+            <h3 class="text-xl">Multifamily &amp; architecture</h3>
+            <div>
+              <p class="text-ink-2">Tenant storage for garages and shared rooms, plus framed mesh infill for stairs, balconies, and walkways.</p>
+              <p class="mt-4 flex flex-wrap gap-x-6 gap-y-2"><a class="link" data-category="lockers" href="#products">Explore lockers</a> <a class="link" data-category="infill" href="#products">Explore infill</a></p>
+            </div>
+          </article>
+        </div>
+        <figure class="panel flex flex-col bg-page lg:col-span-4">
+          <div class="relative aspect-[3/4] lg:aspect-auto lg:min-h-[480px] lg:flex-1">
+            <Image class="absolute inset-0 size-full object-cover" src={photo("welded.jpg")} alt="Industrial equipment behind a blue welded mesh enclosure with a hinged gate" widths={[480, 820, 1220]} sizes="(min-width: 1024px) 33vw, 100vw" quality={85} />
+          </div>
+          <figcaption class="border-t border-ink/10 px-6 py-4 text-sm text-ink-2">A gated mesh enclosure keeps equipment visible from the aisle.</figcaption>
+        </figure>
       </div>
-      <figure class="max-w-[450px] lg:col-span-5 lg:justify-self-end">
-        <Image class="w-full rounded-xl" src={photo("welded.jpg")} alt="Industrial equipment behind a blue welded mesh enclosure with a hinged gate" quality={85} />
-        <figcaption class="mt-2 text-sm text-ink-3">A gated mesh enclosure keeps equipment visible from the aisle.</figcaption>
-      </figure>
     </div>
   </section>
 
-  <section id="resources" class="wrap grid gap-8 py-20 lg:grid-cols-12 lg:py-28">
-    <div class="lg:col-span-5">
-      <p class="text-ink-3">Technical resources</p>
-      <h2 class="mt-3 text-section">Drawings &amp; specifications</h2>
-      <p class="mt-4 max-w-[40ch] text-lg text-ink-2">Download product overviews and reference details for layout, estimating, and coordination.</p>
-    </div>
-    <ul class="divide-y divide-ink/10 rounded-2xl bg-white p-2 lg:col-span-7">
+  <section id="resources" class="wrap py-20 lg:py-24">
+    <SectionHeader label="Technical resources" title="Drawings & specifications" intro="Download product overviews and reference details for layout, estimating, and coordination." />
+    <ul class="panel mt-6 divide-y divide-ink/10">
       {downloads.map(([file, name, text, pages]) => (
         <li>
-          <a class="flex min-h-[72px] items-center gap-4 rounded-lg px-4 py-3 transition-colors hover:bg-raised" href={`/docs/${file}.pdf`}>
-            <svg class="shrink-0 text-ink-3" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 10l5 5 5-5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></svg>
-            <span class="flex-1"><span class="block font-medium">{name}</span><span class="block text-sm text-ink-2">{text}</span></span>
-            <span class="shrink-0 text-sm text-ink-3 tabular-nums">PDF, {pages} pages</span>
+          <a class="grid min-h-16 grid-cols-[1fr_auto] items-center gap-x-6 px-6 py-3 transition-colors hover:bg-raised focus-visible:-outline-offset-2 lg:grid-cols-[calc(50%-12px)_1fr_auto]" href={`/docs/${file}.pdf`}>
+            <span class="font-medium">{name}</span>
+            <span class="text-ink-2 max-lg:row-start-2">{text}</span>
+            <span class="flex items-center gap-2 text-sm text-ink-3 tabular-nums max-lg:row-span-2 max-lg:row-start-1 max-lg:col-start-2">
+              PDF, {pages} pages
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 10l5 5 5-5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></svg>
+            </span>
           </a>
         </li>
       ))}
@@ -102,14 +117,19 @@ const downloads = [
   </section>
 
   <section id="quote" class="on-navy bg-navy text-frost">
-    <div class="wrap grid gap-12 py-20 lg:grid-cols-12 lg:py-28">
-      <div class="lg:col-span-5">
-        <p class="text-frost-2">Project quotes</p>
-        <h2 class="mt-3 text-section">Tell us what you’re building</h2>
-        <p class="mt-4 max-w-[44ch] text-lg text-frost-2">Share approximate dimensions, opening sizes, and any existing conditions that could affect the layout. If you have a plan or marked-up sketch, include it with your request.</p>
-        <p class="mt-8 flex flex-col items-start gap-2"><a class="link tabular-nums" href="tel:+19513717730">951.371.7730</a><a class="link" href="mailto:info@cawire.com">info@cawire.com</a></p>
+    <div class="wrap grid gap-x-6 gap-y-12 py-20 lg:grid-cols-2 lg:py-24">
+      <div class="flex flex-col gap-8 lg:mr-12">
+        <div>
+          <p class="text-frost-2">Project quotes</p>
+          <h2 class="mt-3 text-section">Tell us what you’re building</h2>
+          <p class="mt-6 border-t border-frost/20 pt-6 text-lg text-frost-2">Share approximate dimensions, opening sizes, and any existing conditions that could affect the layout. If you have a plan or marked-up sketch, include it with your request.</p>
+        </div>
+        <dl class="divide-y divide-frost/20 border-y border-frost/20">
+          <div class="grid min-h-14 grid-cols-[6rem_1fr] items-center"><dt class="text-frost-2">Phone</dt><dd><a class="link tabular-nums" href="tel:+19513717730">951.371.7730</a></dd></div>
+          <div class="grid min-h-14 grid-cols-[6rem_1fr] items-center"><dt class="text-frost-2">Email</dt><dd><a class="link" href="mailto:info@cawire.com">info@cawire.com</a></dd></div>
+        </dl>
       </div>
-      <form id="quote-form" class="grid gap-5 rounded-2xl bg-white p-5 text-ink sm:grid-cols-2 sm:p-8 lg:col-span-7 [&_:focus-visible]:outline-ink [&_label]:font-medium" action="/api/quotes" method="post" enctype="multipart/form-data">
+      <form id="quote-form" class="grid gap-5 rounded-2xl bg-white p-5 text-ink sm:grid-cols-2 sm:p-8 [&_:focus-visible]:outline-ink [&_label]:font-medium" action="/api/quotes" method="post" enctype="multipart/form-data">
         <label>Name<input class="field" name="name" autocomplete="name" required maxlength="100" /></label>
         <label>Company<input class="field" name="company" autocomplete="organization" maxlength="100" /></label>
         <label>Work email<input class="field" name="email" type="email" autocomplete="email" required maxlength="150" /></label>

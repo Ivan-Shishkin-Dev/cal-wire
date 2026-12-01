@@ -66,7 +66,7 @@ const layers = [
 ].filter(layer => layer.path);
 
 const fractions: Record<string, string> = { "1.5": "1½" };
-const font = Math.min(24, Math.min(...opening) * scale * 0.24);
+const font = Math.min(24, Math.max(14, Math.min(...opening) * scale * 0.2));
 const marks = dimensions.map(({ axis, at }) => {
   const inches = axis === "width" ? opening[0] : opening[1];
   const text = `${fractions[String(inches)] ?? inches} in.`;

@@ -54,6 +54,8 @@
   .btn-sm { @apply h-10 px-4 text-sm; }
   .btn-primary { @apply bg-amber text-ink hover:bg-amber-light; }
   .btn-secondary { @apply border border-frost/20 bg-navy-up text-frost hover:border-frost/40; }
+  .panel { @apply overflow-hidden rounded-2xl border border-ink/10 bg-white; }
+  .panel-action { @apply flex min-h-14 items-center px-6 text-sm font-medium transition-colors hover:bg-raised focus-visible:-outline-offset-2; }
   .link { @apply font-medium underline decoration-current/30 underline-offset-4 transition-colors hover:decoration-current; }
   .field {
     @apply mt-2 block min-h-12 w-full rounded-lg border border-ink/45 bg-white px-3 py-2 font-normal text-ink placeholder:text-ink-3;

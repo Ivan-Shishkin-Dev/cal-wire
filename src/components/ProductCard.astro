@@ -10,44 +10,43 @@ const { slug } = product;
 const route = productPath(slug);
 const image = product.photo ? photo(product.photo) : null;
 
-// Wide and narrow cards follow the shape and sharpness of each photo.
-const spans: Record<string, string> = { "stor-n-lock": "lg:col-span-7", "ta-50": "lg:col-span-5", "mesh-infill": "lg:col-span-7", guarding: "lg:col-span-5" };
-const shapes: Record<string, string> = {
-  "type-333": "aspect-square object-contain bg-white p-4",
-  "stor-n-lock": "aspect-square object-cover lg:aspect-auto lg:h-[520px]",
-  "ta-50": "aspect-square object-cover lg:aspect-auto lg:h-[520px]",
-  "mesh-infill": "aspect-square object-cover lg:aspect-[870/398]",
-};
+// Partitions sit in thirds and everything else in halves. Lockers show their
+// tall photos beside the text. All cards end with the same two-part action bar.
+const third = product.category === "partitions";
+const side = product.category === "lockers";
 const label = slug === "ta-50" ? "TA-50 product details" : slug === "guarding" ? "Browse guarding solutions" : "Product details";
 ---
 <article
-  class:list={["card flex flex-col sm:col-span-6", spans[slug] ?? "lg:col-span-4", !image && "on-navy rounded-xl bg-navy p-6 text-frost lg:p-8"]}
+  class:list={["card panel flex flex-col sm:col-span-6", third && "lg:col-span-4", !image && "on-navy border-navy bg-navy text-frost"]}
   data-group={product.category}
 >
-  {image && (
-    <Image
-      class:list={["w-full rounded-xl", shapes[slug] ?? "aspect-square object-cover"]}
-      src={image} alt={product.alt ?? ""} widths={[400, image.width]} quality={85}
-      sizes="(min-width: 640px) 50vw, 100vw"
-    />
-  )}
-  <div class:list={["flex flex-1 flex-col", image && "pt-4"]}>
-    <p class:list={["flex flex-wrap justify-between gap-x-4 text-sm", image ? "text-ink-3" : "text-frost-2"]}>
-      <span>{product.name}</span>
-      {product.caption && <span>{product.caption}</span>}
-    </p>
-    <h3 class="mt-1 text-xl"><a class="hover:underline hover:decoration-1 hover:underline-offset-4" href={route}>{product.title}</a></h3>
-    <p class:list={["mt-2 max-w-[60ch]", image ? "text-ink-2" : "text-frost-2"]}>{product.text}</p>
-    {!image && (
-      <ul class="my-6 divide-y divide-frost/10 border-y border-frost/10">
-        {product.specs.map(([term]) => <li class="py-3">{term}</li>)}
-      </ul>
+  <div class:list={["flex flex-1 flex-col", side && "xl:flex-row"]}>
+    {image && (
+      <div class:list={["relative shrink-0 border-ink/10", side ? "aspect-square border-b xl:aspect-[5/7] xl:w-[46%] xl:border-r xl:border-b-0" : third ? "aspect-square border-b" : "aspect-square border-b lg:aspect-[2/1]"]}>
+        <Image
+          class:list={["absolute inset-0 size-full", slug === "type-333" ? "object-contain p-6" : "object-cover", slug === "stor-n-lock" && "object-[62%_50%]"]}
+          src={image} alt={product.alt ?? ""} widths={[480, 820, Math.min(image.width, 1400)]} quality={85}
+          sizes={side ? "(min-width: 1280px) 600px, (min-width: 640px) 50vw, 100vw" : "(min-width: 640px) 50vw, 100vw"}
+        />
+      </div>
     )}
-    <div class:list={["flex flex-wrap gap-x-5 gap-y-2 pt-4 text-sm", !image && "mt-auto"]}>
-      <a class="link" href={route}>{label}</a>
-      {product.doc && <a class="link" href={`/docs/${product.doc}.pdf`}>Customer package (PDF)</a>}
-      {slug === "guarding" && <a class="link" href="/structural-steel/">Structural steel</a>}
-      <a class="link quote-link" data-product={slug} href={quotePath(slug)}>Request pricing</a>
+    <div class="flex flex-1 flex-col p-6">
+      <p class:list={["text-sm", image ? "text-ink-3" : "text-frost-2"]}>{product.name}</p>
+      <h3 class="mt-2 text-xl"><a class="hover:underline hover:decoration-1 hover:underline-offset-4" href={route}>{product.title}</a></h3>
+      <p class:list={["mt-3 max-w-[60ch]", image ? "text-ink-2" : "text-frost-2"]}>{product.text}</p>
+      {!image && (
+        <ul class="mt-6 divide-y divide-frost/20 border-y border-frost/20">
+          {product.specs.map(([term]) => <li class="py-3">{term}</li>)}
+        </ul>
+      )}
+      <div class="mt-auto pt-6 text-sm empty:hidden">
+        {product.doc && <a class="link" href={`/docs/${product.doc}.pdf`}>Customer package (PDF)</a>}
+        {slug === "guarding" && <a class="link" href="/structural-steel/">Structural steel</a>}
+      </div>
     </div>
+  </div>
+  <div class:list={["grid grid-cols-2 divide-x border-t", image ? "divide-ink/10 border-ink/10" : "divide-frost/20 border-frost/20"]}>
+    <a class:list={["panel-action", !image && "hover:bg-navy-up"]} href={route}>{label}</a>
+    <a class:list={["panel-action quote-link", !image && "hover:bg-navy-up"]} data-product={slug} href={quotePath(slug)}>Request pricing</a>
   </div>
 </article>
