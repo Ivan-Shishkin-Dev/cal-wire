@@ -225,6 +225,11 @@
         "Fit mesh guards to window openings in commercial and industrial spaces."
       ]
     ],
-    "planning": "Send a photo or sketch of the area, the dimensions to cover, and where staff need access."
+    "planning": "Send a photo or sketch of the area, the dimensions to cover, and where staff need access.",
+    "secondPhoto": {
+      "file": "guarding-conveyor.jpg",
+      "alt": "Black-framed wire mesh guard panels around roller conveyors",
+      "caption": "Wire mesh guards around conveyor equipment"
+    }
   }
 ]
