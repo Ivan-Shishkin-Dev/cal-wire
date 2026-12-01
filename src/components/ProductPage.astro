@@ -3,14 +3,15 @@ import { Image } from "astro:assets";
 import { photo, quotePath, type Product } from "../data/catalog";
 import Base from "../layouts/Base.astro";
 import Mesh from "./Mesh.astro";
-import MeshPhoto from "./MeshPhoto.astro";
+import WirePicker from "./WirePicker.astro";
 
 interface Props {
   product: Product;
 }
 const { product } = Astro.props;
 const { mesh, slug, secondPhoto } = product;
-const drawing = slug === "type-333" || slug === "guarding";
+const drawing = slug === "guarding";
+const visual = product.mesh || product.wires || secondPhoto;
 const image = product.photo ? photo(product.photo) : null;
 // Tall photos take the last third of the grid, and wide photos take the right half.
 const tall = image ? image.height > image.width : false;
@@ -57,20 +58,21 @@ const shape = tall ? "aspect-[5/7]" : image && image.width > image.height * 1.9 
         <figcaption class="border-t border-ink/10 px-6 py-4 text-sm text-ink-2">{secondPhoto.caption}</figcaption>
       </figure>
     )}
+    {product.wires && <WirePicker product={product} />}
     {mesh && (
       <figure class:list={["panel flex flex-col", secondPhoto && "lg:order-1 lg:col-span-2"]}>
         <div class:list={["relative aspect-[6/5] lg:aspect-auto lg:flex-1", secondPhoto ? "lg:min-h-[360px]" : "lg:min-h-[440px]"]}>
-          {mesh.photo ? <MeshPhoto spec={mesh.photo} alt={`${mesh.caption}, with the size marked`} /> : <Mesh
+          <Mesh
             class="absolute inset-0 size-full"
             shape={mesh.shape} opening={mesh.opening} wire={mesh.wire} woven={mesh.woven}
             scale={60} size={secondPhoto ? [1280, 400] : [480, 400]} dimensions={[{ axis: "width", at: [0, 0] }]}
             label={`Drawing of ${product.name} mesh: ${mesh.caption}`}
-          />}
+          />
         </div>
         <figcaption class="border-t border-ink/10 px-6 py-4 text-sm text-ink-2">{mesh.caption}, measured center to center of the wires.</figcaption>
       </figure>
     )}
-    <div class={mesh || secondPhoto ? "flex flex-col gap-6" : "contents"}>
+    <div class={visual ? "flex flex-col gap-6" : "contents"}>
       <section class="panel">
         <h2 class="border-b border-ink/10 px-6 py-5 text-xl">Product details</h2>
         <dl class="divide-y divide-ink/10">
@@ -78,9 +80,10 @@ const shape = tall ? "aspect-[5/7]" : image && image.width > image.height * 1.9 
             <div class="grid gap-x-6 gap-y-1 px-6 py-4 sm:grid-cols-[10rem_1fr]"><dt class="font-medium">{term}</dt><dd class="text-ink-2">{value}</dd></div>
           ))}
         </dl>
+        {slug === "type-101" && <p class="border-t border-ink/10 px-6 py-4"><a class="link" href="/products/type-202/">Compare welded wire (Type 202)</a></p>}
         {slug === "guarding" && <p class="border-t border-ink/10 px-6 py-4"><a class="link" href="/structural-steel/">Explore structural steel fabrication</a></p>}
       </section>
-      <section class:list={["panel flex flex-col", (mesh || secondPhoto) && "flex-1"]}>
+      <section class:list={["panel flex flex-col", visual && "flex-1"]}>
         <h2 class="border-b border-ink/10 px-6 py-5 text-xl">Planning your project</h2>
         <p class="max-w-[64ch] px-6 py-5 text-ink-2">{product.planning}</p>
         {product.doc && <a class="panel-action mt-auto border-t border-ink/10" href={`/docs/${product.doc}.pdf`}>Customer package (PDF)</a>}

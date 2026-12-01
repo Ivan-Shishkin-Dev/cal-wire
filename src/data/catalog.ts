@@ -13,12 +13,19 @@ export interface MeshSpec {
   shape: "square" | "diamond";
   /** Mesh size in inches, center to center of the wires: [width, height] */
   opening: [number, number];
-  /** Wire thickness in the drawing, in inches. Type 333 is drawn heavier so it stands out. */
+  /** Wire thickness in inches */
   wire: number;
   woven: boolean;
   caption: string;
-  /** Shown instead of the drawing */
-  photo?: MeshPhotoSpec;
+}
+
+/** A wire customers can choose. The quote form lists each one too. */
+export interface Wire {
+  id: string;
+  name: string;
+  text: string;
+  photo: string;
+  size?: Omit<MeshPhotoSpec, "file">;
 }
 
 export interface Product {
@@ -29,6 +36,8 @@ export interface Product {
   photo: string | null;
   alt: string | null;
   caption?: string;
+  /** Shown on the homepage card's photo, for example when it isn't a real photo */
+  photoLabel?: string;
   /** Shown beside the product details */
   secondPhoto?: { file: string; alt: string; caption: string };
   doc: string | null;
@@ -36,6 +45,7 @@ export interface Product {
   specs: string[][];
   planning: string;
   mesh?: MeshSpec;
+  wires?: Wire[];
 }
 
 export const products = productData as Product[];
@@ -81,6 +91,7 @@ export const sheets: Sheet[] = [
 ];
 
 export const sheetLabel = (sheet: Sheet) => `${sheet.name} (${sheet.size})`;
+export const wireSlug = (product: Product, wire: Wire) => `${product.slug}-${wire.id}`;
 export const productPath = (slug: string) => (slug === steel.slug ? `/${slug}/` : `/products/${slug}/`);
 export const quotePath = (slug?: string) => (slug ? `/?product=${encodeURIComponent(slug)}#quote` : "/#quote");
 

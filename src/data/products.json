@@ -4,47 +4,54 @@
     "name": "Type 101",
     "title": "Woven wire partitions",
     "category": "partitions",
-    "photo": "partition.jpg",
-    "alt": "Installed diamond-mesh partition with a swing gate",
+    "photo": "type-101.jpg",
+    "alt": "Close view of black woven square mesh panels meeting at a corner post",
     "doc": "type-101",
-    "text": "10-gauge woven wire with 1½-inch diamond openings. Modular panels with hinged or sliding gate configurations.",
+    "text": "Woven wire partitions in square or diamond weave. Modular panels with hinged or sliding gate configurations.",
     "specs": [
       [
-        "Mesh",
-        "10-gauge woven wire"
+        "Weave",
+        "Square or diamond"
       ],
       [
-        "Opening",
-        "1½-inch diamond"
+        "Diamond mesh",
+        "10-gauge wire with 1½-inch openings"
+      ],
+      [
+        "Frame",
+        "12-gauge roll-formed steel channel"
       ],
       [
         "Access",
         "Hinged or sliding gates"
       ]
     ],
-    "planning": "Mark the partition runs, gate locations, and clear opening widths on your floor plan.",
-    "mesh": {
-      "shape": "diamond",
-      "opening": [
-        1.5,
-        1.5
-      ],
-      "wire": 0.135,
-      "woven": true,
-      "caption": "10-gauge woven wire with 1½-inch diamond mesh",
-      "photo": {
-        "file": "mesh-diamond.jpg",
-        "label": "1½ in.",
-        "from": [
-          618,
-          692
-        ],
-        "to": [
-          805,
-          879
-        ]
+    "planning": "Tell us the weave you want, then mark the partition runs, gate locations, and clear opening widths on your floor plan.",
+    "wires": [
+      {
+        "id": "square",
+        "name": "Square weave",
+        "text": "Woven square mesh. Tell us the mesh size you need.",
+        "photo": "mesh-basket.jpg"
+      },
+      {
+        "id": "diamond",
+        "name": "Diamond weave",
+        "text": "10-gauge woven wire with 1½-inch diamond mesh, measured center to center of the wires.",
+        "photo": "mesh-diamond.jpg",
+        "size": {
+          "label": "1½ in.",
+          "from": [
+            618,
+            692
+          ],
+          "to": [
+            805,
+            879
+          ]
+        }
       }
-    }
+    ]
   },
   {
     "slug": "type-202",
@@ -91,8 +98,8 @@
     "name": "Type 333",
     "title": "Heavy-duty woven partitions",
     "category": "partitions",
-    "photo": "heavy.jpg",
-    "alt": "Heavy-duty partition and sliding gate layout",
+    "photo": "type-333.jpg",
+    "alt": "Illustration of thick steel wires woven into a diamond pattern",
     "doc": "type-333",
     "text": "6-gauge woven wire with 2-inch diamond openings and channel framing for industrial cages and controlled-access areas.",
     "specs": [
@@ -107,24 +114,15 @@
       [
         "Frame",
         "Steel channel"
+      ],
+      [
+        "Gates",
+        "Single swing, double swing or sliding"
       ]
     ],
     "planning": "Tell us what the cage will enclose and how people or equipment will move through the gate.",
-    "mesh": {
-      "shape": "diamond",
-      "opening": [
-        2,
-        2
-      ],
-      "wire": 0.32,
-      "woven": true,
-      "caption": "Heavy 6-gauge woven wire with 2-inch diamond mesh"
-    },
-    "secondPhoto": {
-      "file": "type-333-mesh.jpg",
-      "alt": "Close-up of thick, crimped woven wire mesh on a concrete floor",
-      "caption": "Type 333 woven wire up close"
-    }
+    "caption": "Illustration of Type 333 mesh",
+    "photoLabel": "Illustration"
   },
   {
     "slug": "stor-n-lock",
@@ -154,11 +152,11 @@
   },
   {
     "slug": "ta-50",
-    "name": "Military storage",
-    "title": "TA-50 gear lockers",
+    "name": "Gear storage",
+    "title": "Military storage lockers",
     "category": "lockers",
     "photo": "ta-50-gray.webp",
-    "alt": "Gray TA-50 gear locker with the door open, wire mesh sides, interior shelves, and a pull-out work surface",
+    "alt": "Gray gear locker with the door open, wire mesh sides, interior shelves, and a pull-out work surface",
     "doc": null,
     "text": "Give issued gear a dedicated place between shifts or training sessions. The open mesh provides a clear view of stored equipment during inspections.",
     "specs": [
@@ -205,10 +203,10 @@
   {
     "slug": "guarding",
     "name": "Window guards, rack protection & more",
-    "title": "Guarding & custom fabrication",
+    "title": "Machine guarding & custom fabrication",
     "category": "other",
     "photo": "guarding-drawing.jpg",
-    "alt": "Drawing of gray wire mesh guarding with a gate around a machine",
+    "alt": "Drawing of gray wire mesh machine guarding with a gate",
     "doc": null,
     "text": "Fit wire mesh protection around equipment, pallet racks, and window openings.",
     "specs": [

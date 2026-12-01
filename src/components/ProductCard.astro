@@ -14,8 +14,8 @@ const image = product.photo ? photo(product.photo) : null;
 // tall photos beside the text. All cards end with the same two-part action bar.
 const third = product.category === "partitions";
 const side = product.category === "lockers";
-const drawing = slug === "type-333" || slug === "guarding";
-const label = slug === "ta-50" ? "TA-50 product details" : slug === "guarding" ? "Browse guarding solutions" : "Product details";
+const drawing = slug === "guarding";
+const label = slug === "guarding" ? "Browse machine guarding" : "Product details";
 ---
 <article
   class:list={["card panel relative flex flex-col transition-colors hover:border-ink/30 sm:col-span-6", third && "lg:col-span-4"]}
@@ -29,6 +29,7 @@ const label = slug === "ta-50" ? "TA-50 product details" : slug === "guarding" ?
           src={image} alt={product.alt ?? ""} widths={[480, 820, Math.min(image.width, 1400)]} quality={85}
           sizes={side ? "(min-width: 1280px) 600px, (min-width: 640px) 50vw, 100vw" : "(min-width: 640px) 50vw, 100vw"}
         />
+        {product.photoLabel && <p class="absolute inset-x-0 bottom-0 border-t border-ink/10 bg-white px-6 py-3 text-sm text-ink-2">{product.photoLabel}</p>}
       </div>
     )}
     <div class="flex flex-1 flex-col p-6">

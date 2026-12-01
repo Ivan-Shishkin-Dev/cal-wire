@@ -20,7 +20,9 @@ Where to edit:
 - `src/assets/img/` holds photos, which are optimized during the build. `public/` holds logos and PDFs.
 - `public/style.css` styles only the Worker's staff inbox. Keep it at that path.
 
-Mesh sizes are measured from the center of one wire to the center of the next. Type 101 and five mesh shop patterns use photos from cawire.com. The 1 × 2 in. pattern is drawn because its photo is too small. Type 333 is drawn with heavier wire than its real gauge so it stands out.
+Mesh sizes are measured from the center of one wire to the center of the next. Type 101 and five mesh shop patterns use photos from cawire.com. The 1 × 2 in. pattern is drawn because its photo is too small. The Type 333 image was made with ChatGPT and cropped. It's labeled as an illustration on the product page (`caption`) and the homepage card (`photoLabel`). When Cal Wire sends a photo of its own Type 333 mesh, replace the image, update `alt` and `caption`, and remove `photoLabel`.
+
+To add a wire to a product page's "Choose your wire" section, add it to that product's `wires` list in `products.json`. The quote form lists it automatically.
 
 ### Gallery
 

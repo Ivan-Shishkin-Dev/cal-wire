@@ -1,0 +1,52 @@
+---
+// Swipe or use the buttons to compare wires. Each one links to the quote form with that wire selected.
+import { Image } from "astro:assets";
+import { photo, quotePath, wireSlug, type Product } from "../data/catalog";
+import MeshPhoto from "./MeshPhoto.astro";
+
+interface Props {
+  product: Product;
+}
+const { product } = Astro.props;
+const wires = product.wires ?? [];
+---
+<section class="wire-picker panel flex min-w-0 flex-col">
+  <h2 class="border-b border-ink/10 px-6 py-5 text-xl">Choose your wire</h2>
+  <div class="flex flex-wrap gap-2 border-b border-ink/10 px-6 py-4" role="group" aria-label="Wire options">
+    {wires.map((wire, i) => (
+      <button
+        class="min-h-11 cursor-pointer rounded-lg border border-ink/15 bg-white px-4 text-sm font-medium transition-colors hover:border-ink/40 aria-pressed:border-navy aria-pressed:bg-navy aria-pressed:text-frost"
+        type="button" aria-pressed={i === 0 ? "true" : "false"}
+      >{wire.name}</button>
+    ))}
+  </div>
+  <ul class="relative flex flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain">
+    {wires.map(wire => (
+      <li class="flex w-full shrink-0 snap-start flex-col">
+        <div class="relative aspect-[6/5] lg:aspect-auto lg:min-h-[320px] lg:flex-1">
+          {wire.size
+            ? <MeshPhoto spec={{ file: wire.photo, ...wire.size }} alt={`${wire.name} mesh, with the size marked`} />
+            : <Image class="absolute inset-0 size-full object-cover" src={photo(wire.photo)} alt={`${wire.name} mesh`} widths={[480, 820, photo(wire.photo).width]} sizes="(min-width: 1024px) 50vw, 100vw" quality={88} />}
+        </div>
+        <p class="border-t border-ink/10 px-6 py-4 text-sm text-ink-2">{wire.text}</p>
+        <a class="panel-action border-t border-ink/10" href={quotePath(wireSlug(product, wire))}>Request pricing for {wire.name.toLowerCase()}</a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  for (const picker of document.querySelectorAll(".wire-picker")) {
+    const track = picker.querySelector("ul")!;
+    const slides = [...track.children] as HTMLElement[];
+    const buttons = [...picker.querySelectorAll("button")];
+    const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+    buttons.forEach((button, i) => {
+      button.addEventListener("click", () => track.scrollTo({ left: slides[i].offsetLeft, behavior }));
+    });
+    track.addEventListener("scroll", () => {
+      const shown = Math.round(track.scrollLeft / track.clientWidth);
+      buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === shown)));
+    }, { passive: true });
+  }
+</script>
