@@ -1,8 +1,10 @@
 ---
 import { getImage, Image } from "astro:assets";
+import Gallery from "../components/Gallery.astro";
 import ProductCard from "../components/ProductCard.astro";
 import SectionHeader from "../components/SectionHeader.astro";
 import { photo, products, sheetLabel, sheets, steel } from "../data/catalog";
+import { gallery } from "../data/gallery";
 import Base from "../layouts/Base.astro";
 
 const share = await getImage({ src: photo("facility.jpg"), width: 1200, height: 630, fit: "cover", format: "jpeg" });
@@ -117,6 +119,14 @@ const downloads = [
           <div class="grid grid-cols-2 divide-x divide-ink/10 border-t border-ink/10"><a class="panel-action" data-category="lockers" href="#products">Explore lockers</a><a class="panel-action" data-category="infill" href="#products">Explore infill</a></div>
         </article>
       </div>
+    </div>
+  </section>
+
+  <section id="gallery" class="bg-raised">
+    <div class="wrap py-20 lg:py-24">
+      <SectionHeader label="Gallery" title="See our wire mesh work" intro="Partitions, cages, lockers, railing infill, and custom work." />
+      <Gallery photos={gallery.slice(0, 6)} />
+      <a class="btn mt-8 bg-navy text-frost hover:bg-navy-up" href="/gallery/">View all photos</a>
     </div>
   </section>
 

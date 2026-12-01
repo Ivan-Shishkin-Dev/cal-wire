@@ -1,0 +1,26 @@
+---
+import Gallery from "../components/Gallery.astro";
+import { gallery, galleryGroups } from "../data/gallery";
+import Base from "../layouts/Base.astro";
+---
+<Base title="Gallery | Cal Wire" description="Photos of wire mesh partitions, cages, storage lockers, railing infill, and custom work from California Wire Products.">
+  <section class="on-navy bg-navy text-frost">
+    <div class="wrap grid gap-6 py-12 lg:grid-cols-2 lg:items-end lg:py-16">
+      <h1 class="text-hero">Gallery</h1>
+      <p class="max-w-[52ch] text-lg text-frost-2">Wire mesh partitions, cages, lockers, railing infill, and custom work.</p>
+    </div>
+  </section>
+  <section class="wrap py-12 lg:py-16">
+    <h2 class="sr-only">Photos</h2>
+    <div class="flex flex-wrap gap-2" role="group" aria-label="Filter photos">
+      {galleryGroups.map(([value, text]) => (
+        <button
+          class="min-h-11 cursor-pointer rounded-lg border border-ink/15 bg-white px-4 text-sm font-medium transition-colors hover:border-ink/40 aria-pressed:border-navy aria-pressed:bg-navy aria-pressed:text-frost"
+          type="button" data-gallery-filter={value} aria-pressed={value === "all" ? "true" : "false"}
+        >{text}</button>
+      ))}
+    </div>
+    <p id="gallery-count" class="sr-only" role="status"></p>
+    <Gallery photos={gallery} />
+  </section>
+</Base>

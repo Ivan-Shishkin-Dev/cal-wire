@@ -26,6 +26,7 @@ const quote = home ? "#quote" : quotePath(productSlug);
 const links = [
   [anchor("products"), "Products"],
   [anchor("applications"), "Applications"],
+  ["/gallery/", "Gallery"],
   [anchor("resources"), "Resources"],
   ["/blog/", "Blog"],
 ];
@@ -60,10 +61,10 @@ const links = [
     </div>
 
     <header class="sticky top-0 z-20 border-b border-ink/10 bg-white">
-      <div class="wrap relative grid min-h-16 grid-cols-[auto_auto] items-center justify-between gap-6 lg:grid-cols-2 lg:justify-normal">
+      <div class="wrap relative grid min-h-16 grid-cols-[auto_auto] items-center justify-between gap-6 lg:grid-cols-[auto_1fr] xl:grid-cols-2 xl:justify-normal">
         <Brand href={anchor("top")} />
-        <div class="flex items-center justify-between gap-4">
-        <nav class="hidden gap-4 text-sm lg:flex xl:gap-8 xl:text-base" aria-label="Main navigation">
+        <div class="flex items-center gap-4 lg:justify-end lg:gap-8 xl:justify-between xl:gap-4">
+        <nav class="hidden gap-6 text-sm lg:flex xl:gap-5 2xl:gap-7 2xl:text-base" aria-label="Main navigation">
           {links.map(([href, text]) => <a class="font-medium text-ink-2 transition-colors hover:text-ink" href={href}>{text}</a>)}
         </nav>
         <div class="flex items-center gap-2">

@@ -1,0 +1,43 @@
+---
+import { getImage, Image } from "astro:assets";
+import type { gallery } from "../data/gallery";
+
+interface Props {
+  photos: typeof gallery;
+}
+const photos = await Promise.all(Astro.props.photos.map(async item => ({
+  ...item,
+  full: (await getImage({ src: item.image, width: Math.min(item.image.width, 1800), quality: 85 })).src,
+})));
+---
+{/* Each photo links to its full-size file, so it still opens without JavaScript. */}
+<ul class="gallery mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+  {photos.map(item => (
+    <li data-group={item.group}>
+      <a class="panel group block" href={item.full} data-caption={item.alt}>
+        <Image class="aspect-[4/3] w-full object-cover transition-opacity group-hover:opacity-85" src={item.image} alt={item.alt} widths={[480, Math.min(item.image.width, 900)]} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" quality={80} />
+      </a>
+    </li>
+  ))}
+</ul>
+
+<dialog class="gallery-viewer on-navy m-0 h-dvh max-h-none w-screen max-w-none bg-navy-deep text-frost backdrop:bg-navy-deep" aria-label="Photo viewer">
+  <div class="flex h-full flex-col gap-4 p-4 sm:p-6">
+    <div class="flex items-center justify-between gap-4">
+      <p class="viewer-count text-sm text-frost-2 tabular-nums" aria-live="polite"></p>
+      <button class="viewer-close btn btn-sm btn-secondary" type="button">Close</button>
+    </div>
+    <img class="viewer-image min-h-0 w-full flex-1 object-contain" alt="" />
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <p class="viewer-caption max-w-[70ch] text-frost-2 max-sm:w-full"></p>
+      <div class="flex gap-2">
+        <button class="viewer-previous btn btn-sm btn-secondary" type="button">Previous</button>
+        <button class="viewer-next btn btn-sm btn-secondary" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import "../scripts/gallery.js";
+</script>
