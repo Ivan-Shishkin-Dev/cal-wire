@@ -3,11 +3,11 @@ import { getImage, Image } from "astro:assets";
 import Gallery from "../components/Gallery.astro";
 import ProductCard from "../components/ProductCard.astro";
 import SectionHeader from "../components/SectionHeader.astro";
-import { photo, products, sheetLabel, sheets, steel } from "../data/catalog";
+import { photo, products, sheetLabel, sheets, steel, wireSlug } from "../data/catalog";
 import { gallery } from "../data/gallery";
 import Base from "../layouts/Base.astro";
 
-const share = await getImage({ src: photo("facility.jpg"), width: 1200, height: 630, fit: "cover", format: "jpeg" });
+const share = await getImage({ src: photo("tall-enclosure.jpg"), width: 1200, height: 630, fit: "cover", format: "jpeg" });
 const shareImage = new URL(share.src, Astro.site).href;
 const directions = "https://www.google.com/maps/dir/?api=1&destination=California+Wire+Products%2C+1316+Railroad+St%2C+Corona%2C+CA+92882";
 const map = "https://www.google.com/maps?q=California+Wire+Products%2C+1316+Railroad+St%2C+Corona%2C+CA+92882&z=15&output=embed";
@@ -32,8 +32,17 @@ const filters = [
   ["all", "All products"],
   ["partitions", "Partitions & cages"],
   ["lockers", "Lockers"],
-  ["infill", "Railing infill"],
+  ["infill", "Railing infill panels"],
   ["other", "Other solutions"],
+];
+const fromGallery = (file: string) => {
+  const match = gallery.find(item => item.file === file);
+  if (!match) throw new Error(`Missing gallery photo: ${file}`);
+  return { image: match.image, alt: match.alt };
+};
+const finishes = [
+  { name: "Galvanized", text: "A zinc coating helps protect the steel from rust. It’s a good choice for mesh that will be outdoors.", ...fromGallery("rooftop-screen-1.jpg") },
+  { name: "Powder coat", text: "A baked-on color finish for frames and mesh. Tell us the color you want.", ...fromGallery("blue-cages.jpg") },
 ];
 const downloads = [
   ["type-101", "Type 101", "Woven wire partitions", 6],
@@ -48,12 +57,12 @@ const downloads = [
   image={shareImage}
   data={business}
   title="California Wire Products | Wire Mesh Partitions, Cages & Panels"
-  description="California Wire Products manufactures woven and welded wire partitions, security cages, storage lockers and railing infill in Corona, California."
+  description="California Wire Products manufactures woven and welded wire partitions, security cages, storage lockers and railing infill panels in Corona, California."
 >
   <section class="on-navy relative isolate overflow-hidden bg-navy-deep text-frost">
     <Image
       class="absolute inset-0 -z-20 size-full object-cover object-[70%_60%]"
-      src={photo("facility.jpg")} alt="Black wire mesh cages with mesh ceilings inside a large facility"
+      src={photo("tall-enclosure.jpg")} alt="Tall black-framed wire mesh enclosure in a white warehouse"
       widths={[960, 1440, 1920, 2560]} sizes="100vw" quality={80} loading="eager" decoding="sync" fetchpriority="high"
     />
     <div class="absolute inset-0 -z-10 bg-navy-deep/75 lg:bg-transparent lg:bg-linear-to-r lg:from-navy-deep lg:from-25% lg:to-navy-deep/10 lg:to-80%"></div>
@@ -64,7 +73,7 @@ const downloads = [
           <h1 class="mt-4 max-w-[12ch] text-hero">Wire mesh systems built to fit</h1>
         </div>
         <div class="border-t border-frost/30 pt-8 lg:mr-12">
-          <p class="max-w-[30rem] text-lg text-frost">Configure partitions, security cages, storage lockers, and railing infill around the way your space needs to work.</p>
+          <p class="max-w-[30rem] text-lg text-frost">Configure partitions, security cages, storage lockers, and railing infill panels around the way your space needs to work.</p>
           <div class="mt-8 flex flex-wrap gap-3">
             <a class="btn btn-primary" href="#products">Explore products</a>
             <a class="btn btn-secondary" href="#resources">View drawings &amp; specs</a>
@@ -75,7 +84,7 @@ const downloads = [
   </section>
 
   <section id="products" class="wrap py-20 lg:py-24">
-    <SectionHeader label="Products" title="Find your partition, locker or railing infill" intro="Compare mesh types, explore configurations, and download drawings for your project." />
+    <SectionHeader label="Products" title="Find your cage, partition, lockers or railing infill panels" intro="Compare mesh types, explore configurations, and download drawings for your project." />
     <div class="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filter products">
       {filters.map(([value, text]) => (
         <button
@@ -90,34 +99,19 @@ const downloads = [
     <p id="result-count" class="sr-only" role="status"></p>
   </section>
 
-  <section id="applications" class="bg-white">
+  <section id="finishes" class="bg-white">
     <div class="wrap py-20 lg:py-24">
-      <SectionHeader label="Applications" title="Find a system for your space" />
-      <div class="mt-6 grid gap-6 lg:grid-cols-3">
-        <article class="panel flex flex-col bg-page">
-          <Image class="aspect-[3/2] w-full border-b border-ink/10 object-cover" src={photo("corridor.jpg")} alt="Corridor between floor-to-ceiling woven wire partitions" widths={[480, 819]} sizes="(min-width: 1024px) 33vw, 100vw" quality={85} />
-          <div class="flex-1 p-6">
-            <h3 class="text-xl">Secure facilities</h3>
-            <p class="mt-3 text-ink-2">Wire mesh cages, partitions, and gates help control access to equipment and storage areas in data centers, government buildings, and military facilities. <a class="link whitespace-nowrap" href="/products/ta-50/">TA-50 gear lockers</a> give personnel a dedicated place for issued gear and personal belongings.</p>
-          </div>
-          <div class="grid grid-cols-2 divide-x divide-ink/10 border-t border-ink/10"><a class="panel-action" data-category="partitions" href="#products">Explore partitions</a><a class="panel-action" data-category="lockers" href="#products">Explore lockers</a></div>
-        </article>
-        <article class="panel flex flex-col bg-page">
-          <Image class="aspect-[3/2] w-full border-b border-ink/10 object-cover" src={photo("warehouse-cage.jpg")} alt="Gated wire mesh cage beside stacked boxes on a warehouse floor" widths={[480, 819]} sizes="(min-width: 1024px) 33vw, 100vw" quality={85} />
-          <div class="flex-1 p-6">
-            <h3 class="text-xl">Warehouse &amp; business storage</h3>
-            <p class="mt-3 text-ink-2">Turn open floor space into a stockroom with a view. Lockable wire mesh partitions keep inventory visible and tools close to the job. For manufacturing floors, add tool cribs, machine guarding, and pallet rack protection.</p>
-          </div>
-          <div class="grid grid-cols-2 divide-x divide-ink/10 border-t border-ink/10"><a class="panel-action" data-category="partitions" href="#products">Explore partitions</a><a class="panel-action" data-category="other" href="#products">Explore guarding</a></div>
-        </article>
-        <article class="panel flex flex-col bg-page">
-          <Image class="aspect-[3/2] w-full border-b border-ink/10 object-cover" src={photo("hero.jpg")} alt="Installed steel wire mesh lockers in a concrete parking garage" widths={[480, 820]} sizes="(min-width: 1024px) 33vw, 100vw" quality={85} />
-          <div class="flex-1 p-6">
-            <h3 class="text-xl">Multifamily &amp; architecture</h3>
-            <p class="mt-3 text-ink-2">Tenant storage for garages and shared rooms, plus framed mesh infill for stairs, balconies, and walkways.</p>
-          </div>
-          <div class="grid grid-cols-2 divide-x divide-ink/10 border-t border-ink/10"><a class="panel-action" data-category="lockers" href="#products">Explore lockers</a><a class="panel-action" data-category="infill" href="#products">Explore infill</a></div>
-        </article>
+      <SectionHeader label="Finishes" title="Galvanized or powder coated" intro="Choose a finish for where your mesh will be used. Add it to your quote request, and we’ll price it with your project." />
+      <div class="mt-6 grid gap-6 lg:grid-cols-2">
+        {finishes.map(finish => (
+          <article class="panel flex flex-col bg-page">
+            <Image class="aspect-[3/2] w-full border-b border-ink/10 object-cover" src={finish.image} alt={finish.alt} widths={[480, 820, Math.min(finish.image.width, 1400)]} sizes="(min-width: 1024px) 50vw, 100vw" quality={85} />
+            <div class="p-6">
+              <h3 class="text-xl">{finish.name}</h3>
+              <p class="mt-3 max-w-[60ch] text-ink-2">{finish.text}</p>
+            </div>
+          </article>
+        ))}
       </div>
     </div>
   </section>
@@ -171,7 +165,12 @@ const downloads = [
         <label class="sm:col-span-2">Product or application
           <select class="field" name="product" id="quote-product">
             <option value="">Select a product</option>
-            {[...products, steel].map(item => <option value={item.title} data-slug={item.slug}>{item.title}</option>)}
+            {[...products, steel].map(item => (
+              <>
+                <option value={item.title} data-slug={item.slug}>{item.title}</option>
+                {item.wires?.map(wire => <option value={`${item.title} (${wire.name.toLowerCase()})`} data-slug={wireSlug(item, wire)}>{item.title} ({wire.name.toLowerCase()})</option>)}
+              </>
+            ))}
             {sheets.map(sheet => <option value={sheetLabel(sheet)} data-slug={sheet.slug}>{sheetLabel(sheet)}</option>)}
             <option>Other / not sure</option>
           </select>

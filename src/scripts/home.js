@@ -26,9 +26,6 @@ function filterProducts(category) {
   document.querySelector("#result-count").textContent = visible + (visible === 1 ? " product shown" : " products shown");
 }
 for (const button of filters) button.addEventListener("click", () => filterProducts(button.dataset.filter));
-for (const link of document.querySelectorAll("[data-category]")) {
-  link.addEventListener("click", () => filterProducts(link.dataset.category));
-}
 
 const form = document.querySelector("#quote-form");
 const status = document.querySelector("#form-status");
