@@ -3,11 +3,8 @@
   "configurations": [
     {
       "name": "cal-wire",
-      "runtimeExecutable": "sh",
-      "runtimeArgs": [
-        "-c",
-        "node scripts/build.mjs && (node --watch-path=public --watch-path=scripts --watch-path=worker scripts/build.mjs & exec python3 -m http.server 4173 --bind 127.0.0.1 --directory dist/client)"
-      ],
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "--port", "4173", "--host", "127.0.0.1"],
       "port": 4173
     }
   ]
