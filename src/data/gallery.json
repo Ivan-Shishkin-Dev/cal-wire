@@ -15,9 +15,9 @@
     "group": "railing"
   },
   {
-    "file": "tall-enclosure-1.jpg",
-    "alt": "Corner of a tall black-framed wire mesh enclosure in a white warehouse",
-    "group": "partitions"
+    "file": "rooftop-screen-1.jpg",
+    "alt": "Galvanized wire mesh screen with an angled top along a rooftop parking area",
+    "group": "custom"
   },
   {
     "file": "garage-opening-1.jpg",
@@ -28,6 +28,11 @@
     "file": "animal-enclosure.jpg",
     "alt": "Galvanized wire mesh animal enclosures with latched doors",
     "group": "custom"
+  },
+  {
+    "file": "tall-enclosure-1.jpg",
+    "alt": "Corner of a tall black-framed wire mesh enclosure in a white warehouse",
+    "group": "partitions"
   },
   {
     "file": "equipment-room.jpg",
@@ -45,11 +50,6 @@
     "group": "custom"
   },
   {
-    "file": "facility-cages.jpg",
-    "alt": "Black wire mesh cages with mesh ceilings inside a large facility",
-    "group": "partitions"
-  },
-  {
     "file": "purple-room-1.jpg",
     "alt": "Gray woven wire mesh walls and doors in a room with blue and purple light",
     "group": "partitions"
@@ -57,6 +57,11 @@
   {
     "file": "conveyor-guard-1.jpg",
     "alt": "Black-framed wire mesh guard panels around a conveyor",
+    "group": "custom"
+  },
+  {
+    "file": "rooftop-screen-2.jpg",
+    "alt": "Long galvanized wire mesh screen on a rooftop parking wall, with trees and hills behind it",
     "group": "custom"
   },
   {
@@ -228,11 +233,6 @@
     "file": "garage-opening-2.jpg",
     "alt": "Gray-framed woven wire mesh panel across a parking garage opening",
     "group": "railing"
-  },
-  {
-    "file": "crane-lift.jpg",
-    "alt": "Crane lifting a red steel frame at a desert site, with wire mesh baskets in front",
-    "group": "custom"
   },
   {
     "file": "conveyor-guard-3.jpg",
