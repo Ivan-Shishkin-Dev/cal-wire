@@ -1,0 +1,97 @@
+---
+// Draws wire mesh from real sizes. Openings and wire are in inches; `scale` is
+// drawing units per inch, so drawings that share a scale can be compared.
+interface Dimension {
+  axis: "width" | "height";
+  /** Which opening to measure, counted from the one at `focus` */
+  at: [number, number];
+}
+
+interface Props {
+  shape?: "square" | "diamond";
+  opening: [number, number];
+  wire: number;
+  woven?: boolean;
+  scale: number;
+  size: [number, number];
+  /** Where the center of opening [0, 0] sits in the drawing */
+  focus?: [number, number];
+  dimensions?: Dimension[];
+  label: string;
+  fit?: string;
+  class?: string;
+}
+
+const {
+  shape = "square", opening, wire, woven = false, scale, size,
+  focus = [size[0] / 2, size[1] / 2], dimensions = [], label,
+  fit = "xMidYMid slice", class: className,
+} = Astro.props;
+
+const [width, height] = size;
+const d = wire * scale;
+const pitch = opening.map(value => (value + wire) * scale);
+const reach = Math.hypot(width, height);
+const n = (value: number) => Number(value.toFixed(2));
+
+function positions(step: number) {
+  const count = Math.ceil(reach / step) + 1;
+  return Array.from({ length: count * 2 }, (_, i) => ({ index: i - count, at: (i - count + 0.5) * step }));
+}
+const columns = positions(pitch[0]);
+const rows = positions(pitch[1]);
+
+const turn = shape === "diamond" ? -45 : 0;
+const angle = (turn * Math.PI) / 180;
+function visible(x: number, y: number) {
+  const px = focus[0] + x * Math.cos(angle) - y * Math.sin(angle);
+  const py = focus[1] + x * Math.sin(angle) + y * Math.cos(angle);
+  return px > -d * 2 && px < width + d * 2 && py > -d * 2 && py < height + d * 2;
+}
+
+const upright = columns.map(c => `M${n(c.at)} ${n(-reach)}V${n(reach)}`).join("");
+const across = rows.map(r => `M${n(-reach)} ${n(r.at)}H${n(reach)}`).join("");
+// Where an upright wire passes over, redraw a short length on top.
+const over = woven
+  ? columns.flatMap(c => rows
+      .filter(r => (c.index + r.index) % 2 === 0 && visible(c.at, r.at))
+      .map(r => `M${n(c.at)} ${n(r.at - d * 1.2)}v${n(d * 2.4)}`)).join("")
+  : "";
+
+const shine = d * 0.16;
+const layers = [
+  { path: upright, shift: `translate(${n(-shine)} 0)` },
+  { path: across, shift: `translate(0 ${n(-shine)})` },
+  { path: over, shift: `translate(${n(-shine)} 0)` },
+].filter(layer => layer.path);
+
+const fractions: Record<string, string> = { "1.5": "1½" };
+const font = Math.min(24, Math.min(...opening) * scale * 0.24);
+const marks = dimensions.map(({ axis, at }) => {
+  const inches = axis === "width" ? opening[0] : opening[1];
+  const text = `${fractions[String(inches)] ?? inches} in.`;
+  const half = (inches * scale) / 2;
+  const gap = text.length * font * 0.27 + 5;
+  return {
+    text, half, gap,
+    place: `translate(${n(at[0] * pitch[0])} ${n(at[1] * pitch[1])})${axis === "height" ? ` rotate(${turn ? 90 : -90})` : ""}`,
+  };
+});
+---
+<svg class:list={["mesh", className]} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio={fit} role="img" aria-label={label}>
+  <g transform={`translate(${focus[0]} ${focus[1]})${turn ? ` rotate(${turn})` : ""}`} fill="none">
+    {layers.map(layer => (
+      <g>
+        <path d={layer.path} stroke="var(--edge)" stroke-width={n(d)} />
+        <path d={layer.path} stroke="var(--body)" stroke-width={n(d * 0.72)} />
+        <path d={layer.path} stroke="var(--shine)" stroke-width={n(d * 0.2)} transform={layer.shift} />
+      </g>
+    ))}
+    {marks.map(mark => (
+      <g transform={mark.place} stroke="var(--dim)" stroke-width="2">
+        <path d={`M${n(-mark.half)} 0H${n(-mark.gap)}M${n(mark.gap)} 0H${n(mark.half)}M${n(-mark.half)} -7v14M${n(mark.half)} -7v14`} />
+        <text fill="var(--dim)" stroke="none" font-size={n(font)} font-weight="500" text-anchor="middle" dominant-baseline="central">{mark.text}</text>
+      </g>
+    ))}
+  </g>
+</svg>

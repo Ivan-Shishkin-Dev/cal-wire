@@ -1,0 +1,96 @@
+---
+import "../styles/global.css";
+import Brand from "../components/Brand.astro";
+import { quotePath } from "../data/catalog";
+
+interface Props {
+  title: string;
+  description: string;
+  home?: boolean;
+  productSlug?: string;
+}
+
+const { title, description, home = false, productSlug } = Astro.props;
+const anchor = (id: string) => (home ? `#${id}` : `/#${id}`);
+const quote = home ? "#quote" : quotePath(productSlug);
+const links = [
+  [anchor("products"), "Products"],
+  [anchor("applications"), "Applications"],
+  [anchor("resources"), "Resources"],
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="icon" type="image/png" href="/img/cal-wire-icon.png" />
+  </head>
+  <body id="top">
+    <a class="sr-only rounded-lg bg-white px-4 py-3 focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50" href="#main">Skip to content</a>
+
+    <div class="on-navy bg-navy-deep text-frost-2">
+      <div class="wrap flex min-h-10 items-center justify-between gap-4 text-sm">
+        <span>Keeping America Secure Since 1948</span>
+        <a class="shrink-0 tabular-nums transition-colors hover:text-frost" href="tel:+19513717730">951.371.7730</a>
+      </div>
+    </div>
+
+    <header class="sticky top-0 z-20 border-b border-ink/10 bg-white">
+      <div class="wrap relative flex min-h-16 items-center justify-between gap-4">
+        <Brand href={anchor("top")} />
+        <nav class="hidden gap-8 md:flex" aria-label="Main navigation">
+          {links.map(([href, text]) => <a class="font-medium text-ink-2 transition-colors hover:text-ink" href={href}>{text}</a>)}
+        </nav>
+        <div class="flex items-center gap-2">
+          <a class="btn btn-sm btn-primary max-[479px]:hidden" href={quote}>Request a quote</a>
+          <details id="menu" class="md:hidden">
+            <summary class="flex size-11 cursor-pointer list-none items-center justify-center rounded-lg border border-ink/10 [&::-webkit-details-marker]:hidden" aria-label="Menu">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+            </summary>
+            <nav class="absolute inset-x-0 top-full mt-2 flex flex-col rounded-xl border border-ink/10 bg-white p-2 shadow-[0_8px_24px_rgba(0,0,0,0.06)]" aria-label="Mobile navigation">
+              {links.map(([href, text]) => <a class="flex min-h-11 items-center rounded-lg px-3 font-medium hover:bg-raised" href={href}>{text}</a>)}
+              <a class="btn btn-primary mt-2 min-[480px]:hidden" href={quote}>Request a quote</a>
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+
+    <main id="main"><slot /></main>
+
+    <footer class="on-navy bg-navy-deep text-frost-2">
+      <div class="wrap grid grid-cols-2 gap-8 py-16 md:grid-cols-[1.6fr_1fr_1fr]">
+        <div class="col-span-2 md:col-span-1">
+          <Brand href={anchor("top")} footer />
+          <p class="mt-4">1316 Railroad St.<br />Corona, CA 92882</p>
+        </div>
+        <div class="flex flex-col items-start gap-2">
+          <h3 class="mb-1 text-frost">Explore</h3>
+          {links.map(([href, text]) => <a class="transition-colors hover:text-frost" href={href}>{text}</a>)}
+          <a class="transition-colors hover:text-frost" href="/shop/">Mesh shop</a>
+        </div>
+        <div class="flex flex-col items-start gap-2">
+          <h3 class="mb-1 text-frost">Contact</h3>
+          <a class="transition-colors hover:text-frost" href={quote}>Request a quote</a>
+          <a class="tabular-nums transition-colors hover:text-frost" href="tel:+19513717730">951.371.7730</a>
+          <a class="transition-colors hover:text-frost" href="mailto:info@cawire.com">info@cawire.com</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const menu = document.querySelector<HTMLDetailsElement>("#menu")!;
+      const close = () => { menu.open = false; };
+      menu.querySelectorAll("a").forEach(link => link.addEventListener("click", close));
+      document.addEventListener("click", event => { if (!menu.contains(event.target as Node)) close(); });
+      menu.addEventListener("keydown", event => {
+        if (event.key !== "Escape") return;
+        close();
+        menu.querySelector("summary")!.focus();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+---
+interface Props {
+  href: string;
+  footer?: boolean;
+}
+const { href, footer = false } = Astro.props;
+const suffix = footer ? "-footer" : "";
+---
+<a class="inline-flex shrink-0 items-center gap-3" href={href}>
+  <img class="size-10" src={`/img/cal-wire-mark${suffix}.png`} width="40" height="40" alt="" />
+  <span>
+    <img class="h-auto w-36" src={`/img/cal-wire-wordmark${suffix}.png`} width="804" height="104" alt="Cal Wire" />
+    <small class:list={["mt-1 block text-xs leading-4", footer ? "text-frost-2" : "text-ink-2"]}>California Wire Products</small>
+  </span>
+</a>

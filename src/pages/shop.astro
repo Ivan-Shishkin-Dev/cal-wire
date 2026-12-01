@@ -1,0 +1,38 @@
+---
+import Mesh from "../components/Mesh.astro";
+import { quotePath, sheetLabel, sheets } from "../data/catalog";
+import Base from "../layouts/Base.astro";
+---
+<Base title="Mesh shop | Cal Wire" description="Browse wire mesh sheet patterns and request pricing from Cal Wire.">
+  <section class="on-navy bg-navy text-frost">
+    <div class="wrap py-12 lg:py-20">
+      <a class="link text-sm text-frost-2" href="/#products">All products</a>
+      <p class="mt-8 text-frost-2">Wire mesh sheets</p>
+      <h1 class="mt-3 text-hero">Mesh shop</h1>
+      <p class="mt-6 max-w-[56ch] text-lg text-frost-2">Compare mesh patterns and opening sizes. Select a pattern to request pricing for your sheet dimensions and quantity.</p>
+    </div>
+  </section>
+  <section class="wrap py-20 lg:py-28">
+    <h2 class="text-2xl">Sheet options</h2>
+    <p class="mt-3 max-w-[64ch] text-ink-2">All six openings are drawn to the same scale. Weave and wire thickness are simplified.</p>
+    <ul class="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      {sheets.map(sheet => (
+        <li>
+          <Mesh
+            class="w-full rounded-xl bg-white"
+            shape={sheet.shape === "Diamond" ? "diamond" : "square"}
+            opening={sheet.opening} wire={0.12} woven={sheet.woven} scale={64} size={[400, 320]}
+            dimensions={[{ axis: "width", at: [0, 0] }, { axis: "height", at: [1, 0] }]}
+            label={`Drawing of ${sheetLabel(sheet)} mesh`}
+          />
+          <h3 class="mt-4 text-xl">{sheet.name}</h3>
+          <dl class="mt-2 flex gap-6 text-ink-2 tabular-nums">
+            <div class="flex gap-2"><dt class="text-ink-3">Opening</dt><dd>{sheet.size}</dd></div>
+            <div class="flex gap-2"><dt class="text-ink-3">Shape</dt><dd>{sheet.shape}</dd></div>
+          </dl>
+          <a class="link mt-4 inline-block text-sm" href={quotePath(sheet.slug)} aria-label={`Request pricing for ${sheetLabel(sheet)}`}>Request pricing</a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>

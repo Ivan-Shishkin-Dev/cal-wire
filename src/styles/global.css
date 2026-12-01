@@ -1,0 +1,70 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+
+@theme {
+  --font-sans: "Archivo Variable", Arial, sans-serif;
+
+  /* Cool steel neutrals around the logo's navy and amber */
+  --color-page: #f4f6f8;
+  --color-raised: #e8ecf1;
+  --color-ink: #102437;
+  --color-ink-2: #435365;
+  --color-ink-3: #5a6979;
+  --color-navy: #102437;
+  --color-navy-up: #1a3249;
+  --color-navy-deep: #0b1a29;
+  --color-frost: #f3f6f9;
+  --color-frost-2: #b4c1ce;
+  --color-amber: #ffb347;
+  --color-amber-light: #ffc574;
+
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.125rem;
+  --text-section: clamp(2rem, 3.4vw, 2.75rem);
+  --text-section--line-height: 1.1;
+  --text-hero: clamp(2.5rem, 5vw, 4.25rem);
+  --text-hero--line-height: 1.04;
+
+  --ease-steel: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 160ms;
+  --default-transition-timing-function: var(--ease-steel);
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-page font-sans text-base text-ink antialiased; }
+  section[id] { scroll-margin-top: 72px; }
+  h1, h2, h3 { font-weight: 500; font-stretch: 112%; text-wrap: balance; }
+  h1, h2 { letter-spacing: -0.02em; }
+  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+  .on-navy :focus-visible { outline-color: var(--color-amber); }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, ::before, ::after { transition-duration: 0.01ms !important; }
+  }
+}
+
+@layer components {
+  .wrap { width: min(1280px, 100% - 2 * clamp(20px, 4vw, 48px)); margin-inline: auto; }
+  .btn {
+    @apply inline-flex h-12 cursor-pointer items-center justify-center rounded-lg px-5 font-medium whitespace-nowrap transition-[color,background-color,border-color,transform] active:scale-[0.98];
+  }
+  .btn-sm { @apply h-10 px-4 text-sm; }
+  .btn-primary { @apply bg-amber text-ink hover:bg-amber-light; }
+  .btn-secondary { @apply border border-frost/20 bg-navy-up text-frost hover:border-frost/40; }
+  .link { @apply font-medium underline decoration-current/30 underline-offset-4 transition-colors hover:decoration-current; }
+  .field {
+    @apply mt-2 block min-h-12 w-full rounded-lg border border-ink/45 bg-white px-3 py-2 font-normal text-ink placeholder:text-ink-3;
+  }
+}
+
+/* Mesh drawings: one steel look, with the dimension color set per surface */
+.mesh { --edge: #56677a; --body: #94a3b2; --shine: #e6edf3; --dim: var(--color-ink); display: block; }
+.on-navy .mesh { --edge: #050f19; --body: #8495a6; --shine: #dbe5ee; --dim: var(--color-amber); }
+
+/* The hero mesh switch is two radio buttons, so it works without JavaScript */
+.mesh-view { opacity: 0; visibility: hidden; transition: opacity 300ms var(--ease-steel), visibility 300ms; }
+.mesh-switch:has([value="diamond"]:checked) .mesh-view[data-view="diamond"],
+.mesh-switch:has([value="square"]:checked) .mesh-view[data-view="square"] { opacity: 1; visibility: visible; }
