@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /quote-inbox
+
+Sitemap: https://cawire.com/sitemap-index.xml

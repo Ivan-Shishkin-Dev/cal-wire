@@ -1,11 +1,32 @@
 ---
-import { Image } from "astro:assets";
+import { getImage, Image } from "astro:assets";
 import MeshCompare from "../components/MeshCompare.astro";
 import ProductCard from "../components/ProductCard.astro";
 import SectionHeader from "../components/SectionHeader.astro";
 import { photo, products, sheetLabel, sheets, steel } from "../data/catalog";
 import Base from "../layouts/Base.astro";
 
+const share = await getImage({ src: photo("facility.jpg"), width: 1200, height: 630, fit: "cover", format: "jpeg" });
+const shareImage = new URL(share.src, Astro.site).href;
+const directions = "https://www.google.com/maps/dir/?api=1&destination=California+Wire+Products%2C+1316+Railroad+St%2C+Corona%2C+CA+92882";
+const map = "https://www.google.com/maps?q=California+Wire+Products%2C+1316+Railroad+St%2C+Corona%2C+CA+92882&z=15&output=embed";
+const business = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  name: "California Wire Products",
+  url: new URL("/", Astro.site).href,
+  image: shareImage,
+  telephone: "+1-951-371-7730",
+  email: "info@cawire.com",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "1316 Railroad St.",
+    addressLocality: "Corona",
+    addressRegion: "CA",
+    postalCode: "92882",
+    addressCountry: "US",
+  },
+};
 const filters = [
   ["all", "All products"],
   ["partitions", "Partitions & cages"],
@@ -23,6 +44,8 @@ const downloads = [
 ---
 <Base
   home
+  image={shareImage}
+  data={business}
   title="California Wire Products | Wire Mesh Partitions, Cages & Panels"
   description="California Wire Products manufactures woven and welded wire partitions, security cages, storage lockers and railing infill in Corona, California."
 >
@@ -128,7 +151,9 @@ const downloads = [
         <dl class="divide-y divide-frost/20 border-y border-frost/20">
           <div class="grid min-h-14 grid-cols-[6rem_1fr] items-center"><dt class="text-frost-2">Phone</dt><dd><a class="link tabular-nums" href="tel:+19513717730">951.371.7730</a></dd></div>
           <div class="grid min-h-14 grid-cols-[6rem_1fr] items-center"><dt class="text-frost-2">Email</dt><dd><a class="link" href="mailto:info@cawire.com">info@cawire.com</a></dd></div>
+          <div class="grid min-h-14 grid-cols-[6rem_1fr] items-center py-3"><dt class="self-start text-frost-2">Address</dt><dd>1316 Railroad St.<br />Corona, CA 92882<br /><a class="link" href={directions}>Get directions</a></dd></div>
         </dl>
+        <iframe class="min-h-72 w-full flex-1 rounded-2xl border border-frost/20 bg-navy-up" src={map} title="Map showing California Wire Products at 1316 Railroad St. in Corona" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
       </div>
       <form id="quote-form" class="grid gap-5 rounded-2xl bg-white p-5 text-ink sm:grid-cols-2 sm:p-8 [&_:focus-visible]:outline-ink [&_label]:font-medium" action="/api/quotes" method="post" enctype="multipart/form-data">
         <label>Name<input class="field" name="name" autocomplete="name" required maxlength="100" /></label>

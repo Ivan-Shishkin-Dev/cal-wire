@@ -8,15 +8,24 @@ interface Props {
   description: string;
   home?: boolean;
   productSlug?: string;
+  type?: "website" | "article";
+  /** Full address of the image used when the page is shared */
+  image?: string;
+  /** Structured data for search engines */
+  data?: object | object[];
 }
 
-const { title, description, home = false, productSlug } = Astro.props;
+const { title, description, home = false, productSlug, type = "website", image, data } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+// Keep text such as </script> from ending the data block early.
+const json = data && JSON.stringify(data).replaceAll("<", "\\u003c");
 const anchor = (id: string) => (home ? `#${id}` : `/#${id}`);
 const quote = home ? "#quote" : quotePath(productSlug);
 const links = [
   [anchor("products"), "Products"],
   [anchor("applications"), "Applications"],
   [anchor("resources"), "Resources"],
+  ["/blog/", "Blog"],
 ];
 ---
 <!doctype html>
@@ -26,6 +35,16 @@ const links = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{title}</title>
+    <link rel="canonical" href={canonical} />
+    <meta property="og:site_name" content="California Wire Products" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {image && <meta property="og:image" content={image} />}
+    <meta name="twitter:card" content={image ? "summary_large_image" : "summary"} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {json && <script is:inline type="application/ld+json" set:html={json} />}
     <link rel="icon" type="image/png" href="/img/cal-wire-icon.png" />
   </head>
   <body id="top">
@@ -42,7 +61,7 @@ const links = [
       <div class="wrap relative grid min-h-16 grid-cols-[auto_auto] items-center justify-between gap-6 lg:grid-cols-2 lg:justify-normal">
         <Brand href={anchor("top")} />
         <div class="flex items-center justify-between gap-4">
-        <nav class="hidden gap-6 lg:flex xl:gap-8" aria-label="Main navigation">
+        <nav class="hidden gap-4 text-sm lg:flex xl:gap-8 xl:text-base" aria-label="Main navigation">
           {links.map(([href, text]) => <a class="font-medium text-ink-2 transition-colors hover:text-ink" href={href}>{text}</a>)}
         </nav>
         <div class="flex items-center gap-2">
