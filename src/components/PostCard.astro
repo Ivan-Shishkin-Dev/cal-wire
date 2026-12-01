@@ -1,0 +1,20 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import { isoDate, longDate } from "../data/blog";
+import { photo } from "../data/catalog";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+  heading?: "h2" | "h3";
+}
+const { post, heading: Heading = "h3" } = Astro.props;
+const { title, date, image } = post.data;
+---
+<article class="panel relative flex flex-col transition-colors hover:border-ink/30">
+  <Image class="aspect-[3/2] w-full border-b border-ink/10 object-cover" src={image ?? photo("corridor.jpg")} alt="" widths={[480, 820]} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" quality={80} />
+  <div class="flex flex-1 flex-col p-6">
+    <Heading class="text-xl"><a class="after:absolute after:inset-0" href={`/${post.id}/`}>{title}</a></Heading>
+    <p class="mt-auto pt-4 text-sm text-ink-3"><time datetime={isoDate(date)}>{longDate(date)}</time></p>
+  </div>
+</article>

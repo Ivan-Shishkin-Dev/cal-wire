@@ -1,0 +1,47 @@
+---
+import PostCard from "../components/PostCard.astro";
+import SectionHeader from "../components/SectionHeader.astro";
+import { getPosts, isoDate, longDate } from "../data/blog";
+import Base from "../layouts/Base.astro";
+
+const posts = await getPosts();
+const latest = posts.slice(0, 6);
+// Every post is linked here, so search engines can reach all of them in one step.
+const years = Map.groupBy(posts, post => post.data.date.getUTCFullYear());
+---
+<Base title="Blog | Cal Wire" description="Guides to wire mesh, partitions, lockers, cages, and guarding from California Wire Products.">
+  <section class="on-navy bg-navy text-frost">
+    <div class="wrap grid gap-6 py-12 lg:grid-cols-2 lg:items-end lg:py-16">
+      <h1 class="text-hero">Blog</h1>
+      <p class="max-w-[52ch] text-lg text-frost-2">Guides to wire mesh, partitions, lockers, cages, and guarding.</p>
+    </div>
+  </section>
+  <section class="wrap py-20 lg:py-24">
+    <SectionHeader title="Latest posts" />
+    <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {latest.map(post => <PostCard post={post} />)}
+    </div>
+  </section>
+  <section class="bg-white">
+    <div class="wrap py-20 lg:py-24">
+      <SectionHeader title="All posts by year" />
+      <div class="mt-6 grid gap-6">
+        {[...years].map(([year, group]) => (
+          <section class="panel bg-page">
+            <h3 class="border-b border-ink/10 px-6 py-5 text-xl tabular-nums">{year}</h3>
+            <ul class="divide-y divide-ink/10">
+              {group.map(post => (
+                <li>
+                  <a class="grid gap-x-6 gap-y-1 px-6 py-4 transition-colors hover:bg-raised focus-visible:-outline-offset-2 sm:grid-cols-[1fr_auto]" href={`/${post.id}/`}>
+                    <span class="font-medium">{post.data.title}</span>
+                    <time class="text-sm text-ink-3 tabular-nums sm:text-right" datetime={isoDate(post.data.date)}>{longDate(post.data.date)}</time>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

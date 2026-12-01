@@ -14,12 +14,30 @@ Where to edit:
 
 - `src/pages/index.astro`: homepage text and sections.
 - `src/data/products.json`: product descriptions, specifications, and the sizes used for mesh drawings. `src/data/catalog.ts` holds structural steel and the mesh shop patterns.
+- `src/content/blog/`: blog posts in Markdown, with their photos in `images/`.
 - `src/components/` and `src/layouts/`: shared parts. `Mesh.astro` draws mesh from sizes in inches.
 - `src/styles/global.css`: colors, type, and shared styles.
 - `src/assets/img/` holds photos, which are optimized during the build. `public/` holds logos and PDFs.
 - `public/style.css` styles only the Worker's staff inbox. Keep it at that path.
 
 In the mesh shop, openings are drawn to scale, but weave and wire thickness are simplified. Types 101, 202, and 333 use the wire gauges from their product PDFs.
+
+## Blog and search engines
+
+The 163 posts came from cawire.com and keep their original addresses, titles, descriptions, and dates. A post's file name is its address, so `my-post.md` becomes `/my-post/`. Don't rename a published post without adding a redirect.
+
+To add a post, copy an existing file and update the details at the top:
+
+- `title`: the heading on the page.
+- `seoTitle` and `description`: the text for search results.
+- `date` and `updated`: dates written as `YYYY-MM-DD`.
+- `image` and `imageAlt` (optional): the cover photo and its description.
+
+The build creates the sitemap, preferred (canonical) links, sharing details, and structured data. They all use `https://cawire.com`, which is set in `astro.config.mjs`. `public/robots.txt` points search engines to the sitemap.
+
+Links inside posts go to the closest page on this site. **Before launch, add permanent (301) redirects for the old site's other pages**, such as `/contact-us/`, `/about-us/`, and everything under `/service/`. They don't exist on this site.
+
+18 AI-generated images and one photo with a stock-site file name were left out. Confirm that Cal Wire has the rights to the other photos from cawire.com before launch.
 
 ## Hosting and quote form
 

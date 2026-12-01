@@ -70,3 +70,23 @@
 .mesh-view { opacity: 0; visibility: hidden; transition: opacity 300ms var(--ease-steel), visibility 300ms; }
 .mesh-switch:has([value="diamond"]:checked) .mesh-view[data-view="diamond"],
 .mesh-switch:has([value="square"]:checked) .mesh-view[data-view="square"] { opacity: 1; visibility: visible; }
+
+/* Blog post text, which comes from Markdown */
+.prose { color: var(--color-ink-2); font-size: 1.0625rem; line-height: 1.75; overflow-wrap: anywhere; }
+.prose > * + * { margin-top: 1.25rem; }
+.prose > :is(h2, h3, h4) { color: var(--color-ink); line-height: 1.25; }
+.prose > h2 { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid rgb(16 36 55 / 0.1); font-size: 1.75rem; }
+.prose > h3 { margin-top: 2rem; font-size: 1.375rem; }
+.prose > h4 { margin-top: 1.5rem; font-size: 1.125rem; }
+.prose > :first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.prose :is(ul, ol) { padding-inline-start: 1.5rem; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li + li, .prose li > :is(ul, ol) { margin-top: 0.5rem; }
+.prose li::marker { color: var(--color-ink-3); }
+.prose strong { color: var(--color-ink); font-weight: 600; }
+.prose a { color: var(--color-ink); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+.prose img { width: auto; max-width: 100%; height: auto; border-radius: 12px; }
+.prose table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 1rem; line-height: 1.5; }
+.prose :is(th, td) { padding: 0.75rem 1rem; border: 1px solid rgb(16 36 55 / 0.15); text-align: start; }
+.prose th:empty { display: none; }

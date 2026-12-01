@@ -1,0 +1,89 @@
+---
+import { getImage, Image } from "astro:assets";
+import { render } from "astro:content";
+import PostCard from "../components/PostCard.astro";
+import SectionHeader from "../components/SectionHeader.astro";
+import { getPosts, isoDate, longDate } from "../data/blog";
+import { quotePath } from "../data/catalog";
+import Base from "../layouts/Base.astro";
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => {
+    // Link to the next three older posts, wrapping back to the newest.
+    const more = [1, 2, 3].map(step => posts[(i + step) % posts.length]);
+    return { params: { slug: post.id }, props: { post, more } };
+  });
+}
+
+const { post, more } = Astro.props;
+const { title, seoTitle, description, date, updated, image, imageAlt } = post.data;
+const { Content } = await render(post);
+const url = new URL(`/${post.id}/`, Astro.site).href;
+const cover = image && new URL((await getImage({ src: image, width: Math.min(image.width, 1200), format: "jpeg" })).src, Astro.site).href;
+const organization = { "@type": "Organization", name: "California Wire Products", url: new URL("/", Astro.site).href };
+const data = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: title,
+    description,
+    datePublished: isoDate(date),
+    dateModified: isoDate(updated),
+    mainEntityOfPage: url,
+    ...(cover && { image: cover }),
+    author: organization,
+    publisher: organization,
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", Astro.site).href },
+      { "@type": "ListItem", position: 2, name: "Blog", item: new URL("/blog/", Astro.site).href },
+      { "@type": "ListItem", position: 3, name: title, item: url },
+    ],
+  },
+];
+---
+<Base title={seoTitle} description={description} type="article" image={cover} data={data}>
+  <article>
+    <header class="on-navy bg-navy text-frost">
+      <div class="wrap">
+        <p class="flex min-h-14 items-center border-b border-frost/20 text-sm"><a class="link text-frost-2" href="/blog/">All posts</a></p>
+        <div class="grid items-center gap-6 py-12 lg:grid-cols-2 lg:py-16">
+          <div class:list={[image ? "lg:mr-12" : "lg:col-span-2 lg:max-w-[920px]"]}>
+            <h1 class="text-section">{title}</h1>
+            <p class="mt-8 border-t border-frost/20 pt-6 text-frost-2">
+              <time datetime={isoDate(date)}>{longDate(date)}</time>
+            </p>
+          </div>
+          {image && (
+            <Image
+              class="aspect-[3/2] w-full rounded-2xl border border-frost/20 object-cover"
+              src={image} alt={imageAlt ?? ""} widths={[480, 820, Math.min(image.width, 1200)]} quality={82}
+              sizes="(min-width: 1024px) 50vw, 100vw" loading="eager" decoding="sync" fetchpriority="high"
+            />
+          )}
+        </div>
+      </div>
+    </header>
+    <div class="wrap grid items-start gap-6 py-12 lg:grid-cols-12 lg:py-16">
+      <div class="panel prose p-6 sm:p-8 lg:col-span-8 lg:p-12"><Content /></div>
+      <aside class="panel lg:sticky lg:top-22 lg:col-span-4">
+        <h2 class="border-b border-ink/10 px-6 py-5 text-xl">Request a quote</h2>
+        <p class="px-6 py-5 text-ink-2">Share approximate dimensions, opening sizes, and any existing conditions that could affect the layout.</p>
+        <div class="px-6 pb-6"><a class="btn btn-primary w-full" href={quotePath()}>Request a quote</a></div>
+        <a class="panel-action border-t border-ink/10" href="/#products">Explore products</a>
+      </aside>
+    </div>
+  </article>
+  <section class="bg-white">
+    <div class="wrap py-20 lg:py-24">
+      <SectionHeader title="More posts" />
+      <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {more.map(item => <PostCard post={item} />)}
+      </div>
+    </div>
+  </section>
+</Base>
