@@ -1,6 +1,6 @@
 # Cal Wire website handoff
 
-This is the editable source for private preview version 12 (commit 6d7ba3b).
+This is the source for the new cawire.com. It started from private preview version 12 and was rebuilt with Astro and Tailwind CSS. For project status, decisions, and next steps, see [AGENTS.md](AGENTS.md).
 
 ## Edit and build
 
