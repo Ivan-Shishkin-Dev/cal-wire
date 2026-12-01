@@ -1,0 +1,74 @@
+---
+import Mesh from "./Mesh.astro";
+
+// Three drawings share one size, so the mouse's body sits behind the mesh
+// while its head, paws, and page come through the middle opening.
+const size: [number, number] = [640, 560];
+const focus: [number, number] = [320, 270];
+const view = `0 0 ${size[0]} ${size[1]}`;
+---
+<div class="mesh-mouse relative aspect-[8/7] w-full overflow-hidden rounded-2xl border border-frost/20 bg-navy-deep" role="img" aria-label="A small mouse squeezing through wire mesh, holding a page that says 404">
+  <svg class="absolute inset-0 size-full" viewBox={view} aria-hidden="true">
+    <path d="M378 432C452 484 528 470 536 410S470 350 474 398s76 52 122 14" fill="none" stroke="#8fa0b1" stroke-width="11" stroke-linecap="round" />
+    <ellipse cx="320" cy="390" rx="92" ry="104" fill="#8fa0b1" />
+  </svg>
+  <div class="absolute inset-0" aria-hidden="true">
+    <Mesh class="size-full" opening={[2, 2]} wire={0.192} scale={88} size={size} focus={focus} dimensions={[{ axis: "width", at: [1, -1] }]} label="" />
+  </div>
+  <svg class="mouse absolute inset-0 size-full" viewBox={view} aria-hidden="true">
+    <g class="ear ear-left"><circle cx="246" cy="176" r="46" fill="#aebbc8" /><circle cx="248" cy="180" r="28" fill="#ffc574" /></g>
+    <g class="ear ear-right"><circle cx="394" cy="176" r="46" fill="#aebbc8" /><circle cx="392" cy="180" r="28" fill="#ffc574" /></g>
+    <path d="M320 168c62 0 100 36 100 82 0 50-48 84-100 84s-100-34-100-84c0-46 38-82 100-82Z" fill="#d3dce5" />
+    <g fill="#ffb347" opacity="0.45"><ellipse cx="256" cy="278" rx="17" ry="11" /><ellipse cx="384" cy="278" rx="17" ry="11" /></g>
+    <g class="eyes">
+      <g class="eye"><ellipse cx="280" cy="246" rx="14" ry="17" fill="#102437" /><circle cx="285" cy="239" r="5" fill="#fff" /></g>
+      <g class="eye"><ellipse cx="360" cy="246" rx="14" ry="17" fill="#102437" /><circle cx="365" cy="239" r="5" fill="#fff" /></g>
+    </g>
+    <g fill="none" stroke="#f3f6f9" stroke-width="3" stroke-linecap="round">
+      <path d="M232 282c-20-5-38-5-56 0M234 294c-18 1-34 6-50 15M408 282c20-5 38-5 56 0M406 294c18 1 34 6 50 15" />
+    </g>
+    <path d="M308 272q12-8 24 0q-2 13-12 13t-12-13Z" fill="#102437" />
+    <path d="M320 285v7M302 293q9 11 18-1q9 12 18 1" fill="none" stroke="#102437" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+    <g class="page">
+      <path d="M236 330h144l28 28v112H236Z" fill="#fff" stroke="#b4c1ce" stroke-width="2" stroke-linejoin="round" />
+      <path d="M380 330v28h28Z" fill="#dbe3ea" stroke="#b4c1ce" stroke-width="2" stroke-linejoin="round" />
+      <text x="322" y="423" fill="#102437" font-size="64" font-weight="500" text-anchor="middle">404</text>
+      <path d="M268 446h108" stroke="#b4c1ce" stroke-width="4" stroke-linecap="round" />
+      <g fill="#d3dce5" stroke="#8fa0b1" stroke-width="2.5" stroke-linecap="round">
+        <ellipse cx="240" cy="366" rx="23" ry="18" /><ellipse cx="404" cy="380" rx="23" ry="18" />
+        <path d="M246 359h12M248 367h13M246 375h12M398 373h-12M396 381h-13M398 389h-12" fill="none" />
+      </g>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .mouse { --look-x: 0px; --look-y: 0px; }
+  .eyes { transform: translate(var(--look-x), var(--look-y)); transition: transform 160ms var(--ease-steel); }
+  .ear, .eye, .page { transform-box: fill-box; transition: transform 180ms var(--ease-steel); }
+  .ear { transform-origin: 50% 100%; }
+  .eye { transform-origin: center; }
+  .page { transform-origin: 50% 0; transform: rotate(-4deg); }
+  .mesh-mouse:hover .ear-left { transform: rotate(-9deg); }
+  .mesh-mouse:hover .ear-right { transform: rotate(9deg); }
+  .mesh-mouse:hover .page { transform: rotate(3deg); }
+  .mesh-mouse:active .eye { transform: scaleY(0.12); }
+  @media (prefers-reduced-motion: reduce) {
+    .eyes, .mesh-mouse:hover .ear { transform: none; }
+    .mesh-mouse:hover .page { transform: rotate(-4deg); }
+  }
+</style>
+
+<script>
+  // The eyes follow the pointer, up to a few units in any direction.
+  const mouse = document.querySelector<SVGSVGElement>(".mouse")!;
+  addEventListener("pointermove", event => {
+    const box = mouse.getBoundingClientRect();
+    const x = event.clientX - (box.left + box.width / 2);
+    const y = event.clientY - (box.top + box.height * 0.44);
+    const reach = Math.min(1, Math.hypot(x, y) / 160) * 7;
+    const angle = Math.atan2(y, x);
+    mouse.style.setProperty("--look-x", `${Math.cos(angle) * reach}px`);
+    mouse.style.setProperty("--look-y", `${Math.sin(angle) * reach}px`);
+  }, { passive: true });
+</script>

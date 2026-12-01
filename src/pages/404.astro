@@ -1,0 +1,22 @@
+---
+import MeshMouse from "../components/MeshMouse.astro";
+import Base from "../layouts/Base.astro";
+---
+<Base title="Page not found | Cal Wire" description="This page could not be found." noindex>
+  <section class="on-navy bg-navy text-frost">
+    <div class="wrap grid items-center gap-x-6 gap-y-12 py-12 lg:min-h-[min(760px,calc(100svh-104px))] lg:grid-cols-2 lg:py-16">
+      <div class="lg:mr-12">
+        <p class="text-frost-2">Page not found</p>
+        <h1 class="mt-4 max-w-[14ch] text-hero">This page slipped through the mesh</h1>
+        <div class="mt-8 border-t border-frost/20 pt-8">
+          <p class="max-w-[30rem] text-lg text-frost-2">The address may have changed, or the page may be gone. The mouse isn’t giving it back.</p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a class="btn btn-primary" href="/">Go to homepage</a>
+            <a class="btn btn-secondary" href="/#products">Explore products</a>
+          </div>
+        </div>
+      </div>
+      <MeshMouse />
+    </div>
+  </section>
+</Base>

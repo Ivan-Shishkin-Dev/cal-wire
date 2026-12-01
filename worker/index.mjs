@@ -89,6 +89,18 @@ function redirect(request, url) {
   return Response.redirect(location.href, 301);
 }
 
+// Show the site's own "not found" page, but keep the 404 status. Some hosts
+// serve 404.html at /404, so try both.
+async function serveAsset(request, env) {
+  const response = await env.ASSETS.fetch(request);
+  if (response.status !== 404 || (request.method !== "GET" && request.method !== "HEAD")) return response;
+  for (const path of ["/404.html", "/404"]) {
+    const page = await env.ASSETS.fetch(new Request(new URL(path, request.url), { method: request.method }));
+    if (page.status === 200) return new Response(page.body, { status: 404, headers: page.headers });
+  }
+  return response;
+}
+
 function reply(message, status = 200) {
   return Response.json({ message }, { status, headers: { "Cache-Control": "no-store" } });
 }
@@ -265,7 +277,7 @@ export default {
       if (url.pathname === INBOX || url.pathname.startsWith(INBOX + "/")) return await inbox(request, env, url);
       const moved = redirect(request, url);
       if (moved) return moved;
-      return env.ASSETS ? await env.ASSETS.fetch(request) : new Response("Page not found", {status:404});
+      return env.ASSETS ? await serveAsset(request, env) : new Response("Page not found", {status:404});
     } catch {
       return reply("The request could not be completed. Please try again or email info@cawire.com.", 503);
     }

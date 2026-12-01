@@ -8,6 +8,8 @@ interface Props {
   description: string;
   home?: boolean;
   productSlug?: string;
+  /** Keep this page out of search results */
+  noindex?: boolean;
   type?: "website" | "article";
   /** Full address of the image used when the page is shared */
   image?: string;
@@ -15,7 +17,7 @@ interface Props {
   data?: object | object[];
 }
 
-const { title, description, home = false, productSlug, type = "website", image, data } = Astro.props;
+const { title, description, home = false, productSlug, noindex = false, type = "website", image, data } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 // Keep text such as </script> from ending the data block early.
 const json = data && JSON.stringify(data).replaceAll("<", "\\u003c");
@@ -35,7 +37,7 @@ const links = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{title}</title>
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta property="og:site_name" content="California Wire Products" />
     <meta property="og:type" content={type} />
     <meta property="og:title" content={title} />
