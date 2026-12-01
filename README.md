@@ -35,7 +35,15 @@ To add a post, copy an existing file and update the details at the top:
 
 The build creates the sitemap, preferred (canonical) links, sharing details, and structured data. They all use `https://cawire.com`, which is set in `astro.config.mjs`. `public/robots.txt` points search engines to the sitemap.
 
-Links inside posts go to the closest page on this site. **Before launch, add permanent (301) redirects for the old site's other pages**, such as `/contact-us/`, `/about-us/`, and everything under `/service/`. They don't exist on this site.
+Links inside posts go to the closest page on this site.
+
+### Redirects from the old site
+
+`worker/index.mjs` permanently redirects (301) old cawire.com pages and product PDFs to the closest match here. To add one, put the old path in `redirects`, in lowercase with no slash at the end. `redirectGroups` covers old shop products, categories, and blog archives. Redirects run only in the Worker, so they don't work with `npm run dev`.
+
+The host must send any request that doesn't match a file to the Worker. After launch, check that `/contact-us/` returns a 301, then submit `sitemap-index.xml` in Google Search Console and watch its "Not found (404)" report for addresses to add.
+
+These old addresses have no match and return 404: the theme's demo pages (`/project/` and everything under it, `/project-page/`, `/home-page-one/`), `/coming-soon/`, and two guard shack PDFs. Old image addresses under `/wp-content/` aren't redirected.
 
 18 AI-generated images and one photo with a stock-site file name were left out. Confirm that Cal Wire has the rights to the other photos from cawire.com before launch.
 

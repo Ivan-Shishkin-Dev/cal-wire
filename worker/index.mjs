@@ -4,6 +4,91 @@ const INBOX = "/quote-inbox";
 const ID = /^\d{13}-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const fields = { name: 100, company: 100, email: 150, location: 120, product: 150, details: 1400 };
 
+// Permanent redirects from the old cawire.com site to the closest page here.
+// Write old paths in lowercase with no slash at the end.
+const redirects = {
+  "/about-us": "/",
+  "/contact-us": "/#quote",
+  "/resources": "/#resources",
+  "/wire-mesh-products": "/#products",
+
+  // Service pages
+  "/service": "/#products",
+  "/service/partition-walls": "/#products",
+  "/service/partition-walls/heavy-duty-wire-mesh": "/products/type-333/",
+  "/service/partition-walls/welded-wire-mesh": "/products/type-202/",
+  "/service/partition-walls/welded-wire-panels": "/products/type-202/",
+  "/service/partition-walls/woven-wire-mesh": "/products/type-101/",
+  "/service/pallet-racking-protection": "/products/guarding/",
+  "/service/window-guards": "/products/guarding/",
+  "/service/wire-mesh-machine-guarding": "/products/guarding/",
+  "/service/wire-mesh-lockers": "/products/stor-n-lock/",
+  "/service/wire-mesh-lockers/specialty-lockers-ta-50": "/products/ta-50/",
+  "/service/wire-mesh-lockers/wire-mesh-tenant-lockers": "/products/stor-n-lock/",
+  "/service/wire-mesh-lockers/wire-storage-lockers": "/products/stor-n-lock/",
+  "/service/wire-mesh-panels": "/shop/",
+  "/service/wire-mesh-panels/stainless-steel-wire-mesh": "/shop/",
+  "/service/wire-mesh-panels/wire-mesh-railing": "/products/mesh-infill/",
+  "/service/wire-mesh-storage-cages": "/#products",
+
+  // Older addresses that cawire.com was already redirecting
+  "/cages-for-commercial-storage": "/#products",
+  "/heavyduty-wire-mesh": "/products/type-333/",
+  "/infill-panels": "/products/mesh-infill/",
+  "/infillpanels": "/products/mesh-infill/",
+  "/quality-machine-guarding": "/products/guarding/",
+  "/safety-pallet-rack-backing": "/products/guarding/",
+  "/specialty-lockersta-50": "/products/ta-50/",
+  "/stainless-steel-wire-mesh": "/shop/",
+  "/storage-tenant": "/products/stor-n-lock/",
+  "/tenant-storage-systems": "/products/stor-n-lock/",
+  "/welded-wire": "/products/type-202/",
+  "/welded-wire-mesh": "/products/type-202/",
+  "/window-guards": "/products/guarding/",
+  "/wire-mesh": "/shop/",
+  "/wire-mesh-pallet-rack-decking": "/products/guarding/",
+  "/wire-mesh-panels": "/shop/",
+  "/wire-mesh-tenant-lockers": "/products/stor-n-lock/",
+  "/wire-mesh-welded-mesh-products": "/products/type-202/",
+  "/wire-welded-mesh": "/products/type-202/",
+  "/woven-wire-mesh": "/products/type-101/",
+
+  // Old shop pages, in English and Spanish
+  "/cart": "/shop/",
+  "/carrito": "/shop/",
+  "/checkout": "/shop/",
+  "/finalizar-comprar": "/shop/",
+  "/my-account": "/shop/",
+  "/mi-cuenta": "/shop/",
+  "/tienda": "/shop/",
+
+  // Product PDFs
+  "/wp-content/uploads/2020/03/101.pdf": "/docs/type-101.pdf",
+  "/wp-content/uploads/2020/03/202specs.pdf": "/docs/type-202.pdf",
+  "/wp-content/uploads/2020/03/type-202-web.pdf": "/docs/type-202.pdf",
+  "/wp-content/uploads/2020/03/333.pdf": "/docs/type-333.pdf",
+  "/wp-content/uploads/2020/03/333specs.pdf": "/docs/type-333.pdf",
+  "/wp-content/uploads/2020/03/custom-infill-panels.pdf": "/docs/mesh-infill.pdf"
+};
+
+// Groups of old pages: shop products and categories, then blog archives.
+const redirectGroups = [
+  [/^\/(shop|product-category)\/./, "/shop/"],
+  [/^\/(category|tag|author)\/./, "/blog/"],
+  [/^\/blog\/page\/\d+$/, "/blog/"],
+  [/^\/20\d\d(\/\d\d){0,2}$/, "/blog/"]
+];
+
+function redirect(request, url) {
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  const path = url.pathname.toLowerCase().replace(/\/+$/, "");
+  const target = Object.hasOwn(redirects, path) ? redirects[path] : redirectGroups.find(([pattern]) => pattern.test(path))?.[1];
+  if (!target) return null;
+  const location = new URL(target, url.origin);
+  location.search = url.search;
+  return Response.redirect(location.href, 301);
+}
+
 function reply(message, status = 200) {
   return Response.json({ message }, { status, headers: { "Cache-Control": "no-store" } });
 }
@@ -178,6 +263,8 @@ export default {
     try {
       if (url.pathname === "/api/quotes") return request.method === "POST" ? await receive(request, env, ctx) : reply("Use the quote form.", 405);
       if (url.pathname === INBOX || url.pathname.startsWith(INBOX + "/")) return await inbox(request, env, url);
+      const moved = redirect(request, url);
+      if (moved) return moved;
       return env.ASSETS ? await env.ASSETS.fetch(request) : new Response("Page not found", {status:404});
     } catch {
       return reply("The request could not be completed. Please try again or email info@cawire.com.", 503);
