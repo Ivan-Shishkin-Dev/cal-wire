@@ -19,6 +19,8 @@ export interface Product {
   photo: string | null;
   alt: string | null;
   caption?: string;
+  /** Shown beside the product details */
+  secondPhoto?: { file: string; alt: string; caption: string };
   doc: string | null;
   text: string;
   specs: string[][];

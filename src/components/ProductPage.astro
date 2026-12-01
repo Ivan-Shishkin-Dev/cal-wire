@@ -8,7 +8,7 @@ interface Props {
   product: Product;
 }
 const { product } = Astro.props;
-const { mesh, slug } = product;
+const { mesh, slug, secondPhoto } = product;
 const image = product.photo ? photo(product.photo) : null;
 // Tall photos take the last third of the grid, and wide photos take the right half.
 const tall = image ? image.height > image.width : false;
@@ -47,13 +47,21 @@ const shape = tall ? "aspect-[5/7]" : image && image.width > image.height * 1.9 
   </section>
 
   <div class="wrap grid gap-6 py-20 lg:grid-cols-2 lg:py-24">
-    {mesh && (
+    {secondPhoto && (
       <figure class="panel flex flex-col">
-        <div class="relative aspect-[6/5] lg:aspect-auto lg:min-h-[440px] lg:flex-1">
+        <div class="relative aspect-[7/5] flex-1">
+          <Image class="absolute inset-0 size-full object-cover" src={photo(secondPhoto.file)} alt={secondPhoto.alt} widths={[480, 820, 1400]} sizes="(min-width: 1024px) 50vw, 100vw" quality={85} />
+        </div>
+        <figcaption class="border-t border-ink/10 px-6 py-4 text-sm text-ink-2">{secondPhoto.caption}</figcaption>
+      </figure>
+    )}
+    {mesh && (
+      <figure class:list={["panel flex flex-col", secondPhoto && "lg:order-1 lg:col-span-2"]}>
+        <div class:list={["relative aspect-[6/5] lg:aspect-auto lg:flex-1", secondPhoto ? "lg:min-h-[360px]" : "lg:min-h-[440px]"]}>
           <Mesh
             class="absolute inset-0 size-full"
             shape={mesh.shape} opening={mesh.opening} wire={mesh.wire} woven={mesh.woven}
-            scale={60} size={[480, 400]} dimensions={[{ axis: "width", at: [0, 0] }]}
+            scale={60} size={secondPhoto ? [1280, 400] : [480, 400]} dimensions={[{ axis: "width", at: [0, 0] }]}
             label={`Drawing of ${product.name} mesh: ${mesh.caption}`}
           />
         </div>

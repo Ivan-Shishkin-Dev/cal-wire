@@ -39,8 +39,8 @@
     "name": "Type 202",
     "title": "Welded wire partitions",
     "category": "partitions",
-    "photo": "welded.jpg",
-    "alt": "Blue welded wire equipment cage",
+    "photo": "type-202-cages.jpg",
+    "alt": "Row of blue welded wire cages with several gates in a bright room",
     "doc": "type-202",
     "text": "10-gauge welded wire with 2-inch square openings. Configure wall panels, gates, ceiling panels, and service windows.",
     "specs": [
@@ -68,7 +68,11 @@
       "woven": false,
       "caption": "10-gauge welded wire with a 2-inch square opening"
     },
-    "caption": "A gated mesh enclosure keeps equipment visible from the aisle."
+    "secondPhoto": {
+      "file": "type-202-sample.jpg",
+      "alt": "Gray welded wire cage with a sliding gate and ceiling panels on a shop floor",
+      "caption": "Type 202 sample cage with a sliding gate and ceiling panels"
+    }
   },
   {
     "slug": "type-333",
