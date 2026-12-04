@@ -1,0 +1,68 @@
+// What the customer has said and set so far, and the text Cal Wire receives.
+// Every function returns a new state. No page access, so Node can test it.
+import { DEFAULTS, applyPatch, check, summaryLines } from "./config.js";
+import { parse, parseLength } from "./parse.js";
+
+const SENTENCE_LIMIT = 300;
+const DETAILS_LIMIT = 1400; // the Worker's limit for the details field
+const LENGTH_FIELDS = new Set(["width", "depth", "height", "gateWidth"]);
+const FIELD_NAMES = { width: "width", depth: "depth", height: "height", gateWidth: "gate width", gateWall: "gate wall" };
+
+export const createState = () => ({ config: { ...DEFAULTS }, sentences: [], nextId: 1 });
+
+export function submitSentence(state, text) {
+  const said = String(text ?? "").trim().slice(0, SENTENCE_LIMIT);
+  if (!said) return state;
+  const { patch, unclear, notes } = parse(said, state.config);
+  return {
+    config: applyPatch(state.config, patch),
+    sentences: [...state.sentences, { id: state.nextId, text: said, unclear, notes }],
+    nextId: state.nextId + 1,
+  };
+}
+
+// Removing a sentence keeps its settings. It only drops the sentence and any
+// special-job reason that came from its words.
+export const removeSentence = (state, id) => ({ ...state, sentences: state.sentences.filter(sentence => sentence.id !== id) });
+
+export function setControl(state, field, value) {
+  let next = value;
+  if (LENGTH_FIELDS.has(field)) {
+    next = parseLength(String(value ?? ""));
+    if (next === null) return state;
+  } else if (field === "walls") next = Number(value);
+  else if (field === "ceiling") next = value === true || value === "true";
+  return { ...state, config: applyPatch(state.config, { [field]: next }) };
+}
+
+// Why this design needs a person: reasons from words first, then from values.
+export const reasons = state => [...state.sentences.flatMap(sentence => sentence.unclear), ...check(state.config)];
+
+const short = words => (words.length > 60 ? words.slice(0, 59) + "…" : words);
+
+export function describeReason(reason) {
+  if (reason.why === "not-covered") return `“${short(reason.words)}” isn't something this tool draws`;
+  if (reason.why === "not-offered") return `“${short(reason.words)}” isn't listed for this system`;
+  if (reason.why === "not-understood") return `we didn't understand “${short(reason.words)}”`;
+  if (reason.why === "gate-too-wide") return "the gate is as wide as its wall";
+  if (reason.why === "no-such-wall") return "the gate is on a wall this layout doesn't have";
+  return `the ${FIELD_NAMES[reason.field]} is outside the sizes this tool draws`;
+}
+
+export function detailsText(state) {
+  const why = reasons(state).map(describeReason);
+  const colors = [...new Set(state.sentences.flatMap(sentence => sentence.notes))];
+  const said = state.sentences.map(sentence => `"${sentence.text}"`).join(" ");
+  const build = listed => [
+    "Sent from the design tool.",
+    listed.length && `Special job: ${listed.join("; ")}`,
+    ...summaryLines(state.config),
+    colors.length && `Color mentioned: ${colors.join(", ")}`,
+    said && `Customer's words: ${said}`,
+  ].filter(Boolean).join("\n");
+
+  let text = build(why);
+  if (text.length <= DETAILS_LIMIT) return text;
+  if (why.length > 3) text = build([...why.slice(0, 3), `and ${why.length - 3} more`]);
+  return text.length <= DETAILS_LIMIT ? text : text.slice(0, DETAILS_LIMIT - 1) + "…";
+}
