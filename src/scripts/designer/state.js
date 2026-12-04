@@ -41,11 +41,11 @@ export const reasons = state => [...state.sentences.flatMap(sentence => sentence
 const short = words => (words.length > 60 ? words.slice(0, 59) + "…" : words);
 
 export function describeReason(reason) {
-  if (reason.why === "not-covered") return `“${short(reason.words)}” isn't something this tool draws`;
-  if (reason.why === "not-offered") return `“${short(reason.words)}” isn't listed for this system`;
-  if (reason.why === "not-understood") return `we didn't understand “${short(reason.words)}”`;
+  if (reason.why === "not-covered") return `“${short(reason.words)}” isn’t something this tool draws`;
+  if (reason.why === "not-offered") return `“${short(reason.words)}” isn’t listed for this system`;
+  if (reason.why === "not-understood") return `we didn’t understand “${short(reason.words)}”`;
   if (reason.why === "gate-too-wide") return "the gate is as wide as its wall";
-  if (reason.why === "no-such-wall") return "the gate is on a wall this layout doesn't have";
+  if (reason.why === "no-such-wall") return "the gate is on a wall this layout doesn’t have";
   return `the ${FIELD_NAMES[reason.field]} is outside the sizes this tool draws`;
 }
 
