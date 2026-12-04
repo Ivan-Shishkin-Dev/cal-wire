@@ -3,7 +3,7 @@
 // claims about how Cal Wire builds a panel.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { WALLS, drawable, formatFeet, wallLength } from "./config.js";
+import { WALLS, drawable, formatFeet, gateReach, wallLength } from "./config.js";
 
 const PAGE = "#f4f6f8";
 const INK = "#102437";
@@ -79,9 +79,9 @@ function labelSprite(text, { muted = false } = {}) {
   return sprite;
 }
 
-// A 6 ft person, for scale: a plain figure built from rounded shapes.
-// Heights are in feet from the floor, and the top of the head is at 6.
-export function figure() {
+// A person, for scale: a plain figure built from rounded shapes. The parts
+// are laid out for 6 ft, in feet from the floor, then sized to the height asked.
+export function figure(height = 6) {
   const person = new THREE.Group();
   const body = new THREE.MeshStandardMaterial({ color: "#9aa6b2", roughness: 0.9, metalness: 0 });
   // A rounded limb running from height y0 up to y1.
@@ -100,10 +100,11 @@ export function figure() {
     limb(0.21, 0, 3.2, side * 0.27); // leg
     limb(0.14, 2.6, 5, side * 0.74).rotation.z = side * 0.05; // arm
   }
+  person.scale.setScalar(height / 6);
   return person;
 }
 
-export function createModel(canvas, { reducedMotion = false } = {}) {
+export function createModel(canvas, { reducedMotion = false, onGateMove } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const scene = new THREE.Scene();
@@ -133,6 +134,9 @@ export function createModel(canvas, { reducedMotion = false } = {}) {
 
   let cage = null;
   let current = null;
+  // The gate's opening, so it can be picked up and slid along its wall.
+  let handle = null;
+  let drag = null;
   let radius = 10;
   let center = new THREE.Vector3();
   const render = () => renderer.render(scene, camera);
@@ -153,6 +157,7 @@ export function createModel(canvas, { reducedMotion = false } = {}) {
 
   function build(config) {
     const group = new THREE.Group();
+    handle = null;
     const color = STEEL[config.finish];
     const heavy = config.system === "type-333";
     const thick = heavy ? 0.26 : 0.16;
@@ -193,8 +198,9 @@ export function createModel(canvas, { reducedMotion = false } = {}) {
       const gate = config.gate !== "none" && config.gateWall === name ? config : null;
       const gateWidth = gate ? gate.gateWidth : 0;
       const gateTop = Math.min(height, GATE_HEIGHT);
-      const g0 = -gateWidth / 2;
-      const g1 = gateWidth / 2;
+      const middle = gate ? gate.gateOffset : 0;
+      const g0 = middle - gateWidth / 2;
+      const g1 = middle + gateWidth / 2;
 
       const bays = Math.max(1, Math.round(length / POST_SPACING));
       for (let i = 0; i <= bays; i++) {
@@ -215,7 +221,7 @@ export function createModel(canvas, { reducedMotion = false } = {}) {
         sheet(-half, g0, 0.2, height, wall);
         sheet(g1, half, 0.2, height, wall);
         if (height > gateTop + 0.4) {
-          place(box(gateWidth, thick, thick, steel), 0, gateTop + 0.1, 0, wall);
+          place(box(gateWidth, thick, thick, steel), middle, gateTop + 0.1, 0, wall);
           sheet(g0, g1, gateTop + 0.1, height, wall);
         }
 
@@ -231,6 +237,9 @@ export function createModel(canvas, { reducedMotion = false } = {}) {
           const single = place(leaf(gateWidth, gateTop), g0, 0, out, wall);
           if (!sliding) single.rotation.y = -0.45;
         }
+        // Nothing to see: this only gives the pointer something to take hold of.
+        const grip = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+        handle = { mesh: place(new THREE.Mesh(new THREE.PlaneGeometry(gateWidth, gateTop), grip), middle, gateTop / 2, 0, wall), wall };
         if (sliding) {
           // The track runs past the opening by the distance the gate travels.
           const from = double ? g0 - gateWidth / 2 : g0;
@@ -289,7 +298,11 @@ export function createModel(canvas, { reducedMotion = false } = {}) {
     frontLabel.position.set(0, 0.02, front + gap + labelSize * 3);
     group.add(frontLabel);
 
-    place(figure(), side - labelSize * 3.4, 0, front + 0.5, group);
+    const personX = side - labelSize * 3.4;
+    place(figure(config.person), personX, 0, front + 0.5, group);
+    const personLabel = labelSprite(formatFeet(config.person));
+    personLabel.scale.set(labelSize * personLabel.userData.aspect, labelSize, 1);
+    place(personLabel, personX, config.person + labelSize * 0.8, front + 0.5, group);
 
     center = new THREE.Vector3(0, height * 0.32, 0);
     radius = 0.72 * Math.hypot(width / 2 + gap + labelSize * 3, height / 2 + 0.5, depth / 2 + gap + labelSize * 2);
@@ -317,9 +330,67 @@ export function createModel(canvas, { reducedMotion = false } = {}) {
     }
     cage = build(current);
     scene.add(cage);
-    frame();
+    // Sliding the gate rebuilds the cage under the pointer, so the view holds still.
+    if (!drag) frame();
     render();
   }
+
+  // Sliding the gate: press on it, then move along its wall.
+  const raycaster = new THREE.Raycaster();
+  const aim = event => {
+    const edge = canvas.getBoundingClientRect();
+    const spot = new THREE.Vector2(((event.clientX - edge.left) / edge.width) * 2 - 1, 1 - ((event.clientY - edge.top) / edge.height) * 2);
+    raycaster.setFromCamera(spot, camera);
+  };
+  const onGate = event => {
+    if (!handle || !onGateMove) return false;
+    aim(event);
+    return raycaster.intersectObject(handle.mesh).length > 0;
+  };
+  // Where the pointer's line of sight meets the gate's wall, in feet along that wall.
+  const along = (event, { wallPlane, toWall }) => {
+    aim(event);
+    const hit = raycaster.ray.intersectPlane(wallPlane, new THREE.Vector3());
+    return hit ? hit.applyMatrix4(toWall).x : null;
+  };
+  function press(event) {
+    if (event.button > 0 || !onGate(event)) return;
+    const { wall } = handle;
+    wall.updateWorldMatrix(true, false);
+    const facing = new THREE.Vector3(0, 0, 1).transformDirection(wall.matrixWorld);
+    const start = { wallPlane: new THREE.Plane().setFromNormalAndCoplanarPoint(facing, wall.getWorldPosition(new THREE.Vector3())), toWall: wall.matrixWorld.clone().invert() };
+    const held = along(event, start);
+    if (held === null) return;
+    drag = { ...start, held: held - current.gateOffset, pointer: event.pointerId };
+    // Turning is off while the gate is held, so the cage doesn't spin.
+    controls.enabled = false;
+    canvas.setPointerCapture(event.pointerId);
+    canvas.style.cursor = "grabbing";
+  }
+  function move(event) {
+    if (!drag) {
+      canvas.style.cursor = onGate(event) ? "grab" : "";
+      return;
+    }
+    if (event.pointerId !== drag.pointer) return;
+    const at = along(event, drag);
+    if (at === null) return;
+    // Half-foot steps, kept inside the wall.
+    const reach = gateReach(current);
+    const offset = Math.min(reach, Math.max(-reach, Math.round((at - drag.held) * 2) / 2)) + 0;
+    if (offset !== current.gateOffset) onGateMove(offset);
+  }
+  function release(event) {
+    if (!drag || event.pointerId !== drag.pointer) return;
+    drag = null;
+    controls.enabled = true;
+    canvas.style.cursor = "";
+  }
+  // Capture runs before the turning controls see the press.
+  canvas.addEventListener("pointerdown", press, { capture: true });
+  canvas.addEventListener("pointermove", move);
+  canvas.addEventListener("pointerup", release);
+  canvas.addEventListener("pointercancel", release);
 
   function resize() {
     const { clientWidth, clientHeight } = canvas.parentElement;
@@ -354,6 +425,10 @@ export function createModel(canvas, { reducedMotion = false } = {}) {
     },
     dispose() {
       observer.disconnect();
+      canvas.removeEventListener("pointerdown", press, { capture: true });
+      canvas.removeEventListener("pointermove", move);
+      canvas.removeEventListener("pointerup", release);
+      canvas.removeEventListener("pointercancel", release);
       controls.dispose();
       if (cage) clear(cage);
       textures.forEach(texture => texture.dispose());

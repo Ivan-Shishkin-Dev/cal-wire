@@ -5,7 +5,7 @@ import { parse, parseLength } from "./parse.js";
 
 const SENTENCE_LIMIT = 300;
 const DETAILS_LIMIT = 1400; // the Worker's limit for the details field
-const LENGTH_FIELDS = new Set(["width", "depth", "height", "gateWidth"]);
+const LENGTH_FIELDS = new Set(["width", "depth", "height", "gateWidth", "person"]);
 const FIELD_NAMES = { width: "width", depth: "depth", height: "height", gateWidth: "gate width", gateWall: "gate wall" };
 
 export const createState = () => ({ config: { ...DEFAULTS }, sentences: [], nextId: 1 });
@@ -40,6 +40,9 @@ export function setControl(state, field, value) {
   if (LENGTH_FIELDS.has(field)) {
     next = parseLength(String(value ?? ""));
     if (next === null) return state;
+  } else if (field === "gateOffset") {
+    next = Number(value);
+    if (!Number.isFinite(next)) return state;
   } else if (field === "walls") next = Number(value);
   else if (field === "ceiling") next = value === true || value === "true";
   return { ...state, config: applyPatch(state.config, { [field]: next }) };

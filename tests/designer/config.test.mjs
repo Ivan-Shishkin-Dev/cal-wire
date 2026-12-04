@@ -65,3 +65,50 @@ test("summaryLines describes the design", () => {
   assert.ok(!summaryLines(with_({ walls: 1 })).join("\n").includes("deep"));
   assert.ok(!summaryLines(with_({ gate: "none" })).join("\n").includes("3 ft"));
 });
+
+const gateLine = config => summaryLines(config)[3];
+
+test("the gate starts in the middle of its wall", () => {
+  assert.equal(DEFAULTS.gateOffset, 0);
+  assert.equal(gateLine(DEFAULTS), "Single swing gate, 3 ft wide, front wall");
+});
+
+test("a gate slid off center says how far it is from the nearer corner", () => {
+  assert.equal(gateLine(applyPatch(DEFAULTS, { gateOffset: 2 })), "Single swing gate, 3 ft wide, front wall, 1 ft 6 in from the right corner");
+  assert.equal(gateLine(applyPatch(DEFAULTS, { gateOffset: -3.5 })), "Single swing gate, 3 ft wide, front wall, at the left corner");
+  assert.equal(gateLine(applyPatch(DEFAULTS, { walls: 1, gateOffset: -2.5 })), "Single swing gate, 3 ft wide, front wall, 1 ft from the left end");
+});
+
+test("a gate can't slide past the end of its wall", () => {
+  assert.equal(applyPatch(DEFAULTS, { gateOffset: 9 }).gateOffset, 3.5);
+  assert.equal(applyPatch(DEFAULTS, { gateOffset: -9 }).gateOffset, -3.5);
+  assert.equal(applyPatch(DEFAULTS, { gateOffset: NaN }).gateOffset, 0);
+  assert.equal(applyPatch(DEFAULTS, { gateWidth: 12, gateOffset: 2 }).gateOffset, 0);
+});
+
+test("a wider gate or a shorter wall pulls the gate back inside", () => {
+  const slid = applyPatch(DEFAULTS, { gateOffset: 3 });
+  assert.equal(applyPatch(slid, { gateWidth: 8 }).gateOffset, 1);
+  assert.equal(applyPatch(slid, { width: 5 }).gateOffset, 1);
+});
+
+test("the gate goes back to the middle when it moves to another wall", () => {
+  const slid = applyPatch(DEFAULTS, { gateOffset: 3 });
+  assert.equal(applyPatch(slid, { gateWall: "left" }).gateOffset, 0);
+  assert.equal(applyPatch(applyPatch(slid, { gateWall: "back", gateOffset: 2 }), { walls: 3 }).gateOffset, 0);
+  assert.equal(applyPatch(slid, { gateWall: "left", gateOffset: -2 }).gateOffset, -2);
+});
+
+test("drawable keeps a slid gate inside the wall it draws", () => {
+  assert.equal(drawable(with_({ width: 80, gateOffset: 38 })).gateOffset, 28.5);
+  assert.equal(drawable(with_({ gateOffset: NaN })).gateOffset, 0);
+});
+
+test("the person for scale is 6 ft unless changed, and stays a believable height", () => {
+  assert.equal(DEFAULTS.person, 6);
+  assert.equal(applyPatch(DEFAULTS, { person: 5.5 }).person, 5.5);
+  assert.equal(applyPatch(DEFAULTS, { person: 12 }).person, LIMITS.person[1]);
+  assert.equal(applyPatch(DEFAULTS, { person: 1 }).person, LIMITS.person[0]);
+  assert.equal(applyPatch(DEFAULTS, { person: NaN }).person, 6);
+  assert.deepEqual(summaryLines(applyPatch(DEFAULTS, { person: 5 })), summaryLines(DEFAULTS));
+});

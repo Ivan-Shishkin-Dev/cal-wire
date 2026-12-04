@@ -19,3 +19,9 @@ test("the person is a solid body, not a flat picture", () => {
   person.traverse(part => { if (part.isSprite) sprites++; });
   assert.equal(sprites, 0);
 });
+
+test("the person can be drawn at another height", () => {
+  const box = size(figure(5.5));
+  assert.ok(Math.abs(box.min.y) < 0.005, `feet at ${box.min.y}`);
+  assert.ok(Math.abs(box.max.y - 5.5) < 0.005, `head at ${box.max.y}`);
+});

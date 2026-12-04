@@ -122,6 +122,8 @@ Ask your user before changing any of these. They come from Ivan or the client wa
 - The page is full screen: a chat on the left and the 3D model filling the rest, with no site menu or footer (`bare` on `Base.astro`). Ivan asked for this and wants it kept simple. A Back button returns to the page the customer came from, or to the homepage. On phones the model is on top and the chat below.
 - Each sentence gets a short reply built by the fixed rules (`replyLines` in `state.js`): what changed, or why it's a special job, with Cal Wire's phone and email.
 - Ivan removed the summary and buttons from under the model. "Settings" and "Send to Cal Wire" are buttons in the top bar that open pop-ups. The send pop-up shows the summary and the special-job notice, where a reason that came from words has a Remove link that also removes its chat messages.
+- The gate can be slid along its wall: drag it in the model, or use the "Gate position" slider in Settings. Ivan asked for this. `gateOffset` is feet from the middle of the wall, and the summary gives the gap to the nearer corner, seen from outside.
+- The person beside the cage is a 3D figure with its height on a label. Ivan asked for 6 ft by default and for it to be adjustable ("Person for scale" in Settings, 4 to 7 ft). It's for scale only and isn't sent to Cal Wire.
 - It shows no prices. Add them only after Cal Wire confirms a price list and says how it prices.
 - Gate types per system come from each product's PDF. The size limits in `config.js` are placeholders that only decide when a design becomes a special job.
 - The model is a concept drawing. Post spacing, gate height, and mesh size are for looks only.

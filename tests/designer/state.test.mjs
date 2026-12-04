@@ -150,3 +150,13 @@ test("a reply notes a color", () => {
     "Color noted for Cal Wire: blue.",
   ]);
 });
+
+test("the gate position control takes a number and ignores anything else", () => {
+  const s = setControl(createState(), "gateOffset", "2.5");
+  assert.equal(s.config.gateOffset, 2.5);
+  assert.equal(setControl(s, "gateOffset", "left"), s);
+});
+
+test("the person's height is set like any other length", () => {
+  assert.equal(setControl(createState(), "person", "5 ft 6 in").config.person, 5.5);
+});

@@ -5,7 +5,7 @@
 // Size limits. Outside these the tool says "special job"; it never shows
 // them as product facts. Height comes from the Type 202 PDF. The side and
 // gate limits are placeholders until Cal Wire confirms them.
-export const LIMITS = { height: [7, 12], side: [4, 60], gateWidth: [3, 10] };
+export const LIMITS = { height: [7, 12], side: [4, 60], gateWidth: [3, 10], person: [4, 7] };
 
 // Gate types listed in each system's PDF. "none" is always allowed.
 export const GATES = {
@@ -27,7 +27,12 @@ export const DEFAULTS = Object.freeze({
   width: 10, depth: 10, height: 8,
   walls: 4,
   gate: "swing", gateWidth: 3, gateWall: "front",
+  // Feet from the middle of the gate's wall to the middle of the gate.
+  // Negative is toward the left corner, seen from outside.
+  gateOffset: 0,
   ceiling: false, finish: "galvanized",
+  // The person drawn beside the cage for scale. Not part of the design.
+  person: 6,
 });
 
 export const SYSTEM_NAMES = { "type-101": "Type 101", "type-202": "Type 202", "type-333": "Type 333" };
@@ -44,14 +49,27 @@ export const FINISH_NAMES = { galvanized: "Galvanized", powder: "Powder coated" 
 
 export const wallLength = (config, wall) => (wall === "left" || wall === "right" ? config.depth : config.width);
 
+// How far the middle of the gate can sit from the middle of its wall.
+export function gateReach(config) {
+  const reach = (wallLength(config, config.gateWall) - config.gateWidth) / 2;
+  return reach > 0 ? reach : 0;
+}
+
+const inside = (value, [low, high]) => value >= low && value <= high;
+const hold = (value, fallback, [low, high]) => Math.min(high, Math.max(low, Number.isFinite(value) ? value : fallback));
+// Adding 0 turns a negative zero into a plain zero.
+const heldOffset = config => hold(config.gateOffset, 0, [-gateReach(config), gateReach(config)]) + 0;
+
 export function applyPatch(config, patch) {
   const next = { ...config, ...patch };
   if (next.gate !== "none" && !GATES[next.system].includes(next.gate)) next.gate = "swing";
   if ("walls" in patch && !("gateWall" in patch) && !WALLS[next.walls].includes(next.gateWall)) next.gateWall = "front";
+  // A gate moved to another wall starts in the middle of it.
+  if (next.gateWall !== config.gateWall && !("gateOffset" in patch)) next.gateOffset = 0;
+  next.gateOffset = heldOffset(next);
+  next.person = hold(next.person, DEFAULTS.person, LIMITS.person);
   return next;
 }
-
-const inside = (value, [low, high]) => value >= low && value <= high;
 
 export function check(config) {
   const issues = [];
@@ -70,7 +88,6 @@ export function check(config) {
 
 // The design the model can draw: every size held inside the limits.
 export function drawable(config) {
-  const hold = (value, fallback, [low, high]) => Math.min(high, Math.max(low, Number.isFinite(value) ? value : fallback));
   const next = {
     ...config,
     width: hold(config.width, DEFAULTS.width, LIMITS.side),
@@ -80,6 +97,8 @@ export function drawable(config) {
   if (!WALLS[next.walls].includes(next.gateWall)) next.gateWall = "front";
   const widest = Math.min(LIMITS.gateWidth[1], wallLength(next, next.gateWall) - 1);
   next.gateWidth = hold(config.gateWidth, DEFAULTS.gateWidth, [LIMITS.gateWidth[0], widest]);
+  next.gateOffset = heldOffset(next);
+  next.person = hold(config.person, DEFAULTS.person, LIMITS.person);
   return next;
 }
 
@@ -97,8 +116,12 @@ export function summaryLines(config) {
   const size = config.walls === 1
     ? `${formatFeet(config.width)} long × ${formatFeet(config.height)} high`
     : `${formatFeet(config.width)} wide × ${formatFeet(config.depth)} deep × ${formatFeet(config.height)} high`;
+  // A gate off center is placed by its gap to the nearer corner, seen from outside.
+  const gap = gateReach(config) - Math.abs(config.gateOffset);
+  const end = `${config.gateOffset < 0 ? "left" : "right"} ${config.walls === 1 ? "end" : "corner"}`;
+  const where = !config.gateOffset ? "" : gap < 1 / 24 ? `, at the ${end}` : `, ${formatFeet(gap)} from the ${end}`;
   const gate = config.gate === "none"
     ? GATE_NAMES.none
-    : `${GATE_NAMES[config.gate]}, ${formatFeet(config.gateWidth)} wide, ${config.gateWall} wall`;
+    : `${GATE_NAMES[config.gate]}, ${formatFeet(config.gateWidth)} wide, ${config.gateWall} wall${where}`;
   return [system, size, WALLS_NAMES[config.walls], gate, config.ceiling ? "With ceiling panels" : "No ceiling", FINISH_NAMES[config.finish]];
 }

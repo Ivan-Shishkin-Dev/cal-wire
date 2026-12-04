@@ -1,6 +1,6 @@
 // Connects the design page to the designer's rules. This is the only
 // designer module that touches the page.
-import { GATES, GATE_NAMES, WALLS, WALL_NAMES, formatFeet, summaryLines } from "./config.js";
+import { GATES, GATE_NAMES, WALLS, WALL_NAMES, formatFeet, gateReach, summaryLines } from "./config.js";
 import { buildRequest, newRequestId, sendDesign } from "./send.js";
 import { createSpeech } from "./speech.js";
 import { createState, describeReason, needsHelp, reasons, removeSentence, replyLines, setControl, submitReading, submitSentence } from "./state.js";
@@ -31,7 +31,7 @@ function show(element, visible) {
 
 function renderControls({ config }) {
   for (const name of ["system", "weave", "walls", "finish"]) field(name).value = String(config[name]);
-  for (const name of ["width", "depth", "height", "gateWidth"]) {
+  for (const name of ["width", "depth", "height", "gateWidth", "person"]) {
     if (document.activeElement !== field(name)) field(name).value = formatFeet(config[name]);
   }
   field("ceiling").checked = config.ceiling;
@@ -44,6 +44,12 @@ function renderControls({ config }) {
   show(field("depth").closest("label"), config.walls !== 1);
   show(field("gateWidth").closest("label"), config.gate !== "none");
   show(field("gateWall").closest("label"), config.gate !== "none");
+  const reach = Math.floor(gateReach(config) * 2) / 2;
+  const slider = field("gateOffset");
+  slider.min = -reach;
+  slider.max = reach;
+  slider.value = config.gateOffset;
+  show(slider.closest("label"), config.gate !== "none" && reach > 0);
 }
 
 function renderSummary(current) {
@@ -166,6 +172,11 @@ controls.addEventListener("change", event => {
   else update(next);
 });
 
+// The gate slider moves the gate as it's dragged, not only when it's let go.
+controls.addEventListener("input", event => {
+  if (event.target.name === "gateOffset") update(setControl(state, "gateOffset", event.target.value));
+});
+
 render();
 
 // Settings and sending open over the page, so the chat and model keep the screen.
@@ -242,7 +253,10 @@ sendForm.addEventListener("submit", async event => {
 // still gets the text box, controls and summary.
 try {
   const { createModel } = await import("./model.js");
-  model = createModel($("#model-canvas"), { reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches });
+  model = createModel($("#model-canvas"), {
+    reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+    onGateMove: offset => update(setControl(state, "gateOffset", offset)),
+  });
   model.update(state.config);
 } catch {
   dropModel();
