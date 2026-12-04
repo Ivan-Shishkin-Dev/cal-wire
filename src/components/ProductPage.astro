@@ -26,25 +26,25 @@ const tall = image ? image.height > image.width : false;
 const shape = tall ? "aspect-[5/7]" : image && image.width > image.height * 1.9 ? "aspect-[2/1]" : "aspect-[4/3]";
 ---
 <Base title={`${product.title} | Cal Wire`} description={product.text} productSlug={slug}>
-  <section class="on-navy bg-navy text-frost">
+  <section class="border-b border-ink/10 bg-raised">
     <div class="wrap">
-      <p class="flex min-h-14 items-center border-b border-frost/20 text-sm"><a class="link text-frost-2" href="/#products">All products</a></p>
+      <p class="flex min-h-14 items-center border-b border-ink/15 text-sm"><a class="link text-ink-2" href="/#products">All products</a></p>
       <div class="grid gap-6 py-12 lg:grid-cols-12 lg:py-16">
         <div class:list={["flex flex-col justify-center gap-8", hasMedia ? (tall ? "lg:col-span-8 lg:mr-12" : "lg:col-span-6 lg:mr-12") : "lg:col-span-12 lg:grid lg:grid-cols-2 lg:items-end lg:gap-6"]}>
           <div>
-            <p class="text-frost-2">{product.name}</p>
+            <p class="text-ink-2">{product.name}</p>
             <h1 class="mt-4 text-hero">{product.title}</h1>
           </div>
-          <div class:list={["border-t border-frost/20 pt-8", !hasMedia && "lg:border-t-0 lg:pt-0"]}>
-            <p class="max-w-[52ch] text-lg text-frost-2">{product.text}</p>
+          <div class:list={["border-t border-ink/15 pt-8", !hasMedia && "lg:border-t-0 lg:pt-0"]}>
+            <p class="max-w-[52ch] text-lg text-ink-2">{product.text}</p>
             <div class="mt-8 flex flex-wrap gap-3">
               <a class="btn btn-primary" href={quotePath(slug)}>Request pricing</a>
-              <a class="btn btn-secondary" href={productGalleryPath(product.category)}>See gallery</a>
+              <a class="btn border border-ink/20 bg-white hover:border-ink/40" href={productGalleryPath(product.category)}>See gallery</a>
             </div>
           </div>
         </div>
         {image && (
-          <figure class:list={["flex flex-col overflow-hidden rounded-2xl border border-frost/20", tall ? "lg:col-span-4" : "lg:col-span-6"]}>
+          <figure class:list={["panel flex flex-col", tall ? "lg:col-span-4" : "lg:col-span-6"]}>
             <div class:list={["relative flex-1", shape]}>
             <Image
               class:list={["absolute inset-0 size-full", drawing ? "bg-white object-contain p-6" : "object-cover"]}
@@ -53,12 +53,12 @@ const shape = tall ? "aspect-[5/7]" : image && image.width > image.height * 1.9 
               sizes={tall ? "(min-width: 1024px) 33vw, 100vw" : "(min-width: 1024px) 50vw, 100vw"}
             />
             </div>
-            {product.caption && <figcaption class="border-t border-frost/20 px-6 py-4 text-sm text-frost-2">{product.caption}</figcaption>}
+            {product.caption && <figcaption class="border-t border-ink/10 px-6 py-4 text-sm text-ink-2">{product.caption}</figcaption>}
           </figure>
         )}
         {!image && product.mediaPlaceholder && (
-          <div class="grid aspect-[4/3] place-items-center rounded-2xl border border-dashed border-frost/35 bg-navy-up p-8 text-center lg:col-span-6">
-            <p class="text-lg font-medium text-frost-2">{product.mediaPlaceholder}</p>
+          <div class="grid aspect-[4/3] place-items-center rounded-2xl border border-dashed border-ink/25 bg-page p-8 text-center lg:col-span-6">
+            <p class="text-lg font-medium text-ink-2">{product.mediaPlaceholder}</p>
           </div>
         )}
       </div>
