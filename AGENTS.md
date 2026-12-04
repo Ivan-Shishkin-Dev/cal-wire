@@ -1,6 +1,6 @@
 # Cal Wire project guide for AI assistants
 
-Last updated: December 3, 2026
+Last updated: December 4, 2026
 
 Read this before making changes. It covers how the site works, what's been decided, and what's left. [README.md](README.md) has more on editing content, redirects, and hosting. When something gets decided or finished, update this file in the same commit.
 
@@ -29,7 +29,7 @@ npm run dev -- --port 4173 --host 127.0.0.1
 
 Open http://127.0.0.1:4173. The dev server may keep running in the background. Check it with `npx astro dev status` and stop it with `npx astro dev stop`.
 
-`npm run build` creates the site in `dist/client/` and copies the Worker to `dist/server/index.js`. It currently builds **177 pages**: 163 blog posts, 8 product pages, and 6 others (home, blog, gallery, shop, structural steel, and 404). Don't edit or commit `dist/`.
+`npm run build` creates the site in `dist/client/` and copies the Worker to `dist/server/index.js`. It currently builds **178 pages**: 163 blog posts, 8 product pages, and 7 others (home, blog, gallery, shop, design tool, structural steel, and 404). Don't edit or commit `dist/`.
 
 The quote form, staff inbox, and redirects need the Worker, so **they don't work in the dev server**. That's expected.
 
@@ -57,6 +57,10 @@ The quote form, staff inbox, and redirects need the Worker, so **they don't work
 | Blog posts and their photos | `src/content/blog/` |
 | Product PDFs | `public/docs/` |
 | Redirects, quote handling, email recipients | `worker/index.mjs` |
+| Design tool page | `src/pages/design.astro` |
+| Design tool size limits, gate types, defaults, summary wording | `src/scripts/designer/config.js` |
+| Design tool word rules | `src/scripts/designer/parse.js` |
+| Design tool 3D model | `src/scripts/designer/model.js` |
 
 ### Products
 
@@ -109,6 +113,16 @@ Ask your user before changing any of these. They come from Ivan or the client wa
 - Keep the mouse on the 404 page. Ivan asked for a cute one.
 - Ivan asked for the [unslop](https://github.com/heydamir/unslop) skill to be used for design work. Its scripts haven't been reviewed, so read them before running any. Its light "Polish mode" was used to keep the existing design.
 
+**Design tool (`/design/`)**
+
+- It uses fixed rules, not AI, so the same words always give the same result. Ivan chose this. Don't add an AI service, and don't call the tool "AI" on the site.
+- Anything the rules can't read is a "special job": the page tells the customer to call or email Cal Wire. Don't make it guess.
+- It shows no prices. Add them only after Cal Wire confirms a price list and says how it prices.
+- Gate types per system come from each product's PDF. The size limits in `config.js` are placeholders that only decide when a design becomes a special job.
+- The model is a concept drawing. Post spacing, gate height, and mesh size are for looks only.
+- A design is sent through `/api/quotes`, like the quote form. Staff can tell it apart by "Sent from the design tool." at the start of the details.
+- The design and build plan are in `docs/superpowers/`.
+
 **Blog and search engines**
 
 - Keep blog post addresses, titles, descriptions, and dates. If an address must change, add a redirect.
@@ -128,11 +142,11 @@ Ask your user before changing any of these. They come from Ivan or the client wa
 
 1. Run `git pull --ff-only` before you start. If it fails, sort out the differences with your user. Don't overwrite their work. All work so far has been on `main`.
 2. Make small, focused changes. Don't change product facts, sizes, or claims unless Cal Wire confirms them or they're in its PDFs.
-3. Run `npm run build` and fix any errors. If the page count isn't 177, make sure you meant to change it.
+3. Run `npm test` and `npm run build`, then fix any errors. If the page count isn't 178, make sure you meant to change it.
 4. Check changed pages on desktop and at 375 px wide. Look for sideways scrolling, missing images, poor alignment, and console errors. If you change the product filters, wire choices, gallery, or quote links, test them too.
 5. Review `git diff`. Commit and push only when your user asks. Don't force-push or rewrite shared history.
 
-This repo has no automated tests. Before the last website changes were pushed, separate scripts checked 7,247 internal links and files, the old-site redirects, and a test quote using fake storage. They found 0 problems. After that, only the line endings in `home.js` changed, and the site built again without errors. **Those scripts and the list of old addresses aren't in this repo**, so don't say you ran those checks. If you change links, redirects, or the Worker, test them separately. Never use real customer details or send test emails to Cal Wire.
+`npm test` covers only the design tool's rules (`tests/designer/`): sizes, word rules, special jobs, and the request sent to Cal Wire. Nothing else has automated tests. Before the last website changes were pushed, separate scripts checked 7,247 internal links and files, the old-site redirects, and a test quote using fake storage. They found 0 problems. After that, only the line endings in `home.js` changed, and the site built again without errors. **Those scripts and the list of old addresses aren't in this repo**, so don't say you ran those checks. If you change links, redirects, or the Worker, test them separately. Never use real customer details or send test emails to Cal Wire.
 
 ### Common problems
 
@@ -168,6 +182,9 @@ Don't guess the answers to these questions. Update this list as they're answered
 
 **Not assigned**
 
+- [ ] Design tool: what are the smallest and largest width, depth, and gate width Cal Wire builds without a special quote? Does the 7 to 12 ft height range from the Type 202 PDF also apply to Type 101 and 333?
+- [ ] Design tool: does Type 101 come with double swing gates? Do Type 202 and 333 come with double sliding gates? Their PDFs don't list them, so the tool treats them as special jobs.
+- [ ] Design tool: send a confirmed price list and say how Cal Wire prices (per foot, per panel, or per job), so the tool can show prices.
 - [ ] Is the 1 × 2 in. mesh woven or welded? The shop calls it woven, but the drawing shows straight wires, like the old photo.
 - [ ] Which photos are right for 1 × 1 in. basket weave and 2 × 2 in. open weave? The old site used the same photo for both.
 - [ ] Do both Type 202 photos show Type 202?
@@ -186,7 +203,7 @@ Ask before creating accounts, changing DNS, spending money, or deploying.
 2. Connect the built site as `ASSETS` and R2 storage as `QUOTES`. Send requests that don't match a file to the Worker. `/api/quotes` and `/quote-inbox` must always go there.
 3. Set up staff sign-in and `QUOTE_INBOX_READERS`. Check that visitors can't get in by sending their own sign-in header.
 4. Have the account owner add `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`, and `GMAIL_SENDER` as private settings in the host. Don't put them in Git or chat. The recipients are set in the code, so use approved test recipients on the test site and restore the real ones before launch.
-5. On the test site, check the quote form with and without an attachment, the saved request, the email, and the staff inbox. Also check the redirects and that missing pages return a real 404. `/contact-us/` should return a 301.
+5. On the test site, check the quote form with and without an attachment, the saved request, the email, and the staff inbox. Send one design from `/design/` and check it arrives with its picture. Also check the redirects and that missing pages return a real 404. `/contact-us/` should return a 301.
 6. Get Ivan's and Cal Wire's approval before switching cawire.com to the new site. Repeat the checks on the live site, submit `sitemap-index.xml` in Google Search Console, and watch for missing pages.
 
 ### Work you can start now
@@ -200,5 +217,5 @@ These don't need answers from Cal Wire, but ask your user which to do first:
 ## Start your first session
 
 1. Read this file and the README, then run `git status` and `git log --oneline -10`.
-2. Run `npm ci` and `npm run build`, then make sure it builds 177 pages.
+2. Run `npm ci` and `npm run build`, then make sure it builds 178 pages.
 3. Tell your user in a few lines what works, what's waiting on Cal Wire, and which task you'd do next. Wait for them to choose before making changes.

@@ -24,6 +24,16 @@ Mesh sizes are measured from the center of one wire to the center of the next. T
 
 To add a wire to a product page's "Choose your wire" section, add it to that product's `wires` list in `products.json`. The quote form lists it automatically.
 
+### Design tool
+
+The page at `/design/` lets a customer describe a cage or partition by typing or speaking, see it as a 3D model, and send it to Cal Wire. It uses fixed rules and no AI. Its code is in `src/scripts/designer/`:
+
+- `config.js`: the defaults, the size limits, and the gate types each product offers. The limits are at the top of the file. A design outside them is called a special job.
+- `parse.js`: the words the tool understands. Add a word to `FILLER` to have it ignored, or to `NOT_COVERED` to have it flagged as a special job.
+- `model.js`: the 3D drawing, made with three.js.
+
+Run `npm test` after changing the rules. The tool shows no prices until Cal Wire confirms them. Sending a design needs the Worker, so it doesn't work in the preview.
+
 ### Gallery
 
 Photos are in `src/assets/gallery/`, and `src/data/gallery.json` sets their order, alt text, visible caption, and group. The categories are Cages, Infill, Swing gates and doors, Storage lockers, Specialized cages, and Machine guarding. The homepage shows the first six. Before adding a photo, remove its hidden data, give it a neutral file name, and check for faces, names, addresses, locks, and security equipment.
