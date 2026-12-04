@@ -79,6 +79,10 @@ function labelSprite(text, { muted = false } = {}) {
   return sprite;
 }
 
+// A flat arrow one unit long, pointing along +x and centered on its middle.
+const arrowOutline = new THREE.Shape([[-0.5, -0.13], [0.05, -0.13], [0.05, -0.34], [0.5, 0], [0.05, 0.34], [0.05, 0.13], [-0.5, 0.13]].map(([x, y]) => new THREE.Vector2(x, y)));
+const arrowShape = new THREE.ShapeGeometry(arrowOutline);
+
 // A person, for scale: a plain figure built from rounded shapes. The parts
 // are laid out for 6 ft, in feet from the floor, then sized to the height asked.
 export function figure(height = 6) {
@@ -137,6 +141,8 @@ export function createModel(canvas, { reducedMotion = false, onGateMove } = {}) 
   // The gate's opening, so it can be picked up and slid along its wall.
   let handle = null;
   let drag = null;
+  // True while the pointer is on the gate, or after a tap on it.
+  let selected = false;
   let radius = 10;
   let center = new THREE.Vector3();
   const render = () => renderer.render(scene, camera);
@@ -237,9 +243,20 @@ export function createModel(canvas, { reducedMotion = false, onGateMove } = {}) 
           const single = place(leaf(gateWidth, gateTop), g0, 0, out, wall);
           if (!sliding) single.rotation.y = -0.45;
         }
-        // Nothing to see: this only gives the pointer something to take hold of.
-        const grip = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
-        handle = { mesh: place(new THREE.Mesh(new THREE.PlaneGeometry(gateWidth, gateTop), grip), middle, gateTop / 2, 0, wall), wall };
+        // The pointer takes hold of this sheet over the opening. It can't be
+        // seen until the gate is selected, when it lights up.
+        const grip = new THREE.MeshBasicMaterial({ color: AMBER, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+        // An arrow on each side shows which ways the gate can still slide.
+        const reachNow = gateReach(config);
+        const mark = 0.9 + Math.max(width, depth, height) * 0.04;
+        const arrows = [-1, 1].map(way => {
+          const arrow = new THREE.Mesh(arrowShape, new THREE.MeshBasicMaterial({ color: AMBER, side: THREE.DoubleSide }));
+          arrow.scale.set(way * mark, mark, 1);
+          arrow.userData.canMove = way * middle < reachNow - 0.01;
+          return place(arrow, middle + way * (gateWidth / 2 + mark * 0.75), gateTop / 2, thick * 2.4, wall);
+        });
+        handle = { mesh: place(new THREE.Mesh(new THREE.PlaneGeometry(gateWidth, gateTop), grip), middle, gateTop / 2, 0, wall), wall, arrows };
+        light();
         if (sliding) {
           // The track runs past the opening by the distance the gate travels.
           const from = double ? g0 - gateWidth / 2 : g0;
@@ -309,9 +326,23 @@ export function createModel(canvas, { reducedMotion = false, onGateMove } = {}) 
     return group;
   }
 
+  // Lights the gate and shows its arrows while it's selected.
+  function light() {
+    if (!handle) return;
+    handle.mesh.material.opacity = selected ? 0.28 : 0;
+    for (const arrow of handle.arrows) arrow.visible = selected && arrow.userData.canMove;
+  }
+  function select(on) {
+    if (on === selected) return;
+    selected = on;
+    light();
+    render();
+  }
+
   function clear(group) {
     group.traverse(object => {
-      object.geometry?.dispose();
+      // Every gate's arrows share one outline.
+      if (object.geometry !== arrowShape) object.geometry?.dispose();
       const material = object.material;
       if (!material) return;
       // Pattern clones share one image; label images are their own.
@@ -354,7 +385,10 @@ export function createModel(canvas, { reducedMotion = false, onGateMove } = {}) 
     return hit ? hit.applyMatrix4(toWall).x : null;
   };
   function press(event) {
-    if (event.button > 0 || !onGate(event)) return;
+    if (event.button > 0) return;
+    // A tap on the gate selects it, and a tap anywhere else lets it go.
+    select(onGate(event));
+    if (!selected) return;
     const { wall } = handle;
     wall.updateWorldMatrix(true, false);
     const facing = new THREE.Vector3(0, 0, 1).transformDirection(wall.matrixWorld);
@@ -369,7 +403,10 @@ export function createModel(canvas, { reducedMotion = false, onGateMove } = {}) 
   }
   function move(event) {
     if (!drag) {
-      canvas.style.cursor = onGate(event) ? "grab" : "";
+      // A mouse selects the gate by pointing at it. A finger has to tap.
+      if (event.pointerType !== "mouse") return;
+      select(onGate(event));
+      canvas.style.cursor = selected ? "grab" : "";
       return;
     }
     if (event.pointerId !== drag.pointer) return;
@@ -384,13 +421,15 @@ export function createModel(canvas, { reducedMotion = false, onGateMove } = {}) 
     if (!drag || event.pointerId !== drag.pointer) return;
     drag = null;
     controls.enabled = true;
-    canvas.style.cursor = "";
+    canvas.style.cursor = selected && event.pointerType === "mouse" ? "grab" : "";
   }
   // Capture runs before the turning controls see the press.
   canvas.addEventListener("pointerdown", press, { capture: true });
   canvas.addEventListener("pointermove", move);
   canvas.addEventListener("pointerup", release);
   canvas.addEventListener("pointercancel", release);
+  const leave = event => { if (!drag && event.pointerType === "mouse") select(false); };
+  canvas.addEventListener("pointerleave", leave);
 
   function resize() {
     const { clientWidth, clientHeight } = canvas.parentElement;
@@ -416,8 +455,12 @@ export function createModel(canvas, { reducedMotion = false, onGateMove } = {}) 
     snapshot() {
       return new Promise(resolve => {
         try {
+          // The picture Cal Wire gets shows the gate without its highlight.
+          const was = selected;
+          select(false);
           render();
           canvas.toBlob(blob => resolve(blob), "image/png");
+          select(was);
         } catch {
           resolve(null);
         }
@@ -429,6 +472,7 @@ export function createModel(canvas, { reducedMotion = false, onGateMove } = {}) 
       canvas.removeEventListener("pointermove", move);
       canvas.removeEventListener("pointerup", release);
       canvas.removeEventListener("pointercancel", release);
+      canvas.removeEventListener("pointerleave", leave);
       controls.dispose();
       if (cage) clear(cage);
       textures.forEach(texture => texture.dispose());

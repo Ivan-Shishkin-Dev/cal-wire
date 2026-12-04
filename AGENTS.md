@@ -61,6 +61,7 @@ The quote form, staff inbox, and redirects need the Worker, so **they don't work
 | Design tool size limits, gate types, defaults, summary wording | `src/scripts/designer/config.js` |
 | Design tool word rules | `src/scripts/designer/parse.js` |
 | Design tool 3D model | `src/scripts/designer/model.js` |
+| Design tool saved chats (profiles) | `src/scripts/designer/profiles.js` |
 | Claude chat for the design tool (dev server only) | `dev/design-assist.mjs` and `src/scripts/designer/assist.js` |
 
 ### Products
@@ -125,6 +126,8 @@ Ask your user before changing any of these. They come from Ivan or the client wa
 - Each sentence gets a short reply built by the fixed rules (`replyLines` in `state.js`): what changed, or why it's a special job, with Cal Wire's phone and email.
 - Ivan removed the summary and buttons from under the model. "Settings" and "Send to Cal Wire" are buttons in the top bar that open pop-ups. The send pop-up shows the summary and the special-job notice, where a reason that came from words has a Remove link that also removes its chat messages.
 - The gate can be slid along its wall: drag it in the model, or use the "Gate position" slider in Settings. Ivan asked for this. `gateOffset` is feet from the middle of the wall, and the summary gives the gap to the nearer corner, seen from outside.
+- Pointing at the gate with a mouse, or tapping it on a phone, lights it up in amber and shows arrows for the directions it can still slide. An arrow goes away when the gate reaches that end of the wall. Ivan asked for this. The highlight is left out of the picture sent to Cal Wire.
+- **Tutorial, saved chats and reset.** Ivan asked for all three on December 4, 2026. A first visit opens "How it works" (four steps and an optional name). The "How it works" button ("?" on phones) opens it again. A name the customer enters is a profile: its chat and design are saved in that browser's local storage (key `calwire-designer`) and come back when the same name is entered there. Nothing is saved on a server, there is no password, and without a name nothing is saved. "Reset" above the chat asks "Start over?" before it clears the chat and the design. Keep that confirmation.
 - The person beside the cage is a 3D figure with its height on a label. Ivan asked for 6 ft by default and for it to be adjustable ("Person for scale" in Settings, 4 to 7 ft). It's for scale only and isn't sent to Cal Wire.
 - It shows no prices. Add them only after Cal Wire confirms a price list and says how it prices.
 - Gate types per system come from each product's PDF. The size limits in `config.js` are placeholders that only decide when a design becomes a special job.
@@ -155,7 +158,7 @@ Ask your user before changing any of these. They come from Ivan or the client wa
 4. Check changed pages on desktop and at 375 px wide. Look for sideways scrolling, missing images, poor alignment, and console errors. If you change the product filters, wire choices, gallery, or quote links, test them too.
 5. Review `git diff`. Commit and push only when your user asks. Don't force-push or rewrite shared history.
 
-`npm test` covers only the design tool's rules (`tests/designer/`): sizes, word rules, special jobs, and the request sent to Cal Wire. Nothing else has automated tests. Before the last website changes were pushed, separate scripts checked 7,247 internal links and files, the old-site redirects, and a test quote using fake storage. They found 0 problems. After that, only the line endings in `home.js` changed, and the site built again without errors. **Those scripts and the list of old addresses aren't in this repo**, so don't say you ran those checks. If you change links, redirects, or the Worker, test them separately. Never use real customer details or send test emails to Cal Wire.
+`npm test` covers only the design tool's rules (`tests/designer/`): sizes, word rules, special jobs, saved chats, and the request sent to Cal Wire. Nothing else has automated tests. Before the last website changes were pushed, separate scripts checked 7,247 internal links and files, the old-site redirects, and a test quote using fake storage. They found 0 problems. After that, only the line endings in `home.js` changed, and the site built again without errors. **Those scripts and the list of old addresses aren't in this repo**, so don't say you ran those checks. If you change links, redirects, or the Worker, test them separately. Never use real customer details or send test emails to Cal Wire.
 
 ### Common problems
 

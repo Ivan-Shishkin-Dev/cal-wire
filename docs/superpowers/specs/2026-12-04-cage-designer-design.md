@@ -186,6 +186,7 @@ The page doesn't show these limits as product facts. They only decide when the t
 
 - Drawn with three.js, added as an exact-version dependency and loaded only on `/design/`.
 - A floor grid in feet. Posts at the corners and along each wall. Mesh panels use a see-through pattern: diamond for Type 101 diamond and Type 333, square for Type 101 square and Type 202. Type 333 is drawn visibly heavier.
+- Pointing at the gate (or tapping it on a phone) lights it up and shows arrows for the directions it can still slide. The picture sent to Cal Wire leaves the highlight out.
 - The gate is drawn in its wall at its width, in amber, so it's easy to find. A sliding gate shows its track. A double swing gate shows two leaves.
 - Width, depth, and height labels sit on the model. A 6 ft figure outline stands beside it for scale.
 - Drag to rotate, pinch or scroll to zoom. No auto-rotate when the visitor prefers reduced motion.
@@ -254,3 +255,13 @@ The page doesn't show these limits as product facts. They only decide when the t
 - Send the confirmed price list, and say how Cal Wire prices (per foot, per panel, per job). Price display is built after that.
 - Does Type 101 come with double swing gates? Do Type 202 and 333 come with double sliding gates? Their PDFs don't list them.
 - Approve the hero button wording and the "Design" menu link.
+
+## Update, December 4, 2026: tutorial, saved chats and reset
+
+Ivan asked for "a tutorial on how to use it at the beginning", to "save the chats for each persons profile that they enter", and for "a reset button somewhere" that confirms first.
+
+- **Tutorial:** a first visit opens a "How it works" pop-up with four steps: describe it, look around, fine-tune in Settings, send it. A button in the top bar opens it again.
+- **Profiles:** the same pop-up has an optional name. With a name, the chat and the design are saved in the browser's local storage under that name and restored when it's entered again on that device. Names already saved there are listed as quick picks. A new name keeps the work on screen if it had no name yet. Otherwise it starts fresh. A blank name stops saving.
+- **Builder's calls:** storage is the browser only, because the site has no accounts and the Worker isn't to be changed. So a profile doesn't follow the customer to another device, and anyone using the same browser can open it. Each profile keeps its newest 100 chat messages. Saved data is checked field by field before it's used, so a damaged or edited entry can't put a bad value into the design.
+- **Reset:** a "Reset" link above the chat opens "Start over?". Cancel has the focus. "Yes, start over" clears the chat and returns the design to the starting cage, for the saved profile too.
+- An answer from Claude that arrives after a reset or a profile switch is dropped.

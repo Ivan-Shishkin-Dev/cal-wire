@@ -27,12 +27,17 @@ const systems = Object.entries(SYSTEM_NAMES) as [keyof typeof SYSTEM_NAMES, stri
         Back
       </a>
       <h1 class="mr-auto truncate font-medium max-sm:sr-only">Design your cage</h1>
-      <button class="btn btn-sm ml-auto border border-ink/20 bg-white hover:border-ink/40" type="button" data-opens="settings-dialog">Settings</button>
+      <button class="btn btn-sm ml-auto border border-ink/20 bg-white hover:border-ink/40 max-sm:w-10 max-sm:px-0" type="button" data-opens="welcome-dialog"><span class="sm:hidden" aria-hidden="true">?</span><span class="max-sm:sr-only">How it works</span></button>
+      <button class="btn btn-sm border border-ink/20 bg-white hover:border-ink/40" type="button" data-opens="settings-dialog">Settings</button>
       <button class="btn btn-sm btn-primary" type="button" data-opens="send-dialog">Send<span class="max-sm:hidden">&nbsp;to Cal Wire</span></button>
     </header>
 
     <div class="flex min-h-0 flex-1 flex-col lg:flex-row">
       <section class="order-2 flex min-h-0 flex-1 flex-col border-ink/10 max-lg:border-t lg:order-1 lg:w-1/3 lg:max-w-md lg:flex-none lg:border-r" aria-label="Describe your cage">
+        <div class="flex shrink-0 items-center justify-between gap-4 border-b border-ink/10 px-4 py-2 text-sm sm:px-6">
+          <button id="profile-button" class="link min-w-0 truncate" type="button" data-opens="welcome-dialog">Add your name to save this chat</button>
+          <button class="link shrink-0" type="button" data-opens="reset-dialog">Reset</button>
+        </div>
         <ol id="chat-log" class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 sm:p-6" role="log" aria-label="Your design conversation">
           <li class="mr-auto max-w-[85%] rounded-2xl rounded-bl-md bg-raised px-4 py-2.5"><span class="sr-only">Cal Wire: </span>Describe the cage or partition you need. For example: 10 by 12 cage, 8 feet tall, sliding gate on the left.</li>
         </ol>
@@ -61,6 +66,35 @@ const systems = Object.entries(SYSTEM_NAMES) as [keyof typeof SYSTEM_NAMES, stri
         </figcaption>
       </figure>
     </div>
+
+    <dialog id="welcome-dialog" class="panel m-auto max-h-[calc(100dvh-2rem)] w-[min(34rem,100%-2rem)] overflow-y-auto backdrop:bg-ink/50" aria-labelledby="welcome-title">
+      <form id="welcome-form" class="p-5 sm:p-8 [&_label]:font-medium">
+        <h2 id="welcome-title" class="text-xl font-medium">How it works</h2>
+        <ol class="mt-5 grid gap-4">
+          <li class="grid grid-cols-[1.75rem_1fr] gap-x-3"><span class="grid size-7 place-items-center rounded-full bg-raised text-sm font-medium tabular-nums" aria-hidden="true">1</span><p><span class="font-medium">Describe it.</span> Type or say what you need in the chat, such as “10 by 12 cage with a sliding gate”.</p></li>
+          <li class="grid grid-cols-[1.75rem_1fr] gap-x-3"><span class="grid size-7 place-items-center rounded-full bg-raised text-sm font-medium tabular-nums" aria-hidden="true">2</span><p><span class="font-medium">Look around.</span> Drag the model to turn it, and scroll or pinch to zoom. Drag the gate to slide it along its wall.</p></li>
+          <li class="grid grid-cols-[1.75rem_1fr] gap-x-3"><span class="grid size-7 place-items-center rounded-full bg-raised text-sm font-medium tabular-nums" aria-hidden="true">3</span><p><span class="font-medium">Fine-tune.</span> Settings has every size and option, if you’d rather pick than type.</p></li>
+          <li class="grid grid-cols-[1.75rem_1fr] gap-x-3"><span class="grid size-7 place-items-center rounded-full bg-raised text-sm font-medium tabular-nums" aria-hidden="true">4</span><p><span class="font-medium">Send it.</span> Send to Cal Wire emails your design, and Cal Wire replies with pricing.</p></li>
+        </ol>
+        <label class="mt-6 block">Your name <span class="font-normal text-ink-2">(optional)</span>
+          <input class="field" name="profile" autocomplete="name" maxlength="60" />
+        </label>
+        <p class="mt-2 text-sm text-ink-2">With a name, your chat and design are saved on this device. Enter the same name to pick them up later.</p>
+        <p id="saved-profiles" class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm" hidden><span class="text-ink-2">Saved here:</span></p>
+        <button class="btn btn-primary mt-6" type="submit" autofocus>Start designing</button>
+      </form>
+    </dialog>
+
+    <dialog id="reset-dialog" class="panel m-auto w-[min(26rem,100%-2rem)] backdrop:bg-ink/50" aria-labelledby="reset-title">
+      <div class="p-5 sm:p-8">
+        <h2 id="reset-title" class="text-xl font-medium">Start over?</h2>
+        <p class="mt-2 text-ink-2">This clears the chat and puts the design back to the starting cage. It can’t be undone.</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <button id="reset-confirm" class="btn bg-ink text-white hover:bg-navy-up" type="button">Yes, start over</button>
+          <button class="btn border border-ink/20 bg-white hover:border-ink/40" type="button" data-close autofocus>Cancel</button>
+        </div>
+      </div>
+    </dialog>
 
     <dialog id="send-dialog" class="panel m-auto max-h-[calc(100dvh-2rem)] w-[min(40rem,100%-2rem)] overflow-y-auto backdrop:bg-ink/50" aria-labelledby="send-title">
       <div class="p-5 sm:p-8">

@@ -1,6 +1,7 @@
 // Connects the design page to the designer's rules. This is the only
 // designer module that touches the page.
 import { GATES, GATE_NAMES, WALLS, WALL_NAMES, formatFeet, gateReach, summaryLines } from "./config.js";
+import { emptyStore, parseStore, profileKey, profileNames, putProfile, restore } from "./profiles.js";
 import { buildRequest, newRequestId, sendDesign } from "./send.js";
 import { createSpeech } from "./speech.js";
 import { createState, describeReason, reasons, removeSentence, replyLines, setControl, submitReading, submitSentence } from "./state.js";
@@ -15,6 +16,11 @@ const field = name => controls.elements[name];
 const titles = JSON.parse(root.dataset.titles);
 
 let state = createState();
+// The chat so far, as { kind, lines, sentence }. It's saved with the design.
+let chat = [];
+// Goes up when the chat is reset or another profile opens, so an answer that
+// arrives late isn't added to the wrong chat.
+let era = 0;
 let model = null;
 // One ID per design, so sending the same design twice saves it once.
 let requestId;
@@ -75,6 +81,7 @@ function renderSummary(current) {
       remove.textContent = "Remove";
       remove.setAttribute("aria-label", `Remove “${reason.words}”`);
       remove.addEventListener("click", () => {
+        chat = chat.filter(message => message.sentence !== reason.sentence);
         update(removeSentence(state, reason.sentence));
         for (const bubble of chatLog.querySelectorAll(`[data-sentence="${reason.sentence}"]`)) bubble.remove();
         sayInput.focus();
@@ -108,13 +115,12 @@ function update(next) {
   state = next;
   requestId = undefined;
   render();
+  persist();
 }
 
 // Local testing only: in the dev server, Claude answers the chat. The build
 // drops this, so the built site reads every message with the fixed rules.
 const assist = import.meta.env.DEV ? (await import("./assist.js")).assist : null;
-// What was said, for Claude's next answer. Never sent anywhere else.
-const history = [];
 
 // One chat bubble. Each carries its sentence's ID, so removing a sentence
 // from the special-job notice takes its bubbles with it.
@@ -145,6 +151,7 @@ async function say(text) {
   const byRules = submitSentence(state, text);
   if (byRules === state) return;
   const said = byRules.sentences.at(-1);
+  const mine = era;
   const bubbles = [addBubble("you", [said.text])];
 
   let reading = null;
@@ -152,7 +159,11 @@ async function say(text) {
     const waiting = addBubble("reply", ["…"]);
     waiting.classList.add("motion-safe:animate-pulse");
     waiting.setAttribute("aria-hidden", "true");
-    reading = await assist(said.text, state.config, history.slice(-10));
+    // Claude gets the last few messages, so "the other side" means something.
+    const earlier = chat.slice(-10).map(message => ({ role: message.kind === "you" ? "user" : "assistant", text: message.lines.join(" ") }));
+    reading = await assist(said.text, state.config, earlier);
+    // The chat was reset or swapped while waiting, so this answer has no home.
+    if (era !== mine) return;
     waiting.remove();
   }
   // The design may have changed while waiting, so the answer goes on top of it.
@@ -160,8 +171,10 @@ async function say(text) {
   update(reading ? submitReading(state, said.text, { ...reading, notes: said.notes }) : submitSentence(state, said.text));
   const lines = reading?.reply ? [reading.reply] : replyLines(before, state);
   bubbles.push(addBubble("reply", lines));
-  for (const bubble of bubbles) bubble.dataset.sentence = state.sentences.at(-1).id;
-  history.push({ role: "user", text: said.text }, { role: "assistant", text: lines.join(" ") });
+  const sentence = state.sentences.at(-1).id;
+  for (const bubble of bubbles) bubble.dataset.sentence = sentence;
+  chat.push({ kind: "you", lines: [said.text], sentence }, { kind: "reply", lines, sentence });
+  persist();
 }
 
 sayForm.addEventListener("submit", event => {
@@ -185,15 +198,116 @@ controls.addEventListener("input", event => {
   if (event.target.name === "gateOffset") update(setControl(state, "gateOffset", event.target.value));
 });
 
-render();
+// Saved chats. A name the visitor enters is a profile, and its chat and
+// design are kept in this browser only. A browser that blocks storage just
+// doesn't save.
+const STORE_KEY = "calwire-designer";
+const welcome = $("#welcome-dialog");
+const welcomeForm = $("#welcome-form");
+const greeting = chatLog.firstElementChild;
+let store = emptyStore();
+try {
+  store = parseStore(localStorage.getItem(STORE_KEY));
+} catch {}
 
-// Settings and sending open over the page, so the chat and model keep the screen.
+function writeStore() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(store));
+  } catch {}
+}
+function persist() {
+  if (!store.current) return;
+  store = putProfile(store, store.profiles[store.current].name, { state, chat });
+  writeStore();
+}
+const profileName = () => (store.current ? store.profiles[store.current].name : "");
+
+// Shows a whole chat and design at once: a saved one, or a fresh start.
+function showAll(next, messages) {
+  era++;
+  state = next;
+  chat = messages;
+  requestId = undefined;
+  chatLog.replaceChildren(greeting);
+  for (const message of chat) addBubble(message.kind, message.lines).dataset.sentence = message.sentence;
+  render();
+}
+let filledName = "";
+function showProfile() {
+  $("#profile-button").textContent = store.current ? `Saved for ${profileName()}` : "Add your name to save this chat";
+  // The send form starts with the profile's name, unless one was typed there.
+  const sender = $("#send-form").elements.name;
+  if (!sender.value || sender.value === filledName) sender.value = filledName = profileName();
+}
+
+function openProfile(name) {
+  const key = profileKey(name);
+  if (key === (store.current ?? "")) return;
+  const saved = key ? restore(store.profiles[key]) : null;
+  // A saved name brings its chat back. A new name keeps the chat on screen
+  // when it had no name yet. Anything else starts fresh.
+  if (saved) showAll(saved.state, saved.chat);
+  else if (!key || store.current) showAll(createState(), []);
+  store = key ? putProfile(store, name, { state, chat }) : { ...store, current: null };
+  writeStore();
+  showProfile();
+}
+
+function fillWelcome() {
+  welcomeForm.elements.profile.value = profileName();
+  const list = $("#saved-profiles");
+  const names = profileNames(store);
+  show(list, names.length > 0);
+  list.replaceChildren(list.firstElementChild, ...names.map(name => {
+    const pick = document.createElement("button");
+    pick.type = "button";
+    pick.className = "link";
+    pick.textContent = name;
+    pick.addEventListener("click", () => { welcomeForm.elements.profile.value = name; });
+    return pick;
+  }));
+}
+welcomeForm.addEventListener("submit", event => {
+  event.preventDefault();
+  openProfile(welcomeForm.elements.profile.value);
+  welcome.close();
+});
+
+// Reset asks first, then clears the chat and the design.
+$("#reset-confirm").addEventListener("click", () => {
+  showAll(createState(), []);
+  persist();
+  $("#reset-dialog").close();
+  sayInput.focus();
+});
+
+// Someone coming back gets the chat they left.
+const returning = store.current ? restore(store.profiles[store.current]) : null;
+if (returning) showAll(returning.state, returning.chat);
+else {
+  store = { ...store, current: null };
+  render();
+}
+showProfile();
+
+// Settings and the other panels open over the page, so the chat and model keep the screen.
 for (const button of root.querySelectorAll("[data-opens]")) {
   const dialog = $("#" + button.dataset.opens);
-  button.addEventListener("click", () => dialog.showModal());
+  button.addEventListener("click", () => {
+    if (dialog === welcome) fillWelcome();
+    dialog.showModal();
+  });
   dialog.addEventListener("click", event => {
     if (event.target === dialog || event.target.closest("[data-close]")) dialog.close();
   });
+}
+
+// A first visit starts with how it works.
+if (!store.seen) {
+  store = { ...store, seen: true };
+  writeStore();
+  fillWelcome();
+  welcome.showModal();
 }
 
 // Back returns to the page the customer came from. Arriving from elsewhere,
