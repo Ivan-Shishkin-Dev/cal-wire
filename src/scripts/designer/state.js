@@ -12,14 +12,24 @@ export const createState = () => ({ config: { ...DEFAULTS }, sentences: [], next
 
 export function submitSentence(state, text) {
   const said = String(text ?? "").trim().slice(0, SENTENCE_LIMIT);
+  return said ? submitReading(state, said, parse(said, state.config)) : state;
+}
+
+// Adds a sentence that something else has already read, in the same
+// { patch, unclear, notes } shape the fixed rules give.
+export function submitReading(state, text, { patch, unclear, notes = [] }) {
+  const said = String(text ?? "").trim().slice(0, SENTENCE_LIMIT);
   if (!said) return state;
-  const { patch, unclear, notes } = parse(said, state.config);
   return {
     config: applyPatch(state.config, patch),
     sentences: [...state.sentences, { id: state.nextId, text: said, unclear, notes }],
     nextId: state.nextId + 1,
   };
 }
+
+// True when the only trouble with a sentence is words the rules didn't know.
+// Things flagged on purpose, like lockers, don't count.
+export const needsHelp = sentence => sentence.unclear.length > 0 && sentence.unclear.every(reason => reason.why === "not-understood");
 
 // Removing a sentence keeps its settings. It only drops the sentence and any
 // special-job reason that came from its words.

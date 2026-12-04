@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createState, submitSentence, removeSentence, setControl, reasons, detailsText } from "../../src/scripts/designer/state.js";
+import { createState, submitSentence, submitReading, needsHelp, removeSentence, setControl, reasons, detailsText } from "../../src/scripts/designer/state.js";
 
 const say = (state, ...texts) => texts.reduce(submitSentence, state);
 
@@ -91,4 +91,20 @@ test("a reason from words names its sentence, so the page can remove it", () => 
   const s = say(createState(), "10 by 10", "I need lockers");
   assert.equal(reasons(s)[0].sentence, s.sentences[1].id);
   assert.deepEqual(reasons(removeSentence(s, reasons(s)[0].sentence)), []);
+});
+
+test("needsHelp is true only when every reason is words the rules didn't know", () => {
+  const last = text => say(createState(), text).sentences.at(-1);
+  assert.equal(needsHelp(last("10 by 10 with flux capacitor")), true);
+  assert.equal(needsHelp(last("10 by 10")), false);
+  assert.equal(needsHelp(last("I need lockers")), false);
+  assert.equal(needsHelp(last("lockers and a flux capacitor")), false);
+});
+
+test("submitReading applies another reader's settings and keeps its flags", () => {
+  const s = submitReading(createState(), "roomy cage for bikes", { patch: { width: 20 }, unclear: [{ words: "bikes", why: "not-understood" }], notes: [] });
+  assert.equal(s.config.width, 20);
+  assert.equal(s.sentences[0].text, "roomy cage for bikes");
+  assert.equal(reasons(s)[0].words, "bikes");
+  assert.equal(submitReading(s, "   ", { patch: { width: 5 }, unclear: [], notes: [] }), s);
 });
