@@ -3,7 +3,7 @@
 import { GATES, GATE_NAMES, WALLS, WALL_NAMES, formatFeet, gateReach, summaryLines } from "./config.js";
 import { buildRequest, newRequestId, sendDesign } from "./send.js";
 import { createSpeech } from "./speech.js";
-import { createState, describeReason, needsHelp, reasons, removeSentence, replyLines, setControl, submitReading, submitSentence } from "./state.js";
+import { createState, describeReason, reasons, removeSentence, replyLines, setControl, submitReading, submitSentence } from "./state.js";
 
 const root = document.querySelector("#designer");
 const $ = selector => root.querySelector(selector);
@@ -110,9 +110,11 @@ function update(next) {
   render();
 }
 
-// Local testing only: in the dev server, Claude can read a sentence the fixed
-// rules couldn't. The build drops this, so the site never asks Claude.
-const assist = import.meta.env.DEV ? (await import("./assist.js")).createAssist($("#say-status")) : null;
+// Local testing only: in the dev server, Claude answers the chat. The build
+// drops this, so the built site reads every message with the fixed rules.
+const assist = import.meta.env.DEV ? (await import("./assist.js")).assist : null;
+// What was said, for Claude's next answer. Never sent anywhere else.
+const history = [];
 
 // One chat bubble. Each carries its sentence's ID, so removing a sentence
 // from the special-job notice takes its bubbles with it.
@@ -120,11 +122,10 @@ const BUBBLES = {
   you: ["You: ", "ml-auto max-w-[85%] wrap-anywhere rounded-2xl rounded-br-md bg-ink px-4 py-2.5 text-white"],
   reply: ["Cal Wire: ", "mr-auto max-w-[85%] wrap-anywhere rounded-2xl rounded-bl-md bg-raised px-4 py-2.5"],
 };
-function addBubble(kind, lines, sentence) {
+function addBubble(kind, lines) {
   const [who, classes] = BUBBLES[kind];
   const item = document.createElement("li");
   item.className = classes;
-  item.dataset.sentence = sentence;
   const speaker = document.createElement("span");
   speaker.className = "sr-only";
   speaker.textContent = who;
@@ -136,24 +137,31 @@ function addBubble(kind, lines, sentence) {
   }));
   chatLog.append(item);
   chatLog.scrollTop = chatLog.scrollHeight;
+  return item;
 }
 
 async function say(text) {
-  const before = state;
-  update(submitSentence(state, text));
-  let mine = state;
-  if (mine === before) return;
-  const sentence = mine.sentences.at(-1);
-  addBubble("you", [sentence.text], sentence.id);
-  if (assist && needsHelp(sentence)) {
-    const reading = await assist(sentence.text, before.config);
-    // If the design changed while waiting, the newer design wins.
-    if (reading && state === mine) {
-      update(submitReading(before, sentence.text, { ...reading, notes: sentence.notes }));
-      mine = state;
-    }
+  // What the fixed rules make of it. Used as it is when Claude isn't there.
+  const byRules = submitSentence(state, text);
+  if (byRules === state) return;
+  const said = byRules.sentences.at(-1);
+  const bubbles = [addBubble("you", [said.text])];
+
+  let reading = null;
+  if (assist) {
+    const waiting = addBubble("reply", ["…"]);
+    waiting.classList.add("motion-safe:animate-pulse");
+    waiting.setAttribute("aria-hidden", "true");
+    reading = await assist(said.text, state.config, history.slice(-6));
+    waiting.remove();
   }
-  addBubble("reply", replyLines(before, mine), sentence.id);
+  // The design may have changed while waiting, so the answer goes on top of it.
+  const before = state;
+  update(reading ? submitReading(state, said.text, { ...reading, notes: said.notes }) : submitSentence(state, said.text));
+  const lines = reading?.reply ? [reading.reply] : replyLines(before, state);
+  bubbles.push(addBubble("reply", lines));
+  for (const bubble of bubbles) bubble.dataset.sentence = state.sentences.at(-1).id;
+  history.push({ role: "user", text: said.text }, { role: "assistant", text: lines.join(" ") });
 }
 
 sayForm.addEventListener("submit", event => {

@@ -61,7 +61,7 @@ The quote form, staff inbox, and redirects need the Worker, so **they don't work
 | Design tool size limits, gate types, defaults, summary wording | `src/scripts/designer/config.js` |
 | Design tool word rules | `src/scripts/designer/parse.js` |
 | Design tool 3D model | `src/scripts/designer/model.js` |
-| Local Claude helper for the design tool (dev server only) | `dev/design-assist.mjs` and `src/scripts/designer/assist.js` |
+| Claude chat for the design tool (dev server only) | `dev/design-assist.mjs` and `src/scripts/designer/assist.js` |
 
 ### Products
 
@@ -116,9 +116,11 @@ Ask your user before changing any of these. They come from Ivan or the client wa
 
 **Design tool (`/design/`)**
 
-- It uses fixed rules, not AI, so the same words always give the same result. Ivan chose this. Don't add an AI service, and don't call the tool "AI" on the site.
-- Anything the rules can't read is a "special job": the page tells the customer to call or email Cal Wire. Don't make it guess. A wrong design with no warning is worse than a special job.
-- **Temporary, on Ivan's Mac only:** in the dev server, Claude can read a sentence the rules couldn't (`dev/design-assist.mjs`). It's on only when `.env.local` has `DESIGN_ASSIST=on` (it then uses Ivan's `ant auth login` sign-in) or an `ANTHROPIC_API_KEY`. Git ignores that file. It's called only for words the rules didn't know, returns settings only, and stops after 50 calls per run. The built site has no trace of it: after a build, search `dist/` for `design-assist`, `Claude` and `anthropic` and expect nothing. Don't put Claude on the live site unless Ivan asks. That needs hosting, visitor limits and a privacy notice first. To remove it, follow the last section of `docs/superpowers/specs/2026-12-04-design-assist-design.md`.
+- **Claude leads the chat, with guardrails.** Ivan first chose fixed rules with no AI, then on December 4, 2026 asked for the opposite: a free-flowing chat that only says "special job" for things that are really hard. Claude reads each message, changes the settings and writes a short reply (`dev/design-assist.mjs`).
+- **Guardrails:** Claude answers in a fixed shape, and `readAnswer` in `assist.js` drops any field or value outside the allowed set and any gate the system doesn't offer. The reply is shown as plain text, cut to 400 characters, and dropped if it has a "$". The prompt forbids prices, lead times, product claims beyond the listed facts, and anything off the topic of the cage. Only the message, the settings and the last 6 chat messages are sent, never a name or email. The helper stops after 50 calls per run.
+- **Special jobs are now rare:** a different product (lockers, railing infill, machine guards), more than one cage or gate, a shape that isn't a rectangle, a second level, a gate type the system's PDF doesn't list, or a size outside what the tool draws.
+- **It still runs only in the dev server, on Ivan's Mac.** It's on when `.env.local` has `DESIGN_ASSIST=on` (using his `ant auth login` sign-in) or an `ANTHROPIC_API_KEY`. Git ignores that file. The built site has no trace of it: after a build, search `dist/` for `design-assist`, `Claude` and `anthropic` and expect nothing. Until Claude is hosted, the built site reads messages with the fixed rules in `parse.js`, which are also the fallback when Claude can't be reached. Don't delete them.
+- **Putting Claude on the live site is not done.** It needs a host that keeps the key private, visitor limits, a privacy notice and Ivan's go-ahead on cost. Don't call the tool "AI" on the site unless Ivan asks.
 - The page is full screen: a chat on the left and the 3D model filling the rest, with no site menu or footer (`bare` on `Base.astro`). Ivan asked for this and wants it kept simple. A Back button returns to the page the customer came from, or to the homepage. On phones the model is on top and the chat below.
 - Each sentence gets a short reply built by the fixed rules (`replyLines` in `state.js`): what changed, or why it's a special job, with Cal Wire's phone and email.
 - Ivan removed the summary and buttons from under the model. "Settings" and "Send to Cal Wire" are buttons in the top bar that open pop-ups. The send pop-up shows the summary and the special-job notice, where a reason that came from words has a Remove link that also removes its chat messages.

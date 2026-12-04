@@ -27,10 +27,6 @@ export function submitReading(state, text, { patch, unclear, notes = [] }) {
   };
 }
 
-// True when the only trouble with a sentence is words the rules didn't know.
-// Things flagged on purpose, like lockers, don't count.
-export const needsHelp = sentence => sentence.unclear.length > 0 && sentence.unclear.every(reason => reason.why === "not-understood");
-
 // Removing a sentence keeps its settings. It only drops the sentence and any
 // special-job reason that came from its words.
 export const removeSentence = (state, id) => ({ ...state, sentences: state.sentences.filter(sentence => sentence.id !== id) });
