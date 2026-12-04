@@ -63,6 +63,21 @@ export function describeReason(reason) {
   return `the ${FIELD_NAMES[reason.field]} is outside the sizes this tool draws`;
 }
 
+// The chat's answer to the newest sentence: what it changed, and anything it
+// turned into a special job. Built from the same rules as the summary.
+export function replyLines(before, after) {
+  const sentence = after.sentences.at(-1);
+  const was = summaryLines(before.config);
+  const changed = summaryLines(after.config).filter((line, index) => line !== was[index]);
+  const flagged = new Set(check(before.config).map(issue => issue.field));
+  const trouble = [...sentence.unclear, ...check(after.config).filter(issue => !flagged.has(issue.field))].map(describeReason);
+  const lines = [];
+  if (changed.length) lines.push(`Updated: ${changed.join(". ")}.`);
+  if (sentence.notes.length) lines.push(`Color noted for Cal Wire: ${sentence.notes.join(", ")}.`);
+  if (trouble.length) lines.push(`Special job: ${trouble.join("; ")}. Call or email Cal Wire and we’ll work through it.`);
+  return lines.length ? lines : ["That matches the design already."];
+}
+
 export function detailsText(state) {
   const why = reasons(state).map(describeReason);
   const colors = [...new Set(state.sentences.flatMap(sentence => sentence.notes))];

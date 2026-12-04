@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createState, submitSentence, submitReading, needsHelp, removeSentence, setControl, reasons, detailsText } from "../../src/scripts/designer/state.js";
+import { createState, submitSentence, submitReading, needsHelp, removeSentence, setControl, reasons, detailsText, replyLines } from "../../src/scripts/designer/state.js";
 
 const say = (state, ...texts) => texts.reduce(submitSentence, state);
 
@@ -107,4 +107,46 @@ test("submitReading applies another reader's settings and keeps its flags", () =
   assert.equal(s.sentences[0].text, "roomy cage for bikes");
   assert.equal(reasons(s)[0].words, "bikes");
   assert.equal(submitReading(s, "   ", { patch: { width: 5 }, unclear: [], notes: [] }), s);
+});
+
+const reply = (text, start = createState()) => replyLines(start, say(start, text));
+
+test("a reply lists what the sentence changed", () => {
+  assert.deepEqual(reply("20 by 14 cage"), ["Updated: 20 ft wide × 14 ft deep × 8 ft high."]);
+});
+
+test("a reply lists every changed line", () => {
+  assert.deepEqual(reply("12 feet tall with a sliding gate on the left"), [
+    "Updated: 10 ft wide × 10 ft deep × 12 ft high. Sliding gate, 3 ft wide, left wall.",
+  ]);
+});
+
+test("a reply says so when nothing changed", () => {
+  assert.deepEqual(reply("10 by 10 cage"), ["That matches the design already."]);
+});
+
+test("a reply names the words that make a special job", () => {
+  assert.deepEqual(reply("roomy cage 20 wide"), [
+    "Updated: 20 ft wide × 10 ft deep × 8 ft high.",
+    "Special job: we didn’t understand “roomy”. Call or email Cal Wire and we’ll work through it.",
+  ]);
+});
+
+test("a reply names a size this sentence pushed out of range", () => {
+  assert.deepEqual(reply("80 feet wide"), [
+    "Updated: 80 ft wide × 10 ft deep × 8 ft high.",
+    "Special job: the width is outside the sizes this tool draws. Call or email Cal Wire and we’ll work through it.",
+  ]);
+});
+
+test("a reply doesn't repeat trouble from an earlier sentence", () => {
+  const start = say(createState(), "80 feet wide");
+  assert.deepEqual(reply("with a ceiling", start), ["Updated: With ceiling panels."]);
+});
+
+test("a reply notes a color", () => {
+  assert.deepEqual(reply("blue cage with a sliding gate"), [
+    "Updated: Sliding gate, 3 ft wide, front wall.",
+    "Color noted for Cal Wire: blue.",
+  ]);
 });

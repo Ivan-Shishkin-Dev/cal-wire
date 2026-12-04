@@ -3,12 +3,13 @@
 import { GATES, GATE_NAMES, WALLS, WALL_NAMES, formatFeet, summaryLines } from "./config.js";
 import { buildRequest, newRequestId, sendDesign } from "./send.js";
 import { createSpeech } from "./speech.js";
-import { createState, describeReason, needsHelp, reasons, removeSentence, setControl, submitReading, submitSentence } from "./state.js";
+import { createState, describeReason, needsHelp, reasons, removeSentence, replyLines, setControl, submitReading, submitSentence } from "./state.js";
 
 const root = document.querySelector("#designer");
 const $ = selector => root.querySelector(selector);
 const sayForm = $("#say-form");
 const sayInput = $("#say-input");
+const chatLog = $("#chat-log");
 const controls = $("#controls");
 const field = name => controls.elements[name];
 const titles = JSON.parse(root.dataset.titles);
@@ -49,7 +50,6 @@ function renderSummary(current) {
   const lines = summaryLines(current.config);
   $("#summary").replaceChildren(...lines.map(line => {
     const item = document.createElement("li");
-    item.className = "py-3";
     item.textContent = line;
     return item;
   }));
@@ -57,7 +57,6 @@ function renderSummary(current) {
 
   const why = reasons(current);
   show($("#special"), why.length > 0);
-  show($("#price-line"), why.length === 0);
   $("#special-list").replaceChildren(...why.map(reason => {
     const item = document.createElement("li");
     item.className = "wrap-anywhere";
@@ -71,6 +70,7 @@ function renderSummary(current) {
       remove.setAttribute("aria-label", `Remove “${reason.words}”`);
       remove.addEventListener("click", () => {
         update(removeSentence(state, reason.sentence));
+        for (const bubble of chatLog.querySelectorAll(`[data-sentence="${reason.sentence}"]`)) bubble.remove();
         sayInput.focus();
       });
       item.append(remove);
@@ -108,15 +108,46 @@ function update(next) {
 // rules couldn't. The build drops this, so the site never asks Claude.
 const assist = import.meta.env.DEV ? (await import("./assist.js")).createAssist($("#say-status")) : null;
 
+// One chat bubble. Each carries its sentence's ID, so removing a sentence
+// from the special-job notice takes its bubbles with it.
+const BUBBLES = {
+  you: ["You: ", "ml-auto max-w-[85%] wrap-anywhere rounded-2xl rounded-br-md bg-ink px-4 py-2.5 text-white"],
+  reply: ["Cal Wire: ", "mr-auto max-w-[85%] wrap-anywhere rounded-2xl rounded-bl-md bg-raised px-4 py-2.5"],
+};
+function addBubble(kind, lines, sentence) {
+  const [who, classes] = BUBBLES[kind];
+  const item = document.createElement("li");
+  item.className = classes;
+  item.dataset.sentence = sentence;
+  const speaker = document.createElement("span");
+  speaker.className = "sr-only";
+  speaker.textContent = who;
+  item.append(speaker, ...lines.map((line, index) => {
+    const part = document.createElement("p");
+    if (index) part.className = "mt-2";
+    part.textContent = line;
+    return part;
+  }));
+  chatLog.append(item);
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+
 async function say(text) {
   const before = state;
   update(submitSentence(state, text));
-  const mine = state;
+  let mine = state;
+  if (mine === before) return;
   const sentence = mine.sentences.at(-1);
-  if (!assist || mine === before || !needsHelp(sentence)) return;
-  const reading = await assist(sentence.text, before.config);
-  // If the design changed while waiting, the newer design wins.
-  if (reading && state === mine) update(submitReading(before, sentence.text, { ...reading, notes: sentence.notes }));
+  addBubble("you", [sentence.text], sentence.id);
+  if (assist && needsHelp(sentence)) {
+    const reading = await assist(sentence.text, before.config);
+    // If the design changed while waiting, the newer design wins.
+    if (reading && state === mine) {
+      update(submitReading(before, sentence.text, { ...reading, notes: sentence.notes }));
+      mine = state;
+    }
+  }
+  addBubble("reply", replyLines(before, mine), sentence.id);
 }
 
 sayForm.addEventListener("submit", event => {
@@ -136,6 +167,19 @@ controls.addEventListener("change", event => {
 });
 
 render();
+
+// Settings and sending stay folded away until asked for.
+for (const button of root.querySelectorAll("button[aria-controls]")) {
+  const panel = $("#" + button.getAttribute("aria-controls"));
+  button.addEventListener("click", () => {
+    const open = panel.hidden;
+    show(panel, open);
+    button.setAttribute("aria-expanded", String(open));
+    if (!open) return;
+    panel.scrollIntoView({ block: "nearest" });
+    panel.querySelector("input, select").focus({ preventScroll: true });
+  });
+}
 
 // Voice
 const mic = $("#say-mic");
