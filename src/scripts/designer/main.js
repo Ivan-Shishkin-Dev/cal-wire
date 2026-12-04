@@ -115,3 +115,17 @@ controls.addEventListener("change", event => {
 });
 
 render();
+
+// The 3D model loads after the page works, so a browser that can't draw it
+// still gets the text box, controls and summary.
+try {
+  const { createModel } = await import("./model.js");
+  model = createModel($("#model-canvas"), { reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches });
+  model.update(state.config);
+} catch {
+  show($("#model-canvas"), false);
+  show($("#model-hint"), false);
+  show($("#model-fallback"), true);
+}
+
+const getSnapshot = () => (model ? model.snapshot() : Promise.resolve(null));
