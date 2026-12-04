@@ -34,7 +34,7 @@ The page at `/design/` lets a customer describe a cage or partition by typing or
 
 Run `npm test` after changing the rules. The tool shows no prices until Cal Wire confirms them. Sending a design needs the Worker, so it doesn't work in the preview.
 
-**Local Claude helper (temporary).** On your own computer, Claude can read a sentence the fixed rules couldn't. It runs only inside `npm run dev` and is never part of the built site. To turn it on, create a file named `.env.local` in the project folder with one line, `ANTHROPIC_API_KEY=` followed by your key. Git ignores that file. To turn it off, delete the line. It stops after 50 calls each time the preview is started, and each call costs roughly 2 cents. Set a monthly spend limit on the key in the Claude Console.
+**Local Claude helper (temporary).** On your own computer, Claude can read a sentence the fixed rules couldn't. It runs only inside `npm run dev` and is never part of the built site. To turn it on, sign in once with `ant auth login`, then create a file named `.env.local` in the project folder with one line, `DESIGN_ASSIST=on`. No key is stored. (A line `ANTHROPIC_API_KEY=` followed by a key also works.) Git ignores that file. To turn it off, delete the line. It stops after 50 calls each time the preview is started, and each call costs roughly 2 cents. Set a monthly spend limit in the Claude Console.
 
 ### Gallery
 

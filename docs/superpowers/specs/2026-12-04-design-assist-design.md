@@ -41,12 +41,12 @@ A note under the text box says "Claude read that sentence." whenever step 4 ran.
 
 ## Safeguards
 
-- **Key:** `ANTHROPIC_API_KEY` in `.env.local` on Ivan's Mac. `.env*` goes into `.gitignore` before any key is added. Ivan adds the key himself. It never goes in chat or Git.
+- **Sign-in, not a key:** Ivan signed in with `ant auth login`, so the helper uses that sign-in and no key is stored. A line `DESIGN_ASSIST=on` in `.env.local` turns it on. An `ANTHROPIC_API_KEY` line there also works. `.env*` is in `.gitignore`. No key goes in chat or Git.
 - **Nothing ships:** the helper is registered through Astro's dev-server hook, and the page's call sits behind a dev-only check that the build removes. The build is checked for any trace of it.
 - **Settings only:** Claude's answer is data in a fixed shape. No text from Claude reaches the page.
 - **Cost:** sentences are cut at 300 characters, the helper answers at most 50 calls per dev-server run, and Ivan sets a monthly spend limit on the key in the Claude Console.
 - **Privacy:** only the sentence and the current settings are sent. Name and email never are.
-- **Off switch:** remove the key, and the tool is back to fixed rules only.
+- **Off switch:** remove the line from `.env.local`, and the tool is back to fixed rules only.
 
 ## Builder's calls
 
