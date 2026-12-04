@@ -79,22 +79,28 @@ function labelSprite(text, { muted = false } = {}) {
   return sprite;
 }
 
-// A 6 ft outline of a person, for scale.
-function figureSprite() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 96;
-  canvas.height = 288;
-  const pen = canvas.getContext("2d");
-  pen.fillStyle = "rgba(90, 105, 121, 0.55)";
-  pen.beginPath();
-  pen.arc(48, 26, 22, 0, Math.PI * 2);
-  pen.fill();
-  pen.beginPath();
-  box(pen, 14, 56, 68, 232, [30, 30, 8, 8]);
-  pen.fill();
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas) }));
-  sprite.scale.set(2, 6, 1);
-  return sprite;
+// A 6 ft person, for scale: a plain figure built from rounded shapes.
+// Heights are in feet from the floor, and the top of the head is at 6.
+export function figure() {
+  const person = new THREE.Group();
+  const body = new THREE.MeshStandardMaterial({ color: "#9aa6b2", roughness: 0.9, metalness: 0 });
+  // A rounded limb running from height y0 up to y1.
+  const limb = (radius, y0, y1, x = 0) => {
+    const part = new THREE.Mesh(new THREE.CapsuleGeometry(radius, y1 - y0 - radius * 2, 6, 16), body);
+    part.position.set(x, (y0 + y1) / 2, 0);
+    person.add(part);
+    return part;
+  };
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.38, 24, 16), body);
+  head.position.y = 6 - 0.38;
+  person.add(head);
+  limb(0.15, 4.8, 5.4); // neck
+  limb(0.4, 2.9, 5.1).scale.set(1.45, 1, 0.8); // chest and hips
+  for (const side of [-1, 1]) {
+    limb(0.21, 0, 3.2, side * 0.27); // leg
+    limb(0.14, 2.6, 5, side * 0.74).rotation.z = side * 0.05; // arm
+  }
+  return person;
 }
 
 export function createModel(canvas, { reducedMotion = false } = {}) {
@@ -133,7 +139,9 @@ export function createModel(canvas, { reducedMotion = false } = {}) {
 
   function frame() {
     const fov = THREE.MathUtils.degToRad(camera.fov);
-    const tightest = Math.min(fov, 2 * Math.atan(Math.tan(fov / 2) * camera.aspect));
+    // The scene is wider than it is tall, so a canvas narrower than 4:3 backs
+    // the camera off to keep the person and the labels in view.
+    const tightest = Math.min(fov, 2 * Math.atan(Math.tan(fov / 2) * camera.aspect * 0.75));
     const distance = radius / Math.sin(tightest / 2);
     controls.target.copy(center);
     camera.position.copy(center).addScaledVector(direction, distance);
@@ -281,7 +289,7 @@ export function createModel(canvas, { reducedMotion = false } = {}) {
     frontLabel.position.set(0, 0.02, front + gap + labelSize * 3);
     group.add(frontLabel);
 
-    place(figureSprite(), side - labelSize * 3.4, 3, front + 0.5, group);
+    place(figure(), side - labelSize * 3.4, 0, front + 0.5, group);
 
     center = new THREE.Vector3(0, height * 0.32, 0);
     radius = 0.72 * Math.hypot(width / 2 + gap + labelSize * 3, height / 2 + 0.5, depth / 2 + gap + labelSize * 2);
@@ -293,7 +301,7 @@ export function createModel(canvas, { reducedMotion = false } = {}) {
       object.geometry?.dispose();
       const material = object.material;
       if (!material) return;
-      // Pattern clones share one image; label and figure images are their own.
+      // Pattern clones share one image; label images are their own.
       if (material.map && (object.isSprite || material.isMeshBasicMaterial)) material.map.dispose();
       material.dispose();
     });
