@@ -4,7 +4,8 @@ import photoData from "./gallery.json";
 export interface GalleryPhoto {
   file: string;
   alt: string;
-  group: "partitions" | "lockers" | "railing" | "custom";
+  group: "cages" | "infill" | "gates" | "lockers" | "specialized" | "guarding";
+  caption: string;
 }
 
 const images = import.meta.glob<{ default: ImageMetadata }>("../assets/gallery/*.jpg", { eager: true });
@@ -18,8 +19,23 @@ export const gallery = (photoData as GalleryPhoto[]).map(item => {
 
 export const galleryGroups = [
   ["all", "All photos"],
-  ["partitions", "Partitions & cages"],
+  ["cages", "Cages"],
+  ["infill", "Infill"],
+  ["gates", "Swing gates and doors"],
   ["lockers", "Lockers"],
-  ["railing", "Railing & infill"],
-  ["custom", "Custom work"],
-];
+  ["specialized", "Specialized products"],
+  ["guarding", "Machine guarding"],
+] as const;
+
+const productGalleryGroups: Record<string, GalleryPhoto["group"]> = {
+  partitions: "cages",
+  infill: "infill",
+  gates: "gates",
+  lockers: "lockers",
+  other: "guarding",
+};
+
+export function productGalleryPath(category: string) {
+  const group = productGalleryGroups[category];
+  return group ? `/gallery/?group=${group}` : "/gallery/";
+}

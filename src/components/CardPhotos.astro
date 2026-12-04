@@ -1,0 +1,110 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+interface CardPhoto {
+  image: ImageMetadata;
+  alt: string;
+  fit?: string;
+  note?: string;
+}
+
+interface Props {
+  primary: CardPhoto;
+  secondary?: CardPhoto;
+  label: string;
+  trackId: string;
+  sizes: string;
+  href?: string;
+  galleryHref?: string;
+}
+
+const { primary, secondary, label, trackId, sizes, href, galleryHref } = Astro.props;
+const photos = secondary ? [primary, secondary] : [primary];
+const slideCount = photos.length + Number(Boolean(galleryHref));
+const hasSlides = slideCount > 1;
+---
+<div class="absolute inset-0">
+  <div
+    id={hasSlides ? trackId : undefined}
+    class:list={["absolute inset-0 flex", hasSlides && "snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none]"]}
+    data-card-photo-track={hasSlides ? photos.length : undefined}
+  >
+    {photos.map(({ image, alt, fit, note }) => (
+      <div class="relative w-full shrink-0 snap-start">
+        {hasSlides && href && <a class="absolute inset-0 z-10" href={href} aria-label={label} tabindex="-1" draggable="false"></a>}
+        <Image class:list={["absolute inset-0 size-full", fit ?? "object-cover"]} src={image} alt={alt}
+          widths={[480, 820, Math.min(image.width, 1400)]} sizes={sizes} quality={85} draggable="false" />
+        {note && <p class="absolute inset-x-0 top-0 border-b border-ink/10 bg-white px-6 py-3 text-sm text-ink-2">{note}</p>}
+      </div>
+    ))}
+    {galleryHref && (
+      <div class="grid w-full shrink-0 snap-start place-items-center bg-raised p-14">
+        <a class="btn bg-navy text-frost hover:bg-navy-up" href={galleryHref} aria-label={`See gallery for ${label}`} data-card-photo-gallery>See gallery</a>
+      </div>
+    )}
+  </div>
+  {hasSlides && (
+    ["previous", "next"].map(direction => (
+      <button
+        type="button"
+        class:list={["group/arrow absolute top-1/2 z-20 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full focus-visible:outline-offset-0", direction === "previous" ? "left-2" : "right-2"]}
+        aria-label={direction === "previous" ? `Previous photo for ${label}` : secondary ? `Next photo for ${label}` : `Show gallery button for ${label}`}
+        aria-controls={trackId}
+        data-photo-label={label}
+        data-card-photo-arrow={direction}
+        hidden={direction === "previous"}
+      >
+        <span class="grid size-8 place-items-center rounded-full border border-ink/10 bg-amber text-ink group-hover/arrow:bg-amber-light">
+          <svg class={direction === "previous" ? "rotate-180" : undefined} width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+      </button>
+    ))
+  )}
+  {hasSlides && (
+    <span class="pointer-events-none absolute bottom-2 left-1/2 z-20 -translate-x-1/2 rounded-full bg-navy-deep/80 px-2 py-0.5 text-xs text-frost tabular-nums" aria-live="polite" aria-atomic="true" data-card-photo-count>1 of {slideCount}</span>
+  )}
+</div>
+
+<script>
+  for (const track of document.querySelectorAll<HTMLElement>("[data-card-photo-track]")) {
+    const previous = track.parentElement?.querySelector<HTMLButtonElement>('[data-card-photo-arrow="previous"]');
+    const next = track.parentElement?.querySelector<HTMLButtonElement>('[data-card-photo-arrow="next"]');
+    const counter = track.parentElement?.querySelector<HTMLElement>("[data-card-photo-count]");
+    const galleryLink = track.querySelector<HTMLAnchorElement>("[data-card-photo-gallery]");
+    if (!previous || !next) continue;
+
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const photoCount = Number(track.dataset.cardPhotoTrack);
+    const lastSlide = track.children.length - 1;
+    let active = 0;
+    if (galleryLink) galleryLink.tabIndex = -1;
+
+    const move = (step: number) => track.scrollTo({
+      left: (active + step) * track.clientWidth,
+      behavior: motion.matches ? "instant" : "smooth",
+    });
+    previous.addEventListener("click", () => move(-1));
+    next.addEventListener("click", () => move(1));
+
+    track.addEventListener("scroll", () => {
+      if (!track.clientWidth) return;
+      const slide = Math.round(track.scrollLeft / track.clientWidth);
+      if (slide === active) return;
+      active = slide;
+
+      const gallerySlide = active >= photoCount;
+      const focus = document.activeElement;
+      if (galleryLink) galleryLink.tabIndex = gallerySlide ? 0 : -1;
+      previous.hidden = active === 0;
+      next.hidden = active === lastSlide;
+      const nextAction = galleryLink && active === photoCount - 1 ? "Show gallery button" : "Next photo";
+      next.setAttribute("aria-label", `${nextAction} for ${next.dataset.photoLabel}`);
+      if (counter) counter.textContent = `${active + 1} of ${lastSlide + 1}`;
+      if (focus === next && next.hidden) (galleryLink ?? previous).focus({ preventScroll: true });
+      if (focus === previous && previous.hidden) next.focus({ preventScroll: true });
+    }, { passive: true });
+  }
+</script>

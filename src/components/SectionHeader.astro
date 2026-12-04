@@ -3,14 +3,16 @@
 interface Props {
   label?: string;
   title: string;
+  subtitle?: string;
   intro?: string;
 }
-const { label, title, intro } = Astro.props;
+const { label, title, subtitle, intro } = Astro.props;
 ---
 <div class="grid gap-6 border-b border-ink/15 pb-8 lg:grid-cols-2 lg:items-end">
   <div>
     {label && <p class="mb-3 text-ink-3">{label}</p>}
     <h2 class="max-w-[18ch] text-section">{title}</h2>
+    {subtitle && <p class="mt-3 text-xl font-medium text-ink-2">{subtitle}</p>}
   </div>
   {intro && <p class="max-w-[52ch] text-lg text-ink-2">{intro}</p>}
 </div>

@@ -1,6 +1,7 @@
 ---
-import { Image } from "astro:assets";
 import { photo, productPath, quotePath, type Product } from "../data/catalog";
+import { productGalleryPath } from "../data/gallery";
+import CardPhotos from "./CardPhotos.astro";
 
 interface Props {
   product: Product;
@@ -8,28 +9,36 @@ interface Props {
 const { product } = Astro.props;
 const { slug } = product;
 const route = productPath(slug);
-const image = product.photo ? photo(product.photo) : null;
+const mainPhoto = product.photo ? { file: product.photo, alt: product.alt ?? "" } : null;
+const lead = product.cardLeadPhoto ?? mainPhoto;
+const alternate = product.cardLeadPhoto ? mainPhoto : product.secondPhoto;
+const second = alternate && alternate.file !== lead?.file ? { image: photo(alternate.file), alt: alternate.alt } : undefined;
 
-// Partitions sit in thirds and everything else in halves. Lockers show their
-// tall photos beside the text. All cards end with the same two-part action bar.
-const third = product.category === "partitions";
-const side = product.category === "lockers";
-const drawing = slug === "guarding";
+// Partitions fill one row of thirds. Lockers and gates fill the next.
+const third = ["partitions", "lockers", "gates"].includes(product.category);
 const label = slug === "guarding" ? "Browse machine guarding" : "Product details";
+const primaryFit = slug === "guarding" ? "object-contain p-6" : slug === "type-202" ? "object-cover object-[85%_50%]" : "object-cover";
+const sizes = third ? "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" : "(min-width: 640px) 50vw, 100vw";
+const trackId = `product-photos-${slug}`;
 ---
 <article
   class:list={["card panel relative flex flex-col transition-colors hover:border-ink/30 sm:col-span-6", third && "lg:col-span-4"]}
   data-group={product.category}
 >
-  <div class:list={["flex flex-1 flex-col", side && "xl:flex-row"]}>
-    {image && (
-      <div class:list={["relative shrink-0 border-ink/10", side ? "aspect-square border-b xl:aspect-[5/7] xl:w-[46%] xl:border-r xl:border-b-0" : third ? "aspect-square border-b" : "aspect-square border-b lg:aspect-[2/1]"]}>
-        <Image
-          class:list={["absolute inset-0 size-full", drawing ? "object-contain p-6" : "object-cover", slug === "stor-n-lock" && "object-[62%_50%]", slug === "type-202" && "object-[85%_50%]"]}
-          src={image} alt={product.alt ?? ""} widths={[480, 820, Math.min(image.width, 1400)]} quality={85}
-          sizes={side ? "(min-width: 1280px) 600px, (min-width: 640px) 50vw, 100vw" : "(min-width: 640px) 50vw, 100vw"}
-        />
-        {product.photoLabel && <p class="absolute inset-x-0 bottom-0 border-t border-ink/10 bg-white px-6 py-3 text-sm text-ink-2">{product.photoLabel}</p>}
+  <div class="flex flex-1 flex-col">
+    {(lead || product.mediaPlaceholder) && (
+      <div class:list={["relative min-w-0 shrink-0 border-b border-ink/10", third ? "aspect-square" : "aspect-square lg:aspect-[2/1]", lead && "z-10"]}>
+        {lead ? (
+          <CardPhotos
+            primary={{ image: photo(lead.file), alt: lead.alt, fit: primaryFit, note: product.cardLeadPhoto ? undefined : product.photoLabel }}
+            secondary={second}
+            label={product.title} trackId={trackId} sizes={sizes} href={route} galleryHref={productGalleryPath(product.category)}
+          />
+        ) : (
+          <div class="grid size-full place-items-center bg-raised p-6">
+            <p class="w-full rounded-lg border border-dashed border-ink/25 px-4 py-6 text-center font-medium text-ink-2">{product.mediaPlaceholder}</p>
+          </div>
+        )}
       </div>
     )}
     <div class="flex flex-1 flex-col p-6">
@@ -37,9 +46,10 @@ const label = slug === "guarding" ? "Browse machine guarding" : "Product details
       {/* The title link covers the whole card. The other links sit above it. */}
       <h3 class="mt-2 text-xl"><a class="after:absolute after:inset-0 hover:underline hover:decoration-1 hover:underline-offset-4" href={route}>{product.title}</a></h3>
       <p class="mt-3 max-w-[60ch] text-ink-2">{product.text}</p>
-      <div class="mt-auto pt-6 text-sm empty:hidden">
+      <div class="mt-auto flex flex-wrap gap-x-5 gap-y-2 pt-6 text-sm empty:hidden">
         {product.doc && <a class="link relative z-10" href={`/docs/${product.doc}.pdf`}>Customer package (PDF)</a>}
         {slug === "guarding" && <a class="link relative z-10" href="/structural-steel/">Structural steel</a>}
+        {!lead && <a class="link relative z-10" href={productGalleryPath(product.category)} aria-label={`See gallery for ${product.title}`}>See gallery</a>}
       </div>
     </div>
   </div>

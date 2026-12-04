@@ -6,6 +6,10 @@
     "category": "partitions",
     "photo": "type-101.jpg",
     "alt": "Close view of black woven square mesh panels meeting at a corner post",
+    "cardLeadPhoto": {
+      "file": "mesh-diamond.jpg",
+      "alt": "Close view of the traditional Type 101 diamond weave"
+    },
     "doc": "type-101",
     "text": "Woven wire partitions in square or diamond weave. Modular panels with hinged or sliding gate configurations.",
     "specs": [
@@ -98,8 +102,8 @@
     "name": "Type 333",
     "title": "Heavy-duty woven partitions",
     "category": "partitions",
-    "photo": "type-333.jpg",
-    "alt": "Illustration of thick steel wires woven into a diamond pattern",
+    "photo": "type-333-woven-wire.jpg",
+    "alt": "Close-up of heavy Type 333 wire woven into a diamond mesh",
     "doc": "type-333",
     "text": "6-gauge woven wire with 2-inch diamond openings and channel framing for industrial cages and controlled-access areas.",
     "specs": [
@@ -121,22 +125,26 @@
       ]
     ],
     "planning": "Tell us what the cage will enclose and how people or equipment will move through the gate.",
-    "caption": "Illustration of Type 333 mesh",
-    "photoLabel": "Illustration"
+    "caption": "Type 333 heavy-duty woven wire"
   },
   {
     "slug": "stor-n-lock",
     "name": "Stor-N-Lock",
     "title": "Welded wire storage lockers",
     "category": "lockers",
-    "photo": "hero.jpg",
-    "alt": "Single-tier storage lockers installed in a parking garage",
+    "photo": "double-tier-storage-lockers.jpg",
+    "alt": "Rows of gray double-tier wire mesh lockers along an aisle",
+    "secondPhoto": {
+      "file": "tenant-lockers.jpg",
+      "alt": "Single-tier wire mesh lockers with bicycles inside",
+      "caption": "Single-tier bike lockers"
+    },
     "doc": "stor-n-lock",
-    "text": "Single- and double-tier modular lockers for tenants and personnel, with starter and add-on modules.",
+    "text": "Single-tier bike lockers and two-tier storage lockers, with starter and add-on modules.",
     "specs": [
       [
         "Layout",
-        "Single- or double-tier"
+        "Single-tier bike lockers or two-tier storage lockers"
       ],
       [
         "Modules",
@@ -148,7 +156,7 @@
       ]
     ],
     "planning": "Include the number of storage spaces, usable wall length, and any columns, pipes, or overhead obstructions.",
-    "caption": "Single-tier installation"
+    "caption": "Two-tier storage lockers"
   },
   {
     "slug": "ta-50",
@@ -176,12 +184,44 @@
     "planning": "Include the locker quantity, the gear each locker will hold, and the available floor space. A sketch of the room helps us plan door swing and aisle clearance."
   },
   {
+    "slug": "customized-gates",
+    "name": "Gates",
+    "title": "Customized gates — slide and swing",
+    "category": "gates",
+    "photo": "woven-wire-gates.jpg",
+    "alt": "Tall framed woven wire gates fitted into an opening",
+    "caption": "Woven wire gates",
+    "secondPhoto": {
+      "file": "woven-wire-gate-panels.jpg",
+      "alt": "Framed woven wire gate panels with visible hinges",
+      "caption": "Woven wire gate panels"
+    },
+    "doc": null,
+    "text": "Slide and swing gates configured for your opening and how people or equipment move through it.",
+    "specs": [
+      [
+        "Slide gates",
+        "Share the clear opening width and available space beside the opening."
+      ],
+      [
+        "Swing gates",
+        "Share the opening width, swing direction, and clearance in front of the gate."
+      ]
+    ],
+    "planning": "Include the opening dimensions, nearby obstructions, and any access or locking requirements. Attach a plan or sketch if you have one."
+  },
+  {
     "slug": "mesh-infill",
     "name": "Wire mesh infill",
     "title": "Architectural railing infill",
     "category": "infill",
     "photo": "infill.jpg",
     "alt": "Curved railing with framed wire mesh infill",
+    "secondPhoto": {
+      "file": "curved-balcony-panels.jpg",
+      "alt": "Two curved balconies with wire mesh railings on a red brick building",
+      "caption": "Curved balcony infill"
+    },
     "doc": "mesh-infill",
     "text": "Framed woven or welded mesh for stairs, balconies, and walkways. Available for level, raked, and curved layouts.",
     "specs": [
@@ -225,9 +265,9 @@
     ],
     "planning": "Send a photo or sketch of the area, the dimensions to cover, and where staff need access.",
     "secondPhoto": {
-      "file": "guarding-conveyor.jpg",
-      "alt": "Black-framed wire mesh guard panels around roller conveyors",
-      "caption": "Wire mesh guards around conveyor equipment"
+      "file": "machine-guard-enclosure.jpg",
+      "alt": "Black-framed wire mesh machine guard around industrial equipment",
+      "caption": "Wire mesh machine guarding"
     }
   }
 ]

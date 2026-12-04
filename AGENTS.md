@@ -1,6 +1,6 @@
 # Cal Wire project guide for AI assistants
 
-Last updated: December 1, 2026
+Last updated: December 3, 2026
 
 Read this before making changes. It covers how the site works, what's been decided, and what's left. [README.md](README.md) has more on editing content, redirects, and hosting. When something gets decided or finished, update this file in the same commit.
 
@@ -29,7 +29,7 @@ npm run dev -- --port 4173 --host 127.0.0.1
 
 Open http://127.0.0.1:4173. The dev server may keep running in the background. Check it with `npx astro dev status` and stop it with `npx astro dev stop`.
 
-`npm run build` creates the site in `dist/client/` and copies the Worker to `dist/server/index.js`. It currently builds **176 pages**: 163 blog posts, 7 product pages, and 6 others (home, blog, gallery, shop, structural steel, and 404). Don't edit or commit `dist/`.
+`npm run build` creates the site in `dist/client/` and copies the Worker to `dist/server/index.js`. It currently builds **177 pages**: 163 blog posts, 8 product pages, and 6 others (home, blog, gallery, shop, structural steel, and 404). Don't edit or commit `dist/`.
 
 The quote form, staff inbox, and redirects need the Worker, so **they don't work in the dev server**. That's expected.
 
@@ -67,6 +67,7 @@ The quote form, staff inbox, and redirects need the Worker, so **they don't work
 | `/products/type-333/` | Heavy-duty woven partitions: 6-gauge wire, 2-inch diamond openings. |
 | `/products/stor-n-lock/` | Welded wire storage lockers. |
 | `/products/ta-50/` | Military storage lockers. Keep this address, because redirects use it. |
+| `/products/customized-gates/` | Customized gates — slide and swing. Photos are available and video is pending. |
 | `/products/mesh-infill/` | Architectural railing infill. |
 | `/products/guarding/` | Machine guarding and custom fabrication. |
 
@@ -104,6 +105,7 @@ Ask your user before changing any of these. They come from Ivan or the client wa
 - Align everything to the shared grid (halves or thirds). Group related text. Avoid floating text, half-empty boxes, and uneven card rows.
 - The site shouldn't look AI-generated. Don't add purple gradients, glows, emoji labels, or decoration that has no purpose.
 - Clicking a product card opens its page, but its PDF and pricing links must still work on their own.
+- Product cards with two relevant images show two swipeable previews followed by a See gallery slide that opens the matching filter. Type 101 uses `cardLeadPhoto` for its diamond-weave close-up, followed by the product's main photo.
 - Keep the mouse on the 404 page. Ivan asked for a cute one.
 - Ivan asked for the [unslop](https://github.com/heydamir/unslop) skill to be used for design work. Its scripts haven't been reviewed, so read them before running any. Its light "Polish mode" was used to keep the existing design.
 
@@ -119,14 +121,14 @@ Ask your user before changing any of these. They come from Ivan or the client wa
 - **Sensitive places:** Ivan approved the sensitive photos already in the gallery. Ask before adding more, and don't name customers or secure sites in file names, descriptions, or captions.
 - **Removed photos:** don't restore `facility.jpg` or `facility-cages.jpg`. They're the same photo, and the client doubts it's Cal Wire's work. Ivan also asked to remove `crane-lift.jpg`. All three are still in Git history, so **don't make this repo public**.
 - **AI upscaling:** it's fine only if the result doesn't look AI-generated and the mesh doesn't change. Check the weave up close.
-- **Type 333 image:** `type-333.jpg` was made with ChatGPT and isn't a real photo. Darren or JJ still needs to approve it. Ivan removed the words "AI-generated" from the site. Keep the "Illustration" labels so customers don't mistake it for a real product photo. When a real photo arrives, replace the image, update `alt` and `caption`, and remove `photoLabel`.
-- **Gallery:** there are 54 photos: 21 partitions, 17 custom, 10 railing, and 6 lockers. Photo numbers follow the order in `gallery.json`, and the homepage shows the first six. The finishes section uses `rooftop-screen-1.jpg` and `blue-cages.jpg` by name. If you rename or remove either one, update `index.astro` or the build will fail.
+- **Type 333 image:** JJ flagged the old illustration as inaccurate. The product now uses `type-333-woven-wire.jpg`, the photo John identified as Type 333.
+- **Gallery:** the six filters are Cages, Infill, Swing gates and doors, Lockers, Specialized products, and Machine guarding. The Lockers filter is separate from Cages. The Stor-N-Lock page shows single-tier bike lockers and two-tier storage lockers in its own photo gallery. Specialized products includes louver panels, Backrack panels, and specialized cages. Photo order and captions are in `gallery.json`, and the homepage shows the first six. The finishes section uses `rooftop-screen-1.jpg`, `yellow-enclosures.jpg`, and `blue-frame-enclosures.jpg` by name. Update `index.astro` if any of those files change names.
 
 ## Before you commit
 
 1. Run `git pull --ff-only` before you start. If it fails, sort out the differences with your user. Don't overwrite their work. All work so far has been on `main`.
 2. Make small, focused changes. Don't change product facts, sizes, or claims unless Cal Wire confirms them or they're in its PDFs.
-3. Run `npm run build` and fix any errors. If the page count isn't 176, make sure you meant to change it.
+3. Run `npm run build` and fix any errors. If the page count isn't 177, make sure you meant to change it.
 4. Check changed pages on desktop and at 375 px wide. Look for sideways scrolling, missing images, poor alignment, and console errors. If you change the product filters, wire choices, gallery, or quote links, test them too.
 5. Review `git diff`. Commit and push only when your user asks. Don't force-push or rewrite shared history.
 
@@ -155,10 +157,13 @@ Don't guess the answers to these questions. Update this list as they're answered
 
 **Darren or JJ**
 
-- [ ] Approve the Type 333 image, especially the bends at the crossings and the gray finish, or replace it with a real photo. Darren may have sample-board photos.
+- [ ] Supply a historical Type 101 installation photo, a better military locker photo, and another window-infill photo.
+- [ ] Supply a Type 202 close-up showing 10-gauge welded wire with 2-inch square openings.
 
 **Kenny**
 
+- [ ] Send the slide and swing gate footage for the new product page.
+- [ ] Send the 30-foot-high infill photo mentioned in John's second review.
 - [ ] Send the photo of the structure holding rocks, which is about 20 feet tall. It's probably meant to replace `base-sign.jpg` (photo 26), but confirm that before replacing anything.
 
 **Not assigned**
@@ -195,5 +200,5 @@ These don't need answers from Cal Wire, but ask your user which to do first:
 ## Start your first session
 
 1. Read this file and the README, then run `git status` and `git log --oneline -10`.
-2. Run `npm ci` and `npm run build`, then make sure it builds 176 pages.
+2. Run `npm ci` and `npm run build`, then make sure it builds 177 pages.
 3. Tell your user in a few lines what works, what's waiting on Cal Wire, and which task you'd do next. Wait for them to choose before making changes.

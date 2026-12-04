@@ -10,7 +10,7 @@ function show(item) {
   const link = item.querySelector("a");
   current = item;
   part("image").src = link.href;
-  part("image").alt = link.dataset.caption;
+  part("image").alt = link.querySelector("img").alt;
   part("caption").textContent = link.dataset.caption;
   part("count").textContent = "Photo " + (list.indexOf(item) + 1) + " of " + list.length;
 }
@@ -43,12 +43,18 @@ viewer.addEventListener("close", () => {
 });
 
 const buttons = [...document.querySelectorAll("[data-gallery-filter]")];
-for (const button of buttons) {
-  button.addEventListener("click", () => {
-    const group = button.dataset.galleryFilter;
-    for (const item of items) item.hidden = group !== "all" && item.dataset.group !== group;
-    for (const other of buttons) other.setAttribute("aria-pressed", String(other === button));
-    const count = shown().length;
-    document.querySelector("#gallery-count").textContent = count + (count === 1 ? " photo shown" : " photos shown");
-  });
+function applyFilter(button) {
+  const group = button.dataset.galleryFilter;
+  for (const item of items) item.hidden = group !== "all" && item.dataset.group !== group;
+  for (const other of buttons) other.setAttribute("aria-pressed", String(other === button));
+  const count = shown().length;
+  document.querySelector("#gallery-count").textContent = count + (count === 1 ? " photo shown" : " photos shown");
 }
+
+for (const button of buttons) {
+  button.addEventListener("click", () => applyFilter(button));
+}
+
+const initialGroup = new URLSearchParams(window.location.search).get("group");
+const initialFilter = buttons.find(button => button.dataset.galleryFilter === initialGroup);
+if (initialFilter) applyFilter(initialFilter);

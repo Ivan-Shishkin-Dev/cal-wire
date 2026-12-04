@@ -1,7 +1,9 @@
 ---
 import { Image } from "astro:assets";
 import { photo, quotePath, type Product } from "../data/catalog";
+import { gallery, productGalleryPath } from "../data/gallery";
 import Base from "../layouts/Base.astro";
+import Gallery from "./Gallery.astro";
 import Mesh from "./Mesh.astro";
 import WirePicker from "./WirePicker.astro";
 
@@ -11,8 +13,14 @@ interface Props {
 const { product } = Astro.props;
 const { mesh, slug, secondPhoto } = product;
 const drawing = slug === "guarding";
-const visual = product.mesh || product.wires || secondPhoto;
+const lockerPhotos = slug === "stor-n-lock"
+  ? gallery.filter(item => item.group === "lockers")
+  : [];
 const image = product.photo ? photo(product.photo) : null;
+const secondImage = secondPhoto && !lockerPhotos.length ? photo(secondPhoto.file) : null;
+const tallSecondImage = secondImage && secondImage.height > secondImage.width;
+const visual = product.mesh || product.wires || secondImage;
+const hasMedia = image || product.mediaPlaceholder;
 // Tall photos take the last third of the grid, and wide photos take the right half.
 const tall = image ? image.height > image.width : false;
 const shape = tall ? "aspect-[5/7]" : image && image.width > image.height * 1.9 ? "aspect-[2/1]" : "aspect-[4/3]";
@@ -22,14 +30,17 @@ const shape = tall ? "aspect-[5/7]" : image && image.width > image.height * 1.9 
     <div class="wrap">
       <p class="flex min-h-14 items-center border-b border-frost/20 text-sm"><a class="link text-frost-2" href="/#products">All products</a></p>
       <div class="grid gap-6 py-12 lg:grid-cols-12 lg:py-16">
-        <div class:list={["flex flex-col justify-center gap-8", image ? (tall ? "lg:col-span-8 lg:mr-12" : "lg:col-span-6 lg:mr-12") : "lg:col-span-12 lg:grid lg:grid-cols-2 lg:items-end lg:gap-6"]}>
+        <div class:list={["flex flex-col justify-center gap-8", hasMedia ? (tall ? "lg:col-span-8 lg:mr-12" : "lg:col-span-6 lg:mr-12") : "lg:col-span-12 lg:grid lg:grid-cols-2 lg:items-end lg:gap-6"]}>
           <div>
             <p class="text-frost-2">{product.name}</p>
             <h1 class="mt-4 text-hero">{product.title}</h1>
           </div>
-          <div class:list={["border-t border-frost/20 pt-8", !image && "lg:border-t-0 lg:pt-0"]}>
+          <div class:list={["border-t border-frost/20 pt-8", !hasMedia && "lg:border-t-0 lg:pt-0"]}>
             <p class="max-w-[52ch] text-lg text-frost-2">{product.text}</p>
-            <a class="btn btn-primary mt-8" href={quotePath(slug)}>Request pricing</a>
+            <div class="mt-8 flex flex-wrap gap-3">
+              <a class="btn btn-primary" href={quotePath(slug)}>Request pricing</a>
+              <a class="btn btn-secondary" href={productGalleryPath(product.category)}>See gallery</a>
+            </div>
           </div>
         </div>
         {image && (
@@ -45,15 +56,27 @@ const shape = tall ? "aspect-[5/7]" : image && image.width > image.height * 1.9 
             {product.caption && <figcaption class="border-t border-frost/20 px-6 py-4 text-sm text-frost-2">{product.caption}</figcaption>}
           </figure>
         )}
+        {!image && product.mediaPlaceholder && (
+          <div class="grid aspect-[4/3] place-items-center rounded-2xl border border-dashed border-frost/35 bg-navy-up p-8 text-center lg:col-span-6">
+            <p class="text-lg font-medium text-frost-2">{product.mediaPlaceholder}</p>
+          </div>
+        )}
       </div>
     </div>
   </section>
 
+  {lockerPhotos.length > 0 && (
+    <section class="wrap pt-12 lg:pt-16">
+      <h2 class="text-3xl">Locker photos</h2>
+      <Gallery photos={lockerPhotos} />
+    </section>
+  )}
+
   <div class="wrap grid gap-6 py-20 lg:grid-cols-2 lg:py-24">
-    {secondPhoto && (
+    {secondPhoto && secondImage && (
       <figure class="panel flex flex-col">
-        <div class="relative aspect-[7/5] flex-1">
-          <Image class="absolute inset-0 size-full object-cover" src={photo(secondPhoto.file)} alt={secondPhoto.alt} widths={[480, 820, 1400]} sizes="(min-width: 1024px) 50vw, 100vw" quality={85} />
+        <div class:list={["relative flex-1", tallSecondImage ? "aspect-[4/5]" : "aspect-[7/5]"]}>
+          <Image class:list={["absolute inset-0 size-full", tallSecondImage ? "object-contain" : "object-cover"]} src={secondImage} alt={secondPhoto.alt} widths={[480, 820, 1400]} sizes="(min-width: 1024px) 50vw, 100vw" quality={85} />
         </div>
         <figcaption class="border-t border-ink/10 px-6 py-4 text-sm text-ink-2">{secondPhoto.caption}</figcaption>
       </figure>
@@ -88,6 +111,12 @@ const shape = tall ? "aspect-[5/7]" : image && image.width > image.height * 1.9 
         <p class="max-w-[64ch] px-6 py-5 text-ink-2">{product.planning}</p>
         {product.doc && <a class="panel-action mt-auto border-t border-ink/10" href={`/docs/${product.doc}.pdf`}>Customer package (PDF)</a>}
       </section>
+      {slug === "customized-gates" && (
+        <section class="panel">
+          <h2 class="border-b border-ink/10 px-6 py-5 text-xl">Gate video</h2>
+          <p class="m-6 rounded-lg border border-dashed border-ink/25 px-4 py-6 text-center text-ink-2">Gate video pending</p>
+        </section>
+      )}
     </div>
   </div>
 </Base>

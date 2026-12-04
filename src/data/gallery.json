@@ -1,272 +1,326 @@
 [
   {
-    "file": "blue-cages.jpg",
-    "alt": "Row of blue welded wire cages with several gates in a bright room",
-    "group": "partitions"
-  },
-  {
     "file": "storage-enclosures-1.jpg",
     "alt": "Gray wire mesh storage enclosures on both sides of an aisle in a concrete room",
-    "group": "lockers"
+    "group": "cages",
+    "caption": "Wire mesh storage cages"
   },
   {
     "file": "stairwell.jpg",
     "alt": "White steel-framed mesh panels enclosing a multi-story stairwell beside red block walls",
-    "group": "railing"
-  },
-  {
-    "file": "rooftop-screen-1.jpg",
-    "alt": "Galvanized wire mesh screen with an angled top along a rooftop parking area",
-    "group": "custom"
-  },
-  {
-    "file": "garage-opening-1.jpg",
-    "alt": "Gray-framed woven wire mesh panels above a low wall at a parking garage opening",
-    "group": "railing"
-  },
-  {
-    "file": "animal-enclosure.jpg",
-    "alt": "Galvanized wire mesh animal enclosures with latched doors",
-    "group": "custom"
-  },
-  {
-    "file": "tall-enclosure-1.jpg",
-    "alt": "Corner of a tall black-framed wire mesh enclosure in a white warehouse",
-    "group": "partitions"
-  },
-  {
-    "file": "equipment-room.jpg",
-    "alt": "Gray wire mesh partitions and doors along a large equipment room",
-    "group": "partitions"
-  },
-  {
-    "file": "sample-cage.jpg",
-    "alt": "Gray welded wire cage with a sliding gate and ceiling panels on a shop floor",
-    "group": "partitions"
-  },
-  {
-    "file": "patio-enclosure.jpg",
-    "alt": "Black wire mesh walls and gates enclosing a covered patio beside a garden",
-    "group": "custom"
-  },
-  {
-    "file": "purple-room-1.jpg",
-    "alt": "Gray woven wire mesh walls and doors in a room with blue and purple light",
-    "group": "partitions"
-  },
-  {
-    "file": "conveyor-guard-1.jpg",
-    "alt": "Black-framed wire mesh guard panels around a conveyor",
-    "group": "custom"
-  },
-  {
-    "file": "rooftop-screen-2.jpg",
-    "alt": "Long galvanized wire mesh screen on a rooftop parking wall, with trees and hills behind it",
-    "group": "custom"
-  },
-  {
-    "file": "curved-staircase.jpg",
-    "alt": "Curved stair railing with wire mesh infill beside a pink stone building",
-    "group": "railing"
-  },
-  {
-    "file": "storage-enclosures-2.jpg",
-    "alt": "Row of gray wire mesh storage enclosures with mesh tops in a concrete room",
-    "group": "lockers"
-  },
-  {
-    "file": "rack-enclosure-1.jpg",
-    "alt": "Black diamond mesh enclosure around rows of equipment racks",
-    "group": "partitions"
-  },
-  {
-    "file": "curved-railing.jpg",
-    "alt": "Curved white railing with square mesh infill casting a patterned shadow on a terrace",
-    "group": "railing"
-  },
-  {
-    "file": "perforated-entrance-1.jpg",
-    "alt": "Perforated metal entrance enclosure with a red canopy beside a gray building",
-    "group": "custom"
-  },
-  {
-    "file": "tall-enclosure-2.jpg",
-    "alt": "Long side of a tall black-framed wire mesh enclosure in a white warehouse",
-    "group": "partitions"
-  },
-  {
-    "file": "tenant-lockers.jpg",
-    "alt": "Gray wire mesh storage lockers with bikes and belongings inside",
-    "group": "lockers"
-  },
-  {
-    "file": "yellow-enclosures.jpg",
-    "alt": "Long row of wire mesh enclosures with yellow frames on a concrete floor",
-    "group": "partitions"
-  },
-  {
-    "file": "curved-balconies.jpg",
-    "alt": "Three curved balconies with wire mesh railing infill on a red building, with workers nearby",
-    "group": "railing"
-  },
-  {
-    "file": "stair-railing.jpg",
-    "alt": "Outdoor staircase at night with diamond mesh railing panels and lit globe lamps",
-    "group": "railing"
-  },
-  {
-    "file": "keyed-door.jpg",
-    "alt": "Black wire mesh enclosure with a lockable sliding door on a tiled floor",
-    "group": "partitions"
-  },
-  {
-    "file": "conveyor-guard-2.jpg",
-    "alt": "Yellow-framed wire mesh guard panels beside blue roller conveyors",
-    "group": "custom"
-  },
-  {
-    "file": "base-sign.jpg",
-    "alt": "Marine Corps Air Ground Combat Center sign on a rock-filled wire mesh base, with a worker beside it",
-    "group": "custom"
-  },
-  {
-    "file": "two-tier-lockers.jpg",
-    "alt": "Gray two-tier wire mesh lockers in front of warehouse racks",
-    "group": "lockers"
-  },
-  {
-    "file": "jai-alai.jpg",
-    "alt": "Black-and-white photo of a jai alai player leaping beside a wall of wire mesh",
-    "group": "custom"
-  },
-  {
-    "file": "warehouse-cage.jpg",
-    "alt": "Gated wire mesh cage beside stacked boxes on a warehouse floor",
-    "group": "partitions"
-  },
-  {
-    "file": "rack-enclosure-2.jpg",
-    "alt": "Black wire mesh enclosure with a sliding door around equipment racks",
-    "group": "partitions"
-  },
-  {
-    "file": "ramp-railing.jpg",
-    "alt": "Green-framed railing with square mesh infill along walkway ramps",
-    "group": "railing"
-  },
-  {
-    "file": "window-guards.jpg",
-    "alt": "Diamond mesh guards over a long row of interior windows",
-    "group": "custom"
-  },
-  {
-    "file": "equipment-cage.jpg",
-    "alt": "Blue wire mesh enclosure with a sliding door around a metal cabinet and a tall tank",
-    "group": "partitions"
-  },
-  {
-    "file": "access-door.jpg",
-    "alt": "Light-colored wire mesh door and walls beside a hand scanner",
-    "group": "partitions"
-  },
-  {
-    "file": "woven-corner.jpg",
-    "alt": "Close view of black crimped woven wire mesh panels at a corner post",
-    "group": "partitions"
-  },
-  {
-    "file": "perforated-entrance-2.jpg",
-    "alt": "Perforated metal enclosure with an open door beneath a red canopy",
-    "group": "custom"
-  },
-  {
-    "file": "wall-openings.jpg",
-    "alt": "White-framed mesh panels, one with a circular design, filling openings in a red block wall",
-    "group": "custom"
-  },
-  {
-    "file": "stock-cage.jpg",
-    "alt": "Large diamond mesh cage with a mesh ceiling around shelves and boxes in a warehouse",
-    "group": "partitions"
-  },
-  {
-    "file": "storage-enclosures-3.jpg",
-    "alt": "Gray wire mesh storage enclosures with one hinged door standing open",
-    "group": "lockers"
-  },
-  {
-    "file": "rooftop-playground.jpg",
-    "alt": "Colorful rooftop play area with mesh panels along the top of its walls and people inside",
-    "group": "custom"
-  },
-  {
-    "file": "colorful-railing.jpg",
-    "alt": "Curved railing with white square mesh, blue frames and red posts at night",
-    "group": "railing"
-  },
-  {
-    "file": "service-window.jpg",
-    "alt": "Diamond mesh partition with a service window overlooking a large room",
-    "group": "partitions"
-  },
-  {
-    "file": "room-enclosure.jpg",
-    "alt": "Gray diamond mesh enclosure with a hinged door in the corner of a dark room",
-    "group": "partitions"
-  },
-  {
-    "file": "purple-room-2.jpg",
-    "alt": "Woven wire mesh door and panels beside electrical cabinets in a purple-lit room",
-    "group": "partitions"
-  },
-  {
-    "file": "air-conditioner-cage.jpg",
-    "alt": "Black diamond mesh enclosure around outdoor air-conditioning units",
-    "group": "custom"
-  },
-  {
-    "file": "perforated-entrance-3.jpg",
-    "alt": "Perforated metal panels and an open gate in front of steel double doors",
-    "group": "custom"
-  },
-  {
-    "file": "garage-opening-2.jpg",
-    "alt": "Gray-framed woven wire mesh panel across a parking garage opening",
-    "group": "railing"
-  },
-  {
-    "file": "conveyor-guard-3.jpg",
-    "alt": "Black-framed wire mesh guard panels around roller conveyors",
-    "group": "custom"
-  },
-  {
-    "file": "mesh-ceiling.jpg",
-    "alt": "Black wire mesh enclosure panels below a tiled ceiling",
-    "group": "partitions"
-  },
-  {
-    "file": "corridor.jpg",
-    "alt": "Corridor between floor-to-ceiling woven wire partitions",
-    "group": "partitions"
-  },
-  {
-    "file": "angled-railing.jpg",
-    "alt": "Green-framed square mesh panels, including a triangular one, between steel posts",
-    "group": "railing"
-  },
-  {
-    "file": "gear-locker.jpg",
-    "alt": "Gray gear locker with the door open, wire mesh sides, shelves, and a pull-out surface",
-    "group": "lockers"
-  },
-  {
-    "file": "blue-partition.jpg",
-    "alt": "Corner of a blue-framed wire mesh enclosure around pallets of boxes in a warehouse",
-    "group": "partitions"
+    "group": "infill",
+    "caption": "Stairwell infill"
   },
   {
     "file": "warehouse-gates.jpg",
     "alt": "Tall gray-framed wire mesh gates standing open in front of pallet racks",
-    "group": "custom"
+    "group": "gates",
+    "caption": "Warehouse swing gates"
+  },
+  {
+    "file": "tenant-lockers.jpg",
+    "alt": "Gray wire mesh storage lockers with bikes and belongings inside",
+    "group": "lockers",
+    "caption": "Single-tier bike lockers"
+  },
+  {
+    "file": "animal-enclosure.jpg",
+    "alt": "Galvanized wire mesh animal enclosures with latched doors",
+    "group": "specialized",
+    "caption": "Bird cages"
+  },
+  {
+    "file": "conveyor-guard-1.jpg",
+    "alt": "Black-framed wire mesh guard panels around a conveyor",
+    "group": "guarding",
+    "caption": "Conveyor guard panels"
+  },
+  {
+    "file": "interior-mesh-infill.jpg",
+    "alt": "Black-framed wire mesh panels above an interior concrete wall",
+    "group": "infill",
+    "caption": "Interior wire mesh infill"
+  },
+  {
+    "file": "white-stair-railing-infill.jpg",
+    "alt": "White stair railing with diamond mesh infill panels",
+    "group": "infill",
+    "caption": "Diamond mesh stair railing infill"
+  },
+  {
+    "file": "woven-wire-gates.jpg",
+    "alt": "Tall framed woven wire gates fitted into an opening",
+    "group": "gates",
+    "caption": "Woven wire gates"
+  },
+  {
+    "file": "woven-wire-gate-panels.jpg",
+    "alt": "Framed woven wire gate panels with visible hinges",
+    "group": "gates",
+    "caption": "Woven wire gate panels"
+  },
+  {
+    "file": "double-tier-storage-lockers.jpg",
+    "alt": "Rows of gray double-tier wire mesh lockers along an aisle",
+    "group": "lockers",
+    "caption": "Two-tier storage lockers"
+  },
+  {
+    "file": "louver-panels.jpg",
+    "alt": "A row of gray louver panels with horizontal slats below wire mesh panels",
+    "group": "specialized",
+    "caption": "Louver panels"
+  },
+  {
+    "file": "backrack-panels.jpg",
+    "alt": "Framed wire mesh Backrack panels on the back of warehouse pallet racks",
+    "group": "specialized",
+    "caption": "Backrack panels"
+  },
+  {
+    "file": "blue-cages.jpg",
+    "alt": "Row of blue welded wire cages with several gates in a bright room",
+    "group": "cages",
+    "caption": "Blue welded wire cages"
+  },
+  {
+    "file": "rooftop-screen-1.jpg",
+    "alt": "Galvanized wire mesh screen with an angled top along a rooftop parking area",
+    "group": "infill",
+    "caption": "Galvanized parking structure screen"
+  },
+  {
+    "file": "garage-opening-1.jpg",
+    "alt": "Gray-framed woven wire mesh panels above a low wall at a parking garage opening",
+    "group": "infill",
+    "caption": "Parking structure infill"
+  },
+  {
+    "file": "tall-enclosure-1.jpg",
+    "alt": "Corner of a tall black-framed wire mesh enclosure in a white warehouse",
+    "group": "cages",
+    "caption": "Full-height warehouse enclosure"
+  },
+  {
+    "file": "equipment-room.jpg",
+    "alt": "Gray wire mesh partitions and doors along a large equipment room",
+    "group": "cages",
+    "caption": "Equipment room partitions"
+  },
+  {
+    "file": "sample-cage.jpg",
+    "alt": "Gray welded wire cage with a sliding gate and ceiling panels on a shop floor",
+    "group": "gates",
+    "caption": "Sliding gate on a welded wire cage"
+  },
+  {
+    "file": "patio-enclosure.jpg",
+    "alt": "Black wire mesh walls and gates enclosing a covered patio beside a garden",
+    "group": "specialized",
+    "caption": "Covered patio enclosure"
+  },
+  {
+    "file": "purple-room-1.jpg",
+    "alt": "Gray woven wire mesh walls and doors in a room with blue and purple light",
+    "group": "cages",
+    "caption": "Indoor woven wire partitions"
+  },
+  {
+    "file": "curved-staircase.jpg",
+    "alt": "Curved stair railing with wire mesh infill beside a pink stone building",
+    "group": "infill",
+    "caption": "Curved stair railing infill"
+  },
+  {
+    "file": "storage-enclosures-2.jpg",
+    "alt": "Row of gray wire mesh storage enclosures with mesh tops in a concrete room",
+    "group": "cages",
+    "caption": "Storage cages with mesh ceilings"
+  },
+  {
+    "file": "rack-enclosure-1.jpg",
+    "alt": "Black diamond mesh enclosure around rows of equipment racks",
+    "group": "cages",
+    "caption": "Equipment rack enclosure"
+  },
+  {
+    "file": "curved-railing.jpg",
+    "alt": "Curved white railing with square mesh infill casting a patterned shadow on a terrace",
+    "group": "infill",
+    "caption": "Curved terrace railing infill"
+  },
+  {
+    "file": "perforated-entrance-1.jpg",
+    "alt": "Perforated metal entrance enclosure with a red canopy beside a gray building",
+    "group": "specialized",
+    "caption": "Perforated entrance enclosure"
+  },
+  {
+    "file": "yellow-enclosures.jpg",
+    "alt": "Long row of wire mesh enclosures with yellow frames on a concrete floor",
+    "group": "cages",
+    "caption": "Yellow powder-coated frames"
+  },
+  {
+    "file": "curved-balcony-panels.jpg",
+    "alt": "Two curved balconies with wire mesh railings on a red brick building",
+    "group": "infill",
+    "caption": "Curved balcony infill"
+  },
+  {
+    "file": "stair-railing.jpg",
+    "alt": "Outdoor staircase at night with diamond mesh railing panels and lit globe lamps",
+    "group": "infill",
+    "caption": "Outdoor stair railing infill"
+  },
+  {
+    "file": "keyed-door.jpg",
+    "alt": "Black wire mesh enclosure with a lockable sliding door on a tiled floor",
+    "group": "gates",
+    "caption": "Sliding wire mesh door"
+  },
+  {
+    "file": "conveyor-guard-2.jpg",
+    "alt": "Yellow-framed wire mesh guard panels beside blue roller conveyors",
+    "group": "guarding",
+    "caption": "Conveyor guards with yellow frames"
+  },
+  {
+    "file": "base-sign.jpg",
+    "alt": "Marine Corps Air Ground Combat Center sign on a rock-filled wire mesh base, with a worker beside it",
+    "group": "specialized",
+    "caption": "Rock-filled wire mesh base"
+  },
+  {
+    "file": "two-tier-lockers.jpg",
+    "alt": "Gray two-tier wire mesh lockers in front of warehouse racks",
+    "group": "lockers",
+    "caption": "Two-tier lockers in a warehouse"
+  },
+  {
+    "file": "jai-alai.jpg",
+    "alt": "Black-and-white photo of a jai alai player leaping beside a wall of wire mesh",
+    "group": "specialized",
+    "caption": "Wire mesh court enclosure"
+  },
+  {
+    "file": "warehouse-cage.jpg",
+    "alt": "Gated wire mesh cage beside stacked boxes on a warehouse floor",
+    "group": "cages",
+    "caption": "Warehouse storage cage"
+  },
+  {
+    "file": "rack-enclosure-2.jpg",
+    "alt": "Black wire mesh enclosure with a sliding door around equipment racks",
+    "group": "gates",
+    "caption": "Sliding gate for an equipment enclosure"
+  },
+  {
+    "file": "ramp-railing.jpg",
+    "alt": "Green-framed railing with square mesh infill along walkway ramps",
+    "group": "infill",
+    "caption": "Walkway ramp infill"
+  },
+  {
+    "file": "window-guards.jpg",
+    "alt": "Diamond mesh guards over a long row of interior windows",
+    "group": "infill",
+    "caption": "Window infill panels"
+  },
+  {
+    "file": "equipment-cage.jpg",
+    "alt": "Blue wire mesh enclosure with a sliding door around a metal cabinet and a tall tank",
+    "group": "gates",
+    "caption": "Sliding door on an equipment cage"
+  },
+  {
+    "file": "access-door.jpg",
+    "alt": "Light-colored wire mesh door and walls beside a hand scanner",
+    "group": "gates",
+    "caption": "Wire mesh access door"
+  },
+  {
+    "file": "woven-corner.jpg",
+    "alt": "Close view of black crimped woven wire mesh panels at a corner post",
+    "group": "cages",
+    "caption": "Woven wire corner detail"
+  },
+  {
+    "file": "wall-openings.jpg",
+    "alt": "White-framed mesh panels, one with a circular design, filling openings in a red block wall",
+    "group": "infill",
+    "caption": "Framed wall opening infill"
+  },
+  {
+    "file": "stock-cage.jpg",
+    "alt": "Large diamond mesh cage with a mesh ceiling around shelves and boxes in a warehouse",
+    "group": "cages",
+    "caption": "Warehouse stock cage"
+  },
+  {
+    "file": "rooftop-playground.jpg",
+    "alt": "Colorful rooftop play area with mesh panels along the top of its walls and people inside",
+    "group": "specialized",
+    "caption": "Rooftop play area enclosure"
+  },
+  {
+    "file": "colorful-railing.jpg",
+    "alt": "Curved railing with white square mesh, blue frames and red posts at night",
+    "group": "infill",
+    "caption": "Color-coated railing infill"
+  },
+  {
+    "file": "service-window.jpg",
+    "alt": "Diamond mesh partition with a service window overlooking a large room",
+    "group": "cages",
+    "caption": "Partition with service window"
+  },
+  {
+    "file": "room-enclosure.jpg",
+    "alt": "Gray diamond mesh enclosure with a hinged door in the corner of a dark room",
+    "group": "gates",
+    "caption": "Hinged mesh door"
+  },
+  {
+    "file": "air-conditioner-cage.jpg",
+    "alt": "Black diamond mesh enclosure around outdoor air-conditioning units",
+    "group": "specialized",
+    "caption": "Outdoor equipment enclosure"
+  },
+  {
+    "file": "conveyor-guard-3.jpg",
+    "alt": "Black-framed wire mesh guard panels around roller conveyors",
+    "group": "guarding",
+    "caption": "Roller conveyor guarding"
+  },
+  {
+    "file": "mesh-ceiling.jpg",
+    "alt": "Black wire mesh enclosure panels below a tiled ceiling",
+    "group": "cages",
+    "caption": "Mesh ceiling on an enclosure"
+  },
+  {
+    "file": "machine-guard-enclosure.jpg",
+    "alt": "Black-framed wire mesh machine guard around industrial equipment",
+    "group": "guarding",
+    "caption": "Wire mesh machine guarding"
+  },
+  {
+    "file": "angled-railing.jpg",
+    "alt": "Green-framed square mesh panels, including a triangular one, between steel posts",
+    "group": "infill",
+    "caption": "Angled railing infill"
+  },
+  {
+    "file": "blue-partition.jpg",
+    "alt": "Corner of a blue-framed wire mesh enclosure around pallets of boxes in a warehouse",
+    "group": "cages",
+    "caption": "Blue-framed pallet enclosure"
+  },
+  {
+    "file": "blue-frame-enclosures.jpg",
+    "alt": "Blue powder-coated frames surrounding wire mesh panels along a warehouse aisle",
+    "group": "cages",
+    "caption": "Blue powder-coated frames"
   }
 ]

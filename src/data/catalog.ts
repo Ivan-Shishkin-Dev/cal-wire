@@ -35,11 +35,14 @@ export interface Product {
   category: string;
   photo: string | null;
   alt: string | null;
+  mediaPlaceholder?: string;
   caption?: string;
   /** Shown on the homepage card's photo, for example when it isn't a real photo */
   photoLabel?: string;
   /** Shown beside the product details */
   secondPhoto?: { file: string; alt: string; caption: string };
+  /** A homepage-only lead image shown before the product's main photo. */
+  cardLeadPhoto?: { file: string; alt: string };
   doc: string | null;
   text: string;
   specs: string[][];
@@ -95,10 +98,13 @@ export const wireSlug = (product: Product, wire: Wire) => `${product.slug}-${wir
 export const productPath = (slug: string) => (slug === steel.slug ? `/${slug}/` : `/products/${slug}/`);
 export const quotePath = (slug?: string) => (slug ? `/?product=${encodeURIComponent(slug)}#quote` : "/#quote");
 
-const photos = import.meta.glob<{ default: ImageMetadata }>("../assets/img/*.{jpg,webp}", { eager: true });
+const photos = import.meta.glob<{ default: ImageMetadata }>(
+  ["../assets/img/*.{jpg,webp}", "../assets/gallery/*.jpg"],
+  { eager: true },
+);
 
 export function photo(file: string): ImageMetadata {
-  const match = photos[`../assets/img/${file}`];
-  if (!match) throw new Error(`Missing photo: src/assets/img/${file}`);
+  const match = photos[`../assets/img/${file}`] ?? photos[`../assets/gallery/${file}`];
+  if (!match) throw new Error(`Missing product photo: ${file}`);
   return match.default;
 }
