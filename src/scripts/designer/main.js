@@ -1,6 +1,8 @@
 // Connects the design page to the designer's rules. This is the only
 // designer module that touches the page.
 import { GATES, GATE_NAMES, WALLS, WALL_NAMES, formatFeet, summaryLines } from "./config.js";
+import { buildRequest, newRequestId, sendDesign } from "./send.js";
+import { createSpeech } from "./speech.js";
 import { createState, describeReason, reasons, removeSentence, setControl, submitSentence } from "./state.js";
 
 const root = document.querySelector("#designer");
@@ -9,9 +11,12 @@ const sayForm = $("#say-form");
 const sayInput = $("#say-input");
 const controls = $("#controls");
 const field = name => controls.elements[name];
+const titles = JSON.parse(root.dataset.titles);
 
 let state = createState();
 let model = null;
+// One ID per design, so sending the same design twice saves it once.
+let requestId;
 
 const sentenceCase = text => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -95,6 +100,7 @@ function render() {
 function update(next) {
   if (next === state) return;
   state = next;
+  requestId = undefined;
   render();
 }
 
@@ -116,6 +122,58 @@ controls.addEventListener("change", event => {
 
 render();
 
+// Voice
+const mic = $("#say-mic");
+const sayNote = $("#say-note");
+const VOICE_NOTE = "Your browser turns speech into text, and some browsers send the audio to their own speech service to do it. Cal Wire doesn’t record or store audio.";
+const speech = createSpeech({
+  onInterim: text => { sayInput.value = text; },
+  onFinal: text => {
+    sayInput.value = "";
+    update(submitSentence(state, text));
+  },
+  onState: status => {
+    mic.setAttribute("aria-pressed", String(status === "listening"));
+    if (status === "listening") sayNote.textContent = VOICE_NOTE;
+    else if (status === "denied") sayNote.textContent = "Microphone access is off. You can type instead.";
+    else if (status === "error") sayNote.textContent = "We couldn’t hear that. Try again, or type instead.";
+  },
+});
+if (speech.supported) {
+  sayNote.textContent = VOICE_NOTE;
+  show(mic, true);
+  show(sayNote, true);
+  mic.addEventListener("click", () => (mic.getAttribute("aria-pressed") === "true" ? speech.stop() : speech.start()));
+}
+
+// Sending
+const sendForm = $("#send-form");
+const sendStatus = $("#send-status");
+const sendButton = sendForm.querySelector("button");
+const getSnapshot = () => (model ? model.snapshot() : Promise.resolve(null));
+let sending = false;
+sendForm.addEventListener("input", () => { requestId = undefined; });
+sendForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (sending) return;
+  sending = true;
+  sendButton.disabled = true;
+  sendStatus.textContent = "Sending your design…";
+  try {
+    requestId ||= newRequestId();
+    const { email, name } = sendForm.elements;
+    const data = buildRequest({ state, titles, email: email.value, name: name.value, snapshot: await getSnapshot(), requestId });
+    const { reference } = await sendDesign(data);
+    requestId = undefined;
+    sendStatus.textContent = `Cal Wire received your design. Reference: ${reference}.`;
+  } catch {
+    sendStatus.textContent = "We couldn’t send it. Email info@cawire.com or call 951.371.7730.";
+  } finally {
+    sending = false;
+    sendButton.disabled = false;
+  }
+});
+
 // The 3D model loads after the page works, so a browser that can't draw it
 // still gets the text box, controls and summary.
 try {
@@ -127,5 +185,3 @@ try {
   show($("#model-hint"), false);
   show($("#model-fallback"), true);
 }
-
-const getSnapshot = () => (model ? model.snapshot() : Promise.resolve(null));
