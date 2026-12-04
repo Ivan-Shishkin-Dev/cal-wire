@@ -1,0 +1,104 @@
+// The cage designer's rules: what a design is, what Cal Wire's PDFs allow,
+// and when a design needs a person. No page access, so Node can test it.
+// All lengths are decimal feet.
+
+// Size limits. Outside these the tool says "special job"; it never shows
+// them as product facts. Height comes from the Type 202 PDF. The side and
+// gate limits are placeholders until Cal Wire confirms them.
+export const LIMITS = { height: [7, 12], side: [4, 60], gateWidth: [3, 10] };
+
+// Gate types listed in each system's PDF. "none" is always allowed.
+export const GATES = {
+  "type-101": ["swing", "sliding", "double-sliding"],
+  "type-202": ["swing", "double-swing", "sliding"],
+  "type-333": ["swing", "double-swing", "sliding"],
+};
+
+// Which sides are mesh walls. The rest are building walls.
+export const WALLS = {
+  1: ["front"],
+  2: ["front", "left"],
+  3: ["front", "left", "right"],
+  4: ["front", "back", "left", "right"],
+};
+
+export const DEFAULTS = Object.freeze({
+  system: "type-101", weave: "square",
+  width: 10, depth: 10, height: 8,
+  walls: 4,
+  gate: "swing", gateWidth: 3, gateWall: "front",
+  ceiling: false, finish: "galvanized",
+});
+
+export const SYSTEM_NAMES = { "type-101": "Type 101", "type-202": "Type 202", "type-333": "Type 333" };
+export const GATE_NAMES = {
+  none: "No gate", swing: "Single swing gate", "double-swing": "Double swing gate",
+  sliding: "Sliding gate", "double-sliding": "Double sliding gate",
+};
+export const WALL_NAMES = { front: "Front", back: "Back", left: "Left", right: "Right" };
+export const WALLS_NAMES = {
+  1: "Straight partition run", 2: "2 walls, in a corner",
+  3: "3 walls, against a building wall", 4: "Full enclosure, 4 walls",
+};
+export const FINISH_NAMES = { galvanized: "Galvanized", powder: "Powder coated" };
+
+export const wallLength = (config, wall) => (wall === "left" || wall === "right" ? config.depth : config.width);
+
+export function applyPatch(config, patch) {
+  const next = { ...config, ...patch };
+  if (next.gate !== "none" && !GATES[next.system].includes(next.gate)) next.gate = "swing";
+  if ("walls" in patch && !("gateWall" in patch) && !WALLS[next.walls].includes(next.gateWall)) next.gateWall = "front";
+  return next;
+}
+
+const inside = (value, [low, high]) => value >= low && value <= high;
+
+export function check(config) {
+  const issues = [];
+  const flag = (field, why) => issues.push({ field, why });
+  if (!inside(config.width, LIMITS.side)) flag("width", "out-of-range");
+  if (config.walls !== 1 && !inside(config.depth, LIMITS.side)) flag("depth", "out-of-range");
+  if (!inside(config.height, LIMITS.height)) flag("height", "out-of-range");
+  if (config.gate !== "none") {
+    if (!inside(config.gateWidth, LIMITS.gateWidth)) flag("gateWidth", "out-of-range");
+    // A wall that's already out of range is reported once, as the wall.
+    else if (inside(wallLength(config, config.gateWall), LIMITS.side) && config.gateWidth >= wallLength(config, config.gateWall)) flag("gateWidth", "gate-too-wide");
+    if (!WALLS[config.walls].includes(config.gateWall)) flag("gateWall", "no-such-wall");
+  }
+  return issues;
+}
+
+// The design the model can draw: every size held inside the limits.
+export function drawable(config) {
+  const hold = (value, fallback, [low, high]) => Math.min(high, Math.max(low, Number.isFinite(value) ? value : fallback));
+  const next = {
+    ...config,
+    width: hold(config.width, DEFAULTS.width, LIMITS.side),
+    depth: hold(config.depth, DEFAULTS.depth, LIMITS.side),
+    height: hold(config.height, DEFAULTS.height, LIMITS.height),
+  };
+  if (!WALLS[next.walls].includes(next.gateWall)) next.gateWall = "front";
+  const widest = Math.min(LIMITS.gateWidth[1], wallLength(next, next.gateWall) - 1);
+  next.gateWidth = hold(config.gateWidth, DEFAULTS.gateWidth, [LIMITS.gateWidth[0], widest]);
+  return next;
+}
+
+export function formatFeet(feet) {
+  if (!Number.isFinite(feet)) return "";
+  const inches = Math.round(feet * 12);
+  const whole = Math.trunc(inches / 12);
+  const rest = Math.abs(inches % 12);
+  if (!rest) return `${whole} ft`;
+  return whole ? `${whole} ft ${rest} in` : `${inches} in`;
+}
+
+export function summaryLines(config) {
+  const system = SYSTEM_NAMES[config.system] + (config.system === "type-101" ? `, ${config.weave} weave` : "");
+  const size = config.walls === 1
+    ? `${formatFeet(config.width)} long × ${formatFeet(config.height)} high`
+    : `${formatFeet(config.width)} wide × ${formatFeet(config.depth)} deep × ${formatFeet(config.height)} high`;
+  const gate = config.gate === "none"
+    ? GATE_NAMES.none
+    : `${GATE_NAMES[config.gate]}, ${formatFeet(config.gateWidth)} wide, ${config.gateWall} wall`;
+  return [system, size, WALLS_NAMES[config.walls], gate, config.ceiling ? "With ceiling panels" : "No ceiling", FINISH_NAMES[config.finish]];
+}
