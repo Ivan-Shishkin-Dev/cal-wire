@@ -14,7 +14,7 @@ const CHOICES = {
 const LENGTHS = ["width", "depth", "height", "gateWidth"];
 const GATE_TYPES = new Set(Object.values(GATES).flat());
 const MAX_UNCLEAR = 5;
-const MAX_REPLY = 400;
+const MAX_REPLY = 500;
 
 const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
 

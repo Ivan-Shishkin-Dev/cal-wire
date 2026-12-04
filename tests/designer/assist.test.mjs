@@ -40,7 +40,7 @@ test("readAnswer keeps what needs a person, short and few", () => {
 
 test("readAnswer keeps a reply as short plain text", () => {
   assert.equal(readAnswer(answer({}, { reply: "  I made it 12 ft wide.  " }), DEFAULTS).reply, "I made it 12 ft wide.");
-  assert.equal(readAnswer(answer({}, { reply: "x".repeat(900) }), DEFAULTS).reply.length, 400);
+  assert.equal(readAnswer(answer({}, { reply: "x".repeat(900) }), DEFAULTS).reply.length, 500);
   assert.equal(readAnswer(answer({}, { reply: "   " }), DEFAULTS).reply, null);
 });
 

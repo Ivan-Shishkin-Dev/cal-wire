@@ -152,7 +152,7 @@ async function say(text) {
     const waiting = addBubble("reply", ["…"]);
     waiting.classList.add("motion-safe:animate-pulse");
     waiting.setAttribute("aria-hidden", "true");
-    reading = await assist(said.text, state.config, history.slice(-6));
+    reading = await assist(said.text, state.config, history.slice(-10));
     waiting.remove();
   }
   // The design may have changed while waiting, so the answer goes on top of it.

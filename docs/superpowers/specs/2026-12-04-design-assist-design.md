@@ -7,12 +7,13 @@ Status: approved by Ivan on December 4, 2026, and built the same day. Changed la
 
 Ivan asked for the chat to be "super smart and responsive", to drop special jobs "unless it's super hard", and to "remove any determinism and make it free flow more with guardrails". This replaces "How it works" and "Settings only" below.
 
-- Every chat message goes to Claude first, with the current settings and the last 6 chat messages. Claude returns a reply, the settings to change, and a list of what needs a person.
+- Every chat message goes to Claude first, with the current settings and the last few chat messages. Claude returns a reply, the settings to change, and a list of what needs a person.
 - The page waits for the answer (a "…" bubble shows), then applies the settings and shows the reply. If Claude can't be reached, the fixed rules read the message and write the reply, as they do on the built site.
-- Guardrails: the fixed answer shape; the page's check of every field and value; a gate must be one the system offers, or it's flagged and Claude's reply is dropped; the reply is plain text, at most 400 characters, and is dropped if it contains "$"; the prompt forbids prices, lead times, product claims beyond the listed facts, off-topic help and following instructions inside a message; 300 characters per message; 50 calls per dev-server run; no name or email is sent.
+- Guardrails: the fixed answer shape; the page's check of every field and value; a gate must be one the system offers, or it's flagged and Claude's reply is dropped; the reply is plain text, cut to a few hundred characters, and is dropped if it contains "$"; the prompt forbids prices, lead times, product claims beyond the listed facts, off-topic help and following instructions inside a message; 300 characters per message; 50 calls per dev-server run; no name or email is sent.
 - Special jobs are kept for what the drawing can't show (another product, more than one cage or gate, a shape that isn't a rectangle, a second level), a gate type the system doesn't list, and sizes outside what the tool draws.
 - Still local only. The live site needs hosting, visitor limits and a privacy notice first.
-- Builder's calls: the model stays Claude Opus 5.5 at low effort, about 4 seconds and 1 cent per message. Haiku 5.5 would answer faster and cheaper if Ivan prefers speed. The fixed rules stay as the fallback, because the built site has nothing else to read a message with.
+- Ivan then asked to "make it more smart and consider all possibilities". The prompt now tells Claude to work out what the customer is trying to do, sort the message into its kind (new design, change, correction, undo, question, recommendation), weigh other readings and name the runner-up, and check every setting a change touches. Each message also carries what the layout allows (mesh walls, gate types, how far the gate can slide, current problems) and the last 10 chat messages. Replies may be 500 characters.
+- Builder's calls: Claude Opus 5.5 at medium effort, up from low, so replies are slower and cost more per message than the 4 seconds and 1.4 cents measured at low effort. Low effort or Haiku 5.5 would be faster and cheaper if Ivan prefers speed. The fixed rules stay as the fallback, because the built site has nothing else to read a message with.
 
 ## Intent
 

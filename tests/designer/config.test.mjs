@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULTS, LIMITS, applyPatch, check, drawable, formatFeet, summaryLines } from "../../src/scripts/designer/config.js";
+import { DEFAULTS, LIMITS, applyPatch, check, drawable, formatFeet, layoutFacts, summaryLines } from "../../src/scripts/designer/config.js";
 
 const with_ = patch => ({ ...DEFAULTS, ...patch });
 
@@ -111,4 +111,25 @@ test("the person for scale is 6 ft unless changed, and stays a believable height
   assert.equal(applyPatch(DEFAULTS, { person: 1 }).person, LIMITS.person[0]);
   assert.equal(applyPatch(DEFAULTS, { person: NaN }).person, 6);
   assert.deepEqual(summaryLines(applyPatch(DEFAULTS, { person: 5 })), summaryLines(DEFAULTS));
+});
+
+test("layoutFacts says what this layout allows", () => {
+  assert.deepEqual(layoutFacts(DEFAULTS), {
+    meshWalls: ["front", "back", "left", "right"],
+    gateTypes: ["swing", "sliding", "double-sliding"],
+    gateWallLength: 10,
+    gateOffsetLimit: 3.5,
+    problems: [],
+  });
+  const corner = layoutFacts(applyPatch(DEFAULTS, { system: "type-202", walls: 2, depth: 6, gateWall: "left", gateWidth: 8, height: 14 }));
+  assert.deepEqual(corner.meshWalls, ["front", "left"]);
+  assert.deepEqual(corner.gateTypes, ["swing", "double-swing", "sliding"]);
+  assert.equal(corner.gateWallLength, 6);
+  assert.equal(corner.gateOffsetLimit, 0);
+  assert.deepEqual(corner.problems, ["the height is outside the sizes the drawing shows", "the gate is as wide as its wall or wider"]);
+});
+
+test("layoutFacts copes with settings that aren't a layout", () => {
+  assert.deepEqual(layoutFacts({ walls: 9, system: "nope" }).meshWalls, []);
+  assert.deepEqual(layoutFacts({ walls: 9, system: "nope" }).gateTypes, []);
 });

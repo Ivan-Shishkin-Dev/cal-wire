@@ -86,6 +86,25 @@ export function check(config) {
   return issues;
 }
 
+// What this layout allows and what's wrong with it, in plain words. The chat
+// helper gets this with every message, so it doesn't have to work it out.
+const PROBLEM_FIELDS = { width: "width", depth: "depth", height: "height", gateWidth: "gate width" };
+export function layoutFacts(config) {
+  const problem = ({ field, why }) => {
+    if (why === "gate-too-wide") return "the gate is as wide as its wall or wider";
+    if (why === "no-such-wall") return "the gate is on a wall this layout doesn't have";
+    return `the ${PROBLEM_FIELDS[field]} is outside the sizes the drawing shows`;
+  };
+  const meshWalls = WALLS[config.walls] ?? [];
+  return {
+    meshWalls,
+    gateTypes: GATES[config.system] ?? [],
+    gateWallLength: wallLength(config, config.gateWall),
+    gateOffsetLimit: gateReach(config),
+    problems: meshWalls.length ? check(config).map(problem) : [],
+  };
+}
+
 // The design the model can draw: every size held inside the limits.
 export function drawable(config) {
   const next = {
