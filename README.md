@@ -26,13 +26,15 @@ To add a wire to a product page's "Choose your wire" section, add it to that pro
 
 ### Design tool
 
-The page at `/design/` lets a customer describe a cage or partition by typing or speaking, see it as a 3D model, and send it to Cal Wire. It uses fixed rules and no AI. Its code is in `src/scripts/designer/`:
+The page at `/design/` lets a customer describe a cage or partition by typing or speaking, see it as a 3D model, and send it to Cal Wire. The live site uses fixed rules and no AI. Its code is in `src/scripts/designer/`:
 
 - `config.js`: the defaults, the size limits, and the gate types each product offers. The limits are at the top of the file. A design outside them is called a special job.
 - `parse.js`: the words the tool understands. Add a word to `FILLER` to have it ignored, or to `NOT_COVERED` to have it flagged as a special job.
 - `model.js`: the 3D drawing, made with three.js.
 
 Run `npm test` after changing the rules. The tool shows no prices until Cal Wire confirms them. Sending a design needs the Worker, so it doesn't work in the preview.
+
+**Local Claude helper (temporary).** On your own computer, Claude can read a sentence the fixed rules couldn't. It runs only inside `npm run dev` and is never part of the built site. To turn it on, create a file named `.env.local` in the project folder with one line, `ANTHROPIC_API_KEY=` followed by your key. Git ignores that file. To turn it off, delete the line. It stops after 50 calls each time the preview is started, and each call costs roughly 2 cents. Set a monthly spend limit on the key in the Claude Console.
 
 ### Gallery
 

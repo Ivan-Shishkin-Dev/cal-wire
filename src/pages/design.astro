@@ -53,6 +53,7 @@ const systems = Object.entries(SYSTEM_NAMES) as [keyof typeof SYSTEM_NAMES, stri
             <button class="btn btn-primary shrink-0" type="submit">Update</button>
           </div>
           <p id="say-note" class="mt-3 text-sm text-ink-2" hidden></p>
+          <p id="say-status" class="mt-3 text-sm text-ink-2 empty:hidden" role="status" aria-live="polite"></p>
         </form>
       </div>
 

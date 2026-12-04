@@ -3,7 +3,7 @@
 import { GATES, GATE_NAMES, WALLS, WALL_NAMES, formatFeet, summaryLines } from "./config.js";
 import { buildRequest, newRequestId, sendDesign } from "./send.js";
 import { createSpeech } from "./speech.js";
-import { createState, describeReason, reasons, removeSentence, setControl, submitSentence } from "./state.js";
+import { createState, describeReason, needsHelp, reasons, removeSentence, setControl, submitReading, submitSentence } from "./state.js";
 
 const root = document.querySelector("#designer");
 const $ = selector => root.querySelector(selector);
@@ -104,9 +104,24 @@ function update(next) {
   render();
 }
 
+// Local testing only: in the dev server, Claude can read a sentence the fixed
+// rules couldn't. The build drops this, so the site never asks Claude.
+const assist = import.meta.env.DEV ? (await import("./assist.js")).createAssist($("#say-status")) : null;
+
+async function say(text) {
+  const before = state;
+  update(submitSentence(state, text));
+  const mine = state;
+  const sentence = mine.sentences.at(-1);
+  if (!assist || mine === before || !needsHelp(sentence)) return;
+  const reading = await assist(sentence.text, before.config);
+  // If the design changed while waiting, the newer design wins.
+  if (reading && state === mine) update(submitReading(before, sentence.text, { ...reading, notes: sentence.notes }));
+}
+
 sayForm.addEventListener("submit", event => {
   event.preventDefault();
-  update(submitSentence(state, sayInput.value));
+  say(sayInput.value);
   sayInput.value = "";
 });
 
@@ -130,7 +145,7 @@ const speech = createSpeech({
   onInterim: text => { sayInput.value = text; },
   onFinal: text => {
     sayInput.value = "";
-    update(submitSentence(state, text));
+    say(text);
   },
   onState: status => {
     mic.setAttribute("aria-pressed", String(status === "listening"));

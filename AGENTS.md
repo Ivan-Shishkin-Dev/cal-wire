@@ -61,6 +61,7 @@ The quote form, staff inbox, and redirects need the Worker, so **they don't work
 | Design tool size limits, gate types, defaults, summary wording | `src/scripts/designer/config.js` |
 | Design tool word rules | `src/scripts/designer/parse.js` |
 | Design tool 3D model | `src/scripts/designer/model.js` |
+| Local Claude helper for the design tool (dev server only) | `dev/design-assist.mjs` and `src/scripts/designer/assist.js` |
 
 ### Products
 
@@ -117,6 +118,7 @@ Ask your user before changing any of these. They come from Ivan or the client wa
 
 - It uses fixed rules, not AI, so the same words always give the same result. Ivan chose this. Don't add an AI service, and don't call the tool "AI" on the site.
 - Anything the rules can't read is a "special job": the page tells the customer to call or email Cal Wire. Don't make it guess. A wrong design with no warning is worse than a special job.
+- **Temporary, on Ivan's Mac only:** in the dev server, Claude can read a sentence the rules couldn't (`dev/design-assist.mjs`). It needs `ANTHROPIC_API_KEY` in `.env.local`, which Git ignores. It's called only for words the rules didn't know, returns settings only, and stops after 50 calls per run. The built site has no trace of it: after a build, search `dist/` for `design-assist`, `Claude` and `anthropic` and expect nothing. Don't put Claude on the live site unless Ivan asks. That needs hosting, visitor limits and a privacy notice first. To remove it, follow the last section of `docs/superpowers/specs/2026-12-04-design-assist-design.md`.
 - The page doesn't list the customer's sentences. Ivan removed the "What you said" list. A special-job reason that came from words has a Remove link in the notice.
 - It shows no prices. Add them only after Cal Wire confirms a price list and says how it prices.
 - Gate types per system come from each product's PDF. The size limits in `config.js` are placeholders that only decide when a design becomes a special job.
