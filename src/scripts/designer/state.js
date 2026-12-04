@@ -74,7 +74,7 @@ export function replyLines(before, after) {
   const lines = [];
   if (changed.length) lines.push(`Updated: ${changed.join(". ")}.`);
   if (sentence.notes.length) lines.push(`Color noted for Cal Wire: ${sentence.notes.join(", ")}.`);
-  if (trouble.length) lines.push(`Special job: ${trouble.join("; ")}. Call or email Cal Wire and we’ll work through it.`);
+  if (trouble.length) lines.push(`Special job: ${trouble.join("; ")}. Call 951.371.7730 or email info@cawire.com and we’ll work through it.`);
   return lines.length ? lines : ["That matches the design already."];
 }
 

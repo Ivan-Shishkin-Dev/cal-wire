@@ -128,14 +128,14 @@ test("a reply says so when nothing changed", () => {
 test("a reply names the words that make a special job", () => {
   assert.deepEqual(reply("roomy cage 20 wide"), [
     "Updated: 20 ft wide × 10 ft deep × 8 ft high.",
-    "Special job: we didn’t understand “roomy”. Call or email Cal Wire and we’ll work through it.",
+    "Special job: we didn’t understand “roomy”. Call 951.371.7730 or email info@cawire.com and we’ll work through it.",
   ]);
 });
 
 test("a reply names a size this sentence pushed out of range", () => {
   assert.deepEqual(reply("80 feet wide"), [
     "Updated: 80 ft wide × 10 ft deep × 8 ft high.",
-    "Special job: the width is outside the sizes this tool draws. Call or email Cal Wire and we’ll work through it.",
+    "Special job: the width is outside the sizes this tool draws. Call 951.371.7730 or email info@cawire.com and we’ll work through it.",
   ]);
 });
 

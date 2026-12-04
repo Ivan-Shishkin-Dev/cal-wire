@@ -15,9 +15,11 @@ interface Props {
   image?: string;
   /** Structured data for search engines */
   data?: object | object[];
+  /** A full-screen page that brings its own header, with no site menu or footer */
+  bare?: boolean;
 }
 
-const { title, description, home = false, productSlug, noindex = false, type = "website", image, data } = Astro.props;
+const { title, description, home = false, productSlug, noindex = false, type = "website", image, data, bare = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 // Keep text such as </script> from ending the data block early.
 const json = data && JSON.stringify(data).replaceAll("<", "\\u003c");
@@ -53,6 +55,7 @@ const links = [
   <body id="top">
     <a class="sr-only rounded-lg bg-white px-4 py-3 focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50" href="#main">Skip to content</a>
 
+    {!bare && <Fragment>
     <div class="on-navy bg-navy-deep text-frost-2">
       <div class="wrap flex min-h-10 items-center justify-between gap-4 text-sm">
         <span>Keeping America Secure Since 1948</span>
@@ -82,10 +85,11 @@ const links = [
         </div>
       </div>
     </header>
+    </Fragment>}
 
     <main id="main"><slot /></main>
 
-    <footer class="on-navy bg-navy-deep text-frost-2">
+    {!bare && <footer class="on-navy bg-navy-deep text-frost-2">
       <div class="wrap grid grid-cols-2 gap-x-6 gap-y-8 py-16 lg:grid-cols-4">
         <div class="col-span-2">
           <Brand href={anchor("top")} footer />
@@ -103,18 +107,21 @@ const links = [
           <a class="transition-colors hover:text-frost" href="mailto:info@cawire.com">info@cawire.com</a>
         </div>
       </div>
-    </footer>
+    </footer>}
 
     <script>
-      const menu = document.querySelector<HTMLDetailsElement>("#menu")!;
-      const close = () => { menu.open = false; };
-      menu.querySelectorAll("a").forEach(link => link.addEventListener("click", close));
-      document.addEventListener("click", event => { if (!menu.contains(event.target as Node)) close(); });
-      menu.addEventListener("keydown", event => {
-        if (event.key !== "Escape") return;
-        close();
-        menu.querySelector("summary")!.focus();
-      });
+      // A full-screen page has no menu.
+      const menu = document.querySelector<HTMLDetailsElement>("#menu");
+      if (menu) {
+        const close = () => { menu.open = false; };
+        menu.querySelectorAll("a").forEach(link => link.addEventListener("click", close));
+        document.addEventListener("click", event => { if (!menu.contains(event.target as Node)) close(); });
+        menu.addEventListener("keydown", event => {
+          if (event.key !== "Escape") return;
+          close();
+          menu.querySelector("summary")!.focus();
+        });
+      }
     </script>
   </body>
 </html>

@@ -168,18 +168,22 @@ controls.addEventListener("change", event => {
 
 render();
 
-// Settings and sending stay folded away until asked for.
-for (const button of root.querySelectorAll("button[aria-controls]")) {
-  const panel = $("#" + button.getAttribute("aria-controls"));
-  button.addEventListener("click", () => {
-    const open = panel.hidden;
-    show(panel, open);
-    button.setAttribute("aria-expanded", String(open));
-    if (!open) return;
-    panel.scrollIntoView({ block: "nearest" });
-    panel.querySelector("input, select").focus({ preventScroll: true });
+// Settings and sending open over the page, so the chat and model keep the screen.
+for (const button of root.querySelectorAll("[data-opens]")) {
+  const dialog = $("#" + button.dataset.opens);
+  button.addEventListener("click", () => dialog.showModal());
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog || event.target.closest("[data-close]")) dialog.close();
   });
 }
+
+// Back returns to the page the customer came from. Arriving from elsewhere,
+// or by typing the address, it goes to the homepage.
+$("#back").addEventListener("click", event => {
+  if (!document.referrer.startsWith(location.origin + "/") || history.length < 2) return;
+  event.preventDefault();
+  history.back();
+});
 
 // Voice
 const mic = $("#say-mic");

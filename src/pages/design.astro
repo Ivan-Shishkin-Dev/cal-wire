@@ -18,21 +18,25 @@ const systems = Object.entries(SYSTEM_NAMES) as [keyof typeof SYSTEM_NAMES, stri
 <Base
   title="Design your cage in 3D | Cal Wire"
   description="Describe a wire mesh cage or partition, see it in 3D, and send the design to Cal Wire for pricing."
+  bare
 >
-  <section class="border-b border-ink/10 bg-raised">
-    <div class="wrap grid gap-x-6 gap-y-3 py-8 lg:grid-cols-3 lg:items-end lg:py-10">
-      <h1 class="text-section">Design your cage</h1>
-      <p class="max-w-[60ch] text-lg text-ink-2 lg:col-span-2">Describe what you need and look around the model. When it looks right, send it to Cal Wire for pricing.</p>
-    </div>
-  </section>
+  <div id="designer" class="flex h-dvh flex-col bg-white" data-titles={JSON.stringify(titles)}>
+    <header class="flex min-h-14 shrink-0 items-center gap-3 border-b border-ink/10 px-4 sm:px-6">
+      <a id="back" class="btn btn-sm -ml-2 gap-2 px-2 hover:bg-raised" href="/">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+        Back
+      </a>
+      <h1 class="mr-auto truncate font-medium max-sm:sr-only">Design your cage</h1>
+      <button class="btn btn-sm ml-auto border border-ink/20 bg-white hover:border-ink/40" type="button" data-opens="settings-dialog">Settings</button>
+      <button class="btn btn-sm btn-primary" type="button" data-opens="send-dialog">Send<span class="max-sm:hidden">&nbsp;to Cal Wire</span></button>
+    </header>
 
-  <section id="designer" class="wrap grid gap-6 py-8 lg:grid-cols-3 lg:py-10" data-titles={JSON.stringify(titles)}>
-    <div class="order-2 lg:order-1">
-      <div class="panel flex flex-col lg:sticky lg:top-22 lg:h-[min(36rem,100dvh-7rem)]">
-        <ol id="chat-log" class="flex max-h-80 flex-1 flex-col gap-3 overflow-y-auto p-5 lg:max-h-none" role="log" aria-label="Your design conversation">
+    <div class="flex min-h-0 flex-1 flex-col lg:flex-row">
+      <section class="order-2 flex min-h-0 flex-1 flex-col border-ink/10 max-lg:border-t lg:order-1 lg:w-1/3 lg:max-w-md lg:flex-none lg:border-r" aria-label="Describe your cage">
+        <ol id="chat-log" class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 sm:p-6" role="log" aria-label="Your design conversation">
           <li class="mr-auto max-w-[85%] rounded-2xl rounded-bl-md bg-raised px-4 py-2.5"><span class="sr-only">Cal Wire: </span>Describe the cage or partition you need. For example: 10 by 12 cage, 8 feet tall, sliding gate on the left.</li>
         </ol>
-        <form id="say-form" class="border-t border-ink/10 p-4">
+        <form id="say-form" class="shrink-0 border-t border-ink/10 p-4 sm:px-6">
           <label class="sr-only" for="say-input">Describe your cage</label>
           <div class="flex gap-2">
             <input id="say-input" class="field mt-0 min-w-0 flex-1" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Describe your cage" />
@@ -43,59 +47,59 @@ const systems = Object.entries(SYSTEM_NAMES) as [keyof typeof SYSTEM_NAMES, stri
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
             </button>
           </div>
-          <p id="say-note" class="mt-3 text-sm text-ink-2" hidden></p>
+          <p id="say-note" class="mt-3 text-xs text-ink-2" hidden></p>
           <p id="say-status" class="mt-3 text-sm text-ink-2 empty:hidden" role="status" aria-live="polite"></p>
+          <noscript><p class="mt-3 text-sm">This tool needs JavaScript. <a class="link" href="/#quote">Use the quote form</a> to describe your project.</p></noscript>
         </form>
-      </div>
-    </div>
+      </section>
 
-    <div class="panel order-1 lg:order-2 lg:col-span-2">
-      <figure>
-        <div class="relative aspect-[4/3] bg-page lg:aspect-[16/9]">
-          <canvas id="model-canvas" class="absolute inset-0 size-full touch-none" role="img" aria-label={summaryLines(DEFAULTS).join(". ")}></canvas>
-          <p id="model-fallback" class="absolute inset-0 grid place-items-center p-8 text-center text-ink-2" hidden>Your browser can’t show the 3D model. The summary below has your design.</p>
-        </div>
-        <figcaption class="flex flex-wrap justify-between gap-x-6 gap-y-1 border-t border-ink/10 px-6 py-3 text-sm text-ink-2">
+      <figure class="relative order-1 h-[38dvh] shrink-0 bg-page lg:order-2 lg:h-auto lg:flex-1">
+        <canvas id="model-canvas" class="absolute inset-0 size-full touch-none" role="img" aria-label={summaryLines(DEFAULTS).join(". ")}></canvas>
+        <p id="model-fallback" class="absolute inset-0 grid place-items-center p-8 text-center text-ink-2" hidden>Your browser can’t show the 3D model. Send to Cal Wire has your design.</p>
+        <figcaption class="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap justify-between gap-x-6 px-4 py-3 text-xs text-ink-2 sm:px-6 sm:text-sm">
           <span>Concept drawing. Cal Wire confirms the final layout.</span>
           <span id="model-hint">Drag to rotate</span>
         </figcaption>
       </figure>
-      <div class="border-t border-ink/10 p-6">
-        <ul id="summary" class="grid gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
-          {summaryLines(DEFAULTS).map(line => <li>{line}</li>)}
+    </div>
+
+    <dialog id="send-dialog" class="panel m-auto max-h-[calc(100dvh-2rem)] w-[min(40rem,100%-2rem)] overflow-y-auto backdrop:bg-ink/50" aria-labelledby="send-title">
+      <div class="p-5 sm:p-8">
+        <div class="flex items-start justify-between gap-4">
+          <h2 id="send-title" class="text-xl font-medium">Send your design</h2>
+        <button class="btn btn-sm shrink-0 border border-ink/20 bg-white hover:border-ink/40" type="button" data-close>Close</button>
+        </div>
+        <ul id="summary" class="mt-4 divide-y divide-ink/10 border-y border-ink/10">
+          {summaryLines(DEFAULTS).map(line => <li class="py-2.5">{line}</li>)}
         </ul>
-        <div id="special" class="mt-5 rounded-lg border-l-4 border-amber bg-raised p-4" hidden>
+        <div id="special" class="mt-4 rounded-lg border-l-4 border-amber bg-raised p-4" hidden>
           <p class="font-medium">This looks like a special job</p>
           <p class="mt-1 text-ink-2">Call <a class="link tabular-nums" href="tel:+19513717730">951.371.7730</a> or email <a class="link" href="mailto:info@cawire.com">info@cawire.com</a> and we’ll work through it with you.</p>
           <ul id="special-list" class="mt-3 list-disc pl-5 text-ink-2"></ul>
         </div>
-        <div class="mt-5 flex flex-wrap gap-3">
-          <button class="btn btn-primary" type="button" aria-expanded="false" aria-controls="send-panel">Send to Cal Wire</button>
-          <button class="btn border border-ink/20 bg-white hover:border-ink/40" type="button" aria-expanded="false" aria-controls="settings-panel">Edit settings</button>
-        </div>
-        <noscript><p class="mt-4">This tool needs JavaScript. <a class="link" href="/#quote">Use the quote form</a> to describe your project.</p></noscript>
-      </div>
-    </div>
-
-    <div id="send-panel" class="panel order-3 p-5 sm:p-8 lg:col-span-2 lg:col-start-2" hidden>
-      <h2 class="text-xl font-medium">Send your design</h2>
-      <p class="mt-2 text-ink-2">Cal Wire gets the design, the picture and what you typed.</p>
       <form id="send-form" class="mt-6 grid gap-5 sm:grid-cols-2 [&_label]:font-medium">
-        <label>Work email<input class="field" name="email" type="email" autocomplete="email" required maxlength="150" /></label>
+        <label>Work email<input class="field" name="email" type="email" autocomplete="email" autofocus required maxlength="150" /></label>
         <label>Name <span class="font-normal text-ink-2">(optional)</span><input class="field" name="name" autocomplete="name" maxlength="100" /></label>
         <div class="sm:col-span-2">
           <button class="btn btn-primary disabled:cursor-wait disabled:opacity-60" type="submit">Send design to Cal Wire</button>
           <p id="send-status" class="mt-3 wrap-anywhere text-ink-2 empty:hidden" role="status" aria-live="polite"></p>
         </div>
       </form>
-    </div>
+      </div>
+    </dialog>
 
-    <div id="settings-panel" class="panel order-4 p-5 sm:p-8 lg:col-span-2 lg:col-start-2" hidden>
-      <h2 class="text-xl font-medium">Settings</h2>
-      <p class="mt-2 text-ink-2">Change anything here and the model updates.</p>
+    <dialog id="settings-dialog" class="panel m-auto max-h-[calc(100dvh-2rem)] w-[min(40rem,100%-2rem)] overflow-y-auto backdrop:bg-ink/50" aria-labelledby="settings-title">
+      <div class="p-5 sm:p-8">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h2 id="settings-title" class="text-xl font-medium">Settings</h2>
+            <p class="mt-2 text-ink-2">Change anything here and the model updates.</p>
+          </div>
+        <button class="btn btn-sm shrink-0 border border-ink/20 bg-white hover:border-ink/40" type="button" data-close>Close</button>
+        </div>
         <form id="controls" class="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-6 [&_label]:font-medium" novalidate>
           <label class="col-span-2 sm:col-span-4">System
-            <select class="field" name="system">
+            <select class="field" name="system" autofocus>
               {systems.map(([slug, name]) => <option value={slug} selected={slug === DEFAULTS.system}>{name}, {titles[slug].toLowerCase()}</option>)}
             </select>
           </label>
@@ -134,8 +138,9 @@ const systems = Object.entries(SYSTEM_NAMES) as [keyof typeof SYSTEM_NAMES, stri
             Ceiling panels
           </label>
         </form>
-    </div>
-  </section>
+      </div>
+    </dialog>
+  </div>
 </Base>
 
 <script>

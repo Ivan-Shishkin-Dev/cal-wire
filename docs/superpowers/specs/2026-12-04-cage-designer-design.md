@@ -1,7 +1,7 @@
 # Cage designer: describe it, see it in 3D
 
 Date: December 4, 2026
-Status: approved by Ivan on December 4, 2026. The same day he had the "What you said" list removed, then asked for a simple chat on the left with the model on the right, which is how the page is laid out now.
+Status: approved by Ivan on December 4, 2026. The same day he had the "What you said" list removed, then asked for a simple full-screen page: a chat on the left, the model filling the rest, and a Back button. That is how the page is laid out now.
 
 ## Intent
 
@@ -103,7 +103,7 @@ controls ------------------------------^
 The text box works like a command line, not a standing description:
 
 - Pressing Enter, pressing "Update", or finishing a spoken sentence applies that sentence as a patch on the current design.
-- The box then clears. The sentence appears in the chat with a short reply from the fixed rules: what changed, or why it's a special job. The settings and the email form are folded behind "Edit settings" and "Send to Cal Wire". Cal Wire still receives the customer's words.
+- The box then clears. The sentence appears in the chat with a short reply from the fixed rules: what changed, or why it's a special job. The settings and the email form open as pop-ups from "Settings" and "Send to Cal Wire" in the top bar. Cal Wire still receives the customer's words.
 - Text and controls are equal. Whichever was used last wins for the setting it touched. Example: "10 by 10", then width set to 12 by hand, then "with a ceiling" gives 12 × 10 with a ceiling.
 - A special-job reason that came from words has a Remove link in the notice. Removing it drops that sentence from the request. It doesn't undo the sentence's settings.
 - "The customer's own words" in the request to Cal Wire means every sentence still in the list, in order. If they only used the controls, that part is left out.
