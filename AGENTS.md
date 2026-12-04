@@ -116,7 +116,8 @@ Ask your user before changing any of these. They come from Ivan or the client wa
 **Design tool (`/design/`)**
 
 - It uses fixed rules, not AI, so the same words always give the same result. Ivan chose this. Don't add an AI service, and don't call the tool "AI" on the site.
-- Anything the rules can't read is a "special job": the page tells the customer to call or email Cal Wire. Don't make it guess.
+- Anything the rules can't read is a "special job": the page tells the customer to call or email Cal Wire. Don't make it guess. A wrong design with no warning is worse than a special job.
+- The page doesn't list the customer's sentences. Ivan removed the "What you said" list. A special-job reason that came from words has a Remove link in the notice.
 - It shows no prices. Add them only after Cal Wire confirms a price list and says how it prices.
 - Gate types per system come from each product's PDF. The size limits in `config.js` are placeholders that only decide when a design becomes a special job.
 - The model is a concept drawing. Post spacing, gate height, and mesh size are for looks only.

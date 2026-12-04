@@ -1,7 +1,7 @@
 # Cage designer: describe it, see it in 3D
 
 Date: December 4, 2026
-Status: draft, waiting for Ivan's approval
+Status: approved by Ivan on December 4, 2026. The "What you said" list was removed the same day at his request.
 
 ## Intent
 
@@ -72,9 +72,9 @@ Desktop, two halves on the shared grid:
 +------------------------------+------------------------------+
 | Describe your cage           |                              |
 | [ text box     ] [mic][Update]|        3D model              |
-| What you said                |     (drag to rotate)         |
-|  "10 by 10 cage, 8 ft tall" x|                              |
-|  "sliding gate on the front"x|   Concept drawing, not a     |
+|                              |     (drag to rotate)         |
+|                              |                              |
+|                              |   Concept drawing, not a     |
 | What we understood           |   shop drawing               |
 |  System   [Type 101 v]       +------------------------------+
 |  Weave    [Square  v]        | Your design                  |
@@ -103,9 +103,9 @@ controls ------------------------------^
 The text box works like a command line, not a standing description:
 
 - Pressing Enter, pressing "Update", or finishing a spoken sentence applies that sentence as a patch on the current design.
-- The sentence then moves into a "What you said" list under the box, and the box clears. Each sentence in the list has a remove button.
+- The box then clears. The page doesn't list the sentences (Ivan removed the "What you said" list). They're still kept, so Cal Wire receives the customer's words.
 - Text and controls are equal. Whichever was used last wins for the setting it touched. Example: "10 by 10", then width set to 12 by hand, then "with a ceiling" gives 12 × 10 with a ceiling.
-- Removing a sentence doesn't undo its settings. It only removes the sentence, and any special-job notice tied to it, from the list.
+- A special-job reason that came from words has a Remove link in the notice. Removing it drops that sentence from the request. It doesn't undo the sentence's settings.
 - "The customer's own words" in the request to Cal Wire means every sentence still in the list, in order. If they only used the controls, that part is left out.
 
 ### What the tool covers
@@ -164,7 +164,7 @@ The design becomes a special job when any of these is true:
 `config` holds one design plus a list of special-job reasons. There is no second "last clear" design.
 
 - **Mixed sentences:** the parts the rules understand are applied. The rest is flagged. "12 by 20 with a mezzanine" sets 12 × 20 and flags "mezzanine".
-- **Reasons from words** (something not covered, or words not recognized) are tied to their sentence in the "What you said" list. They clear only when the customer removes that sentence. Changing a control doesn't clear them, so a request for lockers stays marked.
+- **Reasons from words** (something not covered, or words not recognized) are tied to their sentence. They clear only when the customer presses Remove beside the reason. Changing a control doesn't clear them, so a request for lockers stays marked.
 - **Reasons from values** (a size outside the limits, a gate wider than its wall) can come from words or controls. The controls accept the value and don't clamp it. The reason clears when the value is back in range.
 - **Model:** it draws the design with out-of-range sizes held at the nearest limit, so the customer isn't left with a blank screen. The controls, the summary, and the request to Cal Wire keep the size the customer asked for.
 - **Notice:** it replaces the price line: "This looks like a special job. Call 951.371.7730 or email info@cawire.com and we'll work through it with you." It lists each reason, quoting the customer's words.

@@ -81,7 +81,14 @@ test("detailsText marks a special job", () => {
 test("detailsText stays within 1,400 characters", () => {
   const long = Array.from({ length: 40 }, (_, i) => `sentence ${i} ` + "blah ".repeat(50));
   const text = detailsText(say(createState(), ...long));
-  assert.ok(text.length <= 1400);
+  // Forms send each line break as two characters, and the Worker counts those.
+  assert.ok(text.replace(/\n/g, "\r\n").length <= 1400);
   assert.ok(text.startsWith("Sent from the design tool."));
   assert.ok(text.includes("Type 101"));
+});
+
+test("a reason from words names its sentence, so the page can remove it", () => {
+  const s = say(createState(), "10 by 10", "I need lockers");
+  assert.equal(reasons(s)[0].sentence, s.sentences[1].id);
+  assert.deepEqual(reasons(removeSentence(s, reasons(s)[0].sentence)), []);
 });

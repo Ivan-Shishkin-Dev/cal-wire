@@ -45,31 +45,6 @@ function renderControls({ config }) {
   show(field("gateWall").closest("label"), config.gate !== "none");
 }
 
-function renderSaid({ sentences }) {
-  show($("#say-said"), sentences.length > 0);
-  $("#say-list").replaceChildren(...sentences.map(sentence => {
-    const item = document.createElement("li");
-    item.className = "flex items-start justify-between gap-4 py-3";
-    const text = document.createElement("p");
-    text.className = "wrap-anywhere";
-    text.textContent = `“${sentence.text}”`;
-    if (sentence.unclear.length) {
-      const note = document.createElement("span");
-      note.className = "block text-sm text-ink-2";
-      note.textContent = "Special job";
-      text.append(note);
-    }
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "link shrink-0 text-sm";
-    remove.textContent = "Remove";
-    remove.setAttribute("aria-label", `Remove “${sentence.text}”`);
-    remove.addEventListener("click", () => update(removeSentence(state, sentence.id)));
-    item.append(text, remove);
-    return item;
-  }));
-}
-
 function renderSummary(current) {
   const lines = summaryLines(current.config);
   $("#summary").replaceChildren(...lines.map(line => {
@@ -85,16 +60,41 @@ function renderSummary(current) {
   show($("#price-line"), why.length === 0);
   $("#special-list").replaceChildren(...why.map(reason => {
     const item = document.createElement("li");
+    item.className = "wrap-anywhere";
     item.textContent = sentenceCase(describeReason(reason));
+    // A reason that came from the customer's words goes away with those words.
+    if (reason.sentence) {
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "link ml-2 text-sm";
+      remove.textContent = "Remove";
+      remove.setAttribute("aria-label", `Remove “${reason.words}”`);
+      remove.addEventListener("click", () => {
+        update(removeSentence(state, reason.sentence));
+        sayInput.focus();
+      });
+      item.append(remove);
+    }
     return item;
   }));
 }
 
 function render() {
   renderControls(state);
-  renderSaid(state);
   renderSummary(state);
-  model?.update(state.config);
+  try {
+    model?.update(state.config);
+  } catch {
+    dropModel();
+  }
+}
+
+// A browser that can't draw the model still gets everything else.
+function dropModel() {
+  model = null;
+  show($("#model-canvas"), false);
+  show($("#model-hint"), false);
+  show($("#model-fallback"), true);
 }
 
 function update(next) {
@@ -150,7 +150,7 @@ if (speech.supported) {
 const sendForm = $("#send-form");
 const sendStatus = $("#send-status");
 const sendButton = sendForm.querySelector("button");
-const getSnapshot = () => (model ? model.snapshot() : Promise.resolve(null));
+const getSnapshot = () => (model ? model.snapshot().catch(() => null) : Promise.resolve(null));
 let sending = false;
 sendForm.addEventListener("input", () => { requestId = undefined; });
 sendForm.addEventListener("submit", async event => {
@@ -163,8 +163,9 @@ sendForm.addEventListener("submit", async event => {
     requestId ||= newRequestId();
     const { email, name } = sendForm.elements;
     const data = buildRequest({ state, titles, email: email.value, name: name.value, snapshot: await getSnapshot(), requestId });
+    // The ID stays until the design or the email changes, so pressing send
+    // again gets the same reference back and doesn't save a second request.
     const { reference } = await sendDesign(data);
-    requestId = undefined;
     sendStatus.textContent = `Cal Wire received your design. Reference: ${reference}.`;
   } catch {
     sendStatus.textContent = "We couldn’t send it. Email info@cawire.com or call 951.371.7730.";
@@ -181,7 +182,5 @@ try {
   model = createModel($("#model-canvas"), { reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches });
   model.update(state.config);
 } catch {
-  show($("#model-canvas"), false);
-  show($("#model-hint"), false);
-  show($("#model-fallback"), true);
+  dropModel();
 }

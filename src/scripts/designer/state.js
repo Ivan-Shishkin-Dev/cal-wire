@@ -36,7 +36,11 @@ export function setControl(state, field, value) {
 }
 
 // Why this design needs a person: reasons from words first, then from values.
-export const reasons = state => [...state.sentences.flatMap(sentence => sentence.unclear), ...check(state.config)];
+// A reason from words carries its sentence's ID, so the page can remove it.
+export const reasons = state => [
+  ...state.sentences.flatMap(sentence => sentence.unclear.map(reason => ({ ...reason, sentence: sentence.id }))),
+  ...check(state.config),
+];
 
 const short = words => (words.length > 60 ? words.slice(0, 59) + "…" : words);
 
@@ -61,8 +65,11 @@ export function detailsText(state) {
     said && `Customer's words: ${said}`,
   ].filter(Boolean).join("\n");
 
+  // A form sends each line break as two characters, and the Worker counts both.
+  const breaks = text => text.split("\n").length - 1;
+  const fits = text => text.length + breaks(text) <= DETAILS_LIMIT;
   let text = build(why);
-  if (text.length <= DETAILS_LIMIT) return text;
+  if (fits(text)) return text;
   if (why.length > 3) text = build([...why.slice(0, 3), `and ${why.length - 3} more`]);
-  return text.length <= DETAILS_LIMIT ? text : text.slice(0, DETAILS_LIMIT - 1) + "…";
+  return fits(text) ? text : text.slice(0, DETAILS_LIMIT - 1 - breaks(text)) + "…";
 }

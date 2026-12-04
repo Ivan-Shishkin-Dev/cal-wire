@@ -18,6 +18,12 @@ const FONT = '500 44px "Archivo Variable", Archivo, system-ui, sans-serif';
 // Each wall is built flat along its own x axis, then turned to face outward.
 const TURN = { front: 0, back: Math.PI, left: -Math.PI / 2, right: Math.PI / 2 };
 
+// Rounded corners where the browser can draw them, square ones where it can't.
+function box(pen, x, y, width, height, radius) {
+  if (pen.roundRect) pen.roundRect(x, y, width, height, radius);
+  else pen.rect(x, y, width, height);
+}
+
 function meshTexture(diamond, heavy, color, anisotropy) {
   const size = 64;
   const canvas = document.createElement("canvas");
@@ -57,7 +63,7 @@ function labelSprite(text, { muted = false } = {}) {
     pen.strokeStyle = "rgba(16, 36, 55, 0.25)";
     pen.lineWidth = 2;
     pen.beginPath();
-    pen.roundRect(1, 1, width - 2, 70, 12);
+    box(pen, 1, 1, width - 2, 70, 12);
     pen.fill();
     pen.stroke();
   }
@@ -84,7 +90,7 @@ function figureSprite() {
   pen.arc(48, 26, 22, 0, Math.PI * 2);
   pen.fill();
   pen.beginPath();
-  pen.roundRect(14, 56, 68, 232, [30, 30, 8, 8]);
+  box(pen, 14, 56, 68, 232, [30, 30, 8, 8]);
   pen.fill();
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas) }));
   sprite.scale.set(2, 6, 1);
