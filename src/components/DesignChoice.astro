@@ -1,0 +1,45 @@
+---
+const { walls, gate } = Astro.props;
+const double = gate?.startsWith("double");
+const slide = gate?.includes("sliding");
+---
+<svg viewBox="0 0 112 76" fill="none" aria-hidden="true" class="choice-art" stroke-linejoin="round" stroke-linecap="round">
+  {walls ? (
+    <g stroke="currentColor" stroke-width="2">
+      {walls > 1 && <>
+        <path d="M7 46 49 26 105 46 63 68Z" fill="currentColor" opacity=".08" stroke="none"/>
+        <path d="M7 46 49 26 105 46" opacity=".35" stroke-dasharray="3 4" />
+        <path d="M7 46V23L49 4V26Z" fill="currentColor" fill-opacity=".1"/>
+        <path d="M49 4 105 23V46L49 26Z" fill="currentColor" fill-opacity={walls === 4 ? ".06" : ".48"} />
+        <path d="M63 68V44L105 23V46Z" fill="currentColor" fill-opacity={walls === 2 ? ".48" : ".14"}/>
+        <path d="M21 17v22M35 10v22M7 34l42-19" stroke-width="1" opacity=".55"/>
+        {walls === 4 && <path d="M68 11v21M86 17v21M49 15l56 19" stroke-width="1" opacity=".55"/>}
+        {walls >= 3 && <path d="M77 37v23M91 30v23M63 56l42-22" stroke-width="1" opacity=".6"/>}
+        <path d={walls === 4 ? "M7 23 49 4 105 23 63 44" : walls === 3 ? "M7 23 49 4M105 23 63 44" : "M7 23 49 4"} class="rail" stroke-width="3.5"/>
+      </>}
+      <g transform={walls === 1 ? "translate(5 -22) scale(1.32)" : ""}>
+        <path d="M7 23 63 44V68L7 46Z" fill="var(--face)"/>
+        <path d="M21 28v24M35 34v23M49 39v23M7 35l56 21" stroke-width="1.2" opacity=".75"/>
+        <path d="M7 23 63 44" class="rail" stroke-width="3.5"/>
+      </g>
+    </g>
+  ) : (
+    <g stroke="currentColor" stroke-width="3.5">
+      <path d="M6 60V13h100v47M6 59h100M22 13v46m68-46v46M6 36h100" opacity=".45" />
+      {gate === "none" ? <path d="M39 13v46m17-46v46m17-46v46M6 25h100M6 47h100" opacity=".45"/> : <>
+        <path d="M28 59V13h56v46Z" fill="var(--face)" />
+        {slide ? <>
+          <path d="M22 7h76M31 22h50v34H31Z" class="rail" />
+          {double && <path d="M56 22v34M46 39H12m8-8-8 8 8 8" />}
+          <path d={double ? "M66 39h34m-8-8 8 8-8 8" : "M46 39h50m-8-8 8 8-8 8"}/>
+        </> : <>
+          <path d={double ? "M28 14l18 8v45l-18-8zM84 14l-18 8v45l18-8z" : "M28 14l34 9v45l-34-9z"} class="rail" fill="var(--face)"/>
+          <path d={double ? "M40 43v6m32-6v6" : "M53 42v7"} />
+        </>}
+      </>}
+    </g>
+  )}
+</svg>
+<svg class="choice-tick" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+  <circle cx="10" cy="10" r="10" fill="var(--color-amber)"/><path d="m5.5 10 3 3 6-6" fill="none" stroke="var(--color-ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,13 @@
+---
+const { id } = Astro.props;
+---
+<div class="placement" id={id}>
+  <div class="flex items-center justify-between">
+    <label for={id+"-slider"}>Gate position</label>
+    <button type="button" data-center class="link">Center gate</button>
+  </div>
+  <input id={id+"-slider"} type="range" step="any" aria-describedby={id+"-help"} />
+  <div class="gaps"><span data-left></span><span data-right></span></div>
+  <p data-travel class="setting-note" role="status"></p>
+  <span id={id+"-help"} class="sr-only">Gaps viewed from outside the wall. Arrow keys move one inch. Home and End move to either edge.</span>
+</div>

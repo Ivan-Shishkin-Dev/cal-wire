@@ -28,7 +28,7 @@ export function readAnswer(answer, config) {
   const unclear = [];
   // The reply is shown as plain text. One that names a price isn't shown.
   let reply = answer.reply.trim().slice(0, MAX_REPLY) || null;
-  if (reply?.includes("$")) reply = null;
+  if (/[$€£¥]|\b(?:usd|eur|dollars?|cents?|prices?|pricing|costs?|estimate[sd]?|budget|discounts?|cheaper|expensive|lead time|delivery date)\b|\d+\s*(?:weeks?|days?)\b/i.test(reply)) reply = null;
 
   for (const [field, allowed] of Object.entries(CHOICES)) {
     if (allowed.includes(settings[field])) patch[field] = settings[field];

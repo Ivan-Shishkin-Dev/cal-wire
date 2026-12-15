@@ -165,6 +165,21 @@ export function parseLength(text) {
 }
 
 export function parse(text, config) {
+  // A short follow-up can refer to the current cage, or explicitly to its gate.
+  // Keep the grammar narrow so a comparison inside a longer request stays intact.
+  const relative = String(text).trim().match(/^(?:please )?(?:make )?(?:(?:the |my )?(it|cage|gate|door) )?(.+?) (wider|narrower|taller|higher|shorter|deeper|shallower)(?: please)?[.!]?$/i);
+  if (relative) {
+    const [, subject, amount, change] = relative.map(value => value?.toLowerCase());
+    const delta = parseLength(amount);
+    const gate = subject === "gate" || subject === "door";
+    const axis = { wider: "width", narrower: "width", taller: "height", higher: "height", shorter: "height", deeper: "depth", shallower: "depth" }[change];
+    const key = gate ? "gateWidth" : axis;
+    const sign = ["narrower", "shorter", "shallower"].includes(change) ? -1 : 1;
+    if (delta && (!gate || (axis === "width" && config.gate !== "none")) && !(axis === "depth" && config.walls === 1)) {
+      const value = config[key] + sign * delta;
+      if (value > 0) return { patch: { [key]: value }, unclear: [], notes: [] };
+    }
+  }
   const { source, tokens } = prepare(text);
   const patch = {};
   const unclear = [];

@@ -1,0 +1,84 @@
+---
+import DesignChoice from "./DesignChoice.astro";
+import GatePosition from "./GatePosition.astro";
+import { GATE_NAMES } from "../scripts/designer/config.js";
+const layouts = [
+  [4, "Freestanding", "Four mesh walls"],
+  [3, "Against a wall", "Three mesh walls"],
+  [2, "In a corner", "Two mesh walls"],
+  [1, "Straight partition", "One mesh wall"],
+] as const;
+const sizes = [["width", "Width"], ["depth", "Depth"], ["height", "Height"], ["gateWidth", "Gate width"]];
+---
+<form id="guide" aria-label="Guided setup" hidden>
+  <div class="guide-top">
+    <div class="flex items-center justify-between text-sm">
+      <span id="step-label" class="font-medium tabular-nums"></span>
+      <button type="button" id="skip-guide" class="link">Skip to chat</button>
+    </div>
+    <div class="progress" aria-hidden="true">{[1,2,3,4].map(() => <span />)}</div>
+  </div>
+  <div class="guide-body">
+    <h2 id="step-title" tabindex="-1"></h2>
+    <p id="step-tip" class="text-ink-2"></p>
+    <div data-step="0">
+      <div id="first-message" class="composer">
+        <textarea form="say-form" id="idea" rows="2" placeholder="I need tool storage in a corner with a sliding gate…" aria-label="Describe your project" maxlength="300" enterkeyhint="send"></textarea>
+        <div class="flex items-center justify-end gap-2">
+          <button id="idea-mic" type="button" aria-label="Speak your project" aria-pressed="false" hidden></button>
+          <button id="draw-idea" type="button" class="btn btn-sm bg-ink text-white hover:bg-navy-up">Draw it
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+      <p id="idea-note" class="text-xs text-ink-2" role="status"></p>
+      <p class="or-layout">Or choose a layout</p>
+    </div>
+    <div data-step="0" class="choices">
+      {layouts.map(([walls,title,detail]) => (
+        <button type="button" data-layout={walls}>
+          <DesignChoice walls={walls} />
+          <span>{title}<small>{detail}</small></span>
+        </button>
+      ))}
+    </div>
+    <div data-step="2" class="gate-choices">
+      {Object.entries(GATE_NAMES).map(([value,label]) => <button type="button" data-gate={value}><DesignChoice gate={value} /><span>{label}</span></button>)}
+    </div>
+    {sizes.map(([field,label]) => (
+      <div class="measure" data-measure={field} data-step={field === "gateWidth" ? 2 : 1}>
+        <label for={"guide-"+field}>{label}</label>
+        <div class="stepper">
+          <button type="button" data-delta="-1" aria-label={"Decrease "+label.toLowerCase()}>−</button>
+          <div class="unit-input">
+            <input id={"guide-"+field} name={field} type="number" step="any" inputmode="decimal" aria-describedby={"help-"+field} required />
+            <span>ft</span>
+          </div>
+          <button type="button" data-delta="1" aria-label={"Increase "+label.toLowerCase()}>+</button>
+        </div>
+        <p class="measurement-note" id={"help-"+field} aria-live="polite"></p>
+      </div>
+    ))}
+    <label class="flex items-center gap-3 py-4" data-step="1" id="guide-roof">
+      <input class="size-5 accent-ink" type="checkbox" name="ceiling" /> Add ceiling panels
+    </label>
+    <label data-step="2" id="guide-wall" class="mt-4 block text-sm font-medium">Gate wall
+      <select class="field" name="gateWall"></select>
+    </label>
+    <GatePosition id="guide-position" />
+    <div data-step="3">
+      <div id="guide-summary" class="text-sm leading-6"></div>
+      <label id="guide-name" class="mt-5 block font-medium">Save under your name <span class="font-normal text-ink-2">(optional)</span>
+        <input class="field" name="profile" autocomplete="name" aria-describedby="guide-privacy" placeholder="Your name" maxlength="60" />
+      </label>
+      <p id="guide-privacy" class="mt-2 text-sm text-ink-2">Leave blank for guest mode. Anyone using this browser can open saved designs.</p>
+      <p id="guide-warning" role="status" class="mt-3 text-sm"></p>
+    </div>
+  </div>
+  <div class="guide-actions">
+    <button type="button" id="guide-prev" class="btn border border-ink/20 hover:bg-raised">Back</button>
+    <button type="submit" class="btn btn-primary flex-1 gap-3"><span id="guide-next"></span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+    </button>
+  </div>
+</form>
