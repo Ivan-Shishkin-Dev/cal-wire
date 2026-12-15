@@ -34,7 +34,15 @@ The page at `/design/` lets a customer describe a cage or partition by typing or
 
 Run `npm test` after changing the rules. The tool shows no prices until Cal Wire confirms them. Sending a design needs the Worker, so it doesn't work in the preview.
 
-**Local Claude chat.** On your own computer, Claude answers the design tool's chat: it reads each message, changes the drawing and writes a short reply. Each message costs about 2 cents of API credit. Without it, the fixed rules read the messages. It runs only inside `npm run dev` and is never part of the built site. To turn it on, sign in once with `ant auth login`, then create a file named `.env.local` in the project folder with one line, `DESIGN_ASSIST=on`. No key is stored. (A line `ANTHROPIC_API_KEY=` followed by a key also works.) Git ignores that file. To turn it off, delete the line. It stops after 50 calls each time the preview is started, and each call costs roughly 2 cents. Set a monthly spend limit in the Claude Console.
+### Run the AI demo after pulling
+
+With the project dependencies and your own Claude API access, run `npm run dev:ai` and open [the designer](http://127.0.0.1:4173/design/). It uses your existing `ant auth login` sign-in or an Anthropic API key provided locally. Git never supplies access to someone else's credits. After a design request, look for **AI response**. Simple questions about prices and gate options use local facts. The built site uses only built-in commands.
+
+Ordinary `npm run dev` uses built-in commands unless your ignored `.env.local` contains `DESIGN_ASSIST=on` or an `ANTHROPIC_API_KEY`. Keep credentials out of Git. Use sample designs for demos. The helper sends the request, current design, layout constraints and up to ten previous chat messages to Anthropic.
+
+**Budget.** Run `npm run ai:budget` to check local usage. Updated previews under one OS login share a cumulative $50 guard, across restarts and clones. It starts with the first guarded request. Each call reserves $0.50 before sending. Reported tokens replace the hold at [standard Opus 5.5 rates](https://platform.claude.com/docs/en/models/opus-5-5/overview). Unknown charges retain the hold. The preview uses built-in commands if a full hold won't fit, the ledger fails or the server reaches 50 calls. On macOS the ledger is `~/Library/Application Support/cal-wire/design-budget.sqlite`. It stores only amounts and hold status. Deleting it clears the local meter.
+
+This is a local estimate. Earlier usage, other computers, other apps and changes to provider pricing are outside this meter. For account-wide protection use [Claude Console spend limits](https://platform.claude.com/spending/spend-limits).
 
 ### Gallery
 
