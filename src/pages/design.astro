@@ -40,6 +40,16 @@ const systems = Object.entries(SYSTEM_NAMES) as [keyof typeof SYSTEM_NAMES, stri
     <div class="flex min-h-0 flex-1 flex-col lg:flex-row">
       <div class="design-sidebar order-2 flex min-h-0 flex-1 flex-col border-ink/10 max-lg:border-t lg:order-1 lg:flex-none lg:border-r">
         <DesignGuide />
+        <section id="trial" aria-label="Compare designs" hidden>
+          <div class="flex items-baseline justify-between gap-2" role="status">
+            <strong id="trial-title">Preview</strong><span id="trial-delta"></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="btn btn-sm border border-ink/20 bg-white" id="compare" type="button" aria-pressed="false">Show original</button>
+            <button class="link ml-auto" id="discard" type="button">Discard</button>
+            <button class="btn btn-sm bg-ink text-white" id="keep" type="button">Keep changes</button>
+          </div>
+        </section>
         <section id="settings-panel" aria-labelledby="settings-title" hidden>
           <div class="settings-heading">
             <h2 id="settings-title" tabindex="-1">Settings</h2>
@@ -63,9 +73,9 @@ const systems = Object.entries(SYSTEM_NAMES) as [keyof typeof SYSTEM_NAMES, stri
             </select>
           </label>
           <h3>Dimensions</h3>
-          <label>Width<input class="field" name="width" value={formatFeet(DEFAULTS.width)} autocomplete="off" /><span id="note-width" class="setting-note" aria-live="polite"></span></label>
-          <label>Depth<input class="field" name="depth" value={formatFeet(DEFAULTS.depth)} autocomplete="off" /><span id="note-depth" class="setting-note" aria-live="polite"></span></label>
-          <label>Height<input class="field" name="height" value={formatFeet(DEFAULTS.height)} autocomplete="off" /><span id="note-height" class="setting-note" aria-live="polite"></span></label>
+          <label>Width<input class="field" aria-label="Width" name="width" value={formatFeet(DEFAULTS.width)} autocomplete="off" /><span id="note-width" class="setting-note" aria-live="polite"></span></label>
+          <label>Depth<input class="field" aria-label="Depth" name="depth" value={formatFeet(DEFAULTS.depth)} autocomplete="off" /><span id="note-depth" class="setting-note" aria-live="polite"></span></label>
+          <label>Height<input class="field" aria-label="Height" name="height" value={formatFeet(DEFAULTS.height)} autocomplete="off" /><span id="note-height" class="setting-note" aria-live="polite"></span></label>
           <label class="full">Walls
             <select class="field" name="walls">
               {Object.entries(WALLS_NAMES).reverse().map(([count, name]) => <option value={count} selected={Number(count) === DEFAULTS.walls}>{name}</option>)}
@@ -75,13 +85,18 @@ const systems = Object.entries(SYSTEM_NAMES) as [keyof typeof SYSTEM_NAMES, stri
             <input class="size-5 accent-ink" type="checkbox" name="ceiling" />
             Ceiling panels
           </label>
-          <h3>Access</h3>
+          <h3 class="flex items-center justify-between">Access
+            <button type="button" id="add-gate" class="link text-sm">+ Add gate</button>
+          </h3>
+          <label class="full" hidden>Editing
+            <select class="field" id="edit-gate"></select>
+          </label>
           <label class="full">Gate
             <select class="field" name="gate">
               {["none", ...GATES[DEFAULTS.system]].map(type => <option value={type} selected={type === DEFAULTS.gate}>{GATE_NAMES[type as keyof typeof GATE_NAMES]}</option>)}
             </select>
           </label>
-          <label>Gate width<input class="field" name="gateWidth" value={formatFeet(DEFAULTS.gateWidth)} autocomplete="off" /><span id="note-gateWidth" class="setting-note" aria-live="polite"></span></label>
+          <label>Gate width<input class="field" aria-label="Gate width" name="gateWidth" value={formatFeet(DEFAULTS.gateWidth)} autocomplete="off" /><span id="note-gateWidth" class="setting-note" aria-live="polite"></span></label>
           <label>Gate wall
             <select class="field" name="gateWall">
               {WALLS[DEFAULTS.walls].map(wall => <option value={wall} selected={wall === DEFAULTS.gateWall}>{WALL_NAMES[wall as keyof typeof WALL_NAMES]}</option>)}
@@ -89,7 +104,7 @@ const systems = Object.entries(SYSTEM_NAMES) as [keyof typeof SYSTEM_NAMES, stri
           </label>
           <GatePosition id="settings-position" />
           <h3>Scale reference</h3>
-          <label>Person for scale<input class="field" name="person" value={formatFeet(DEFAULTS.person)} autocomplete="off" /><span id="note-person" class="setting-note" aria-live="polite"></span></label>
+          <label>Person for scale<input class="field" aria-label="Person for scale" name="person" value={formatFeet(DEFAULTS.person)} autocomplete="off" /><span id="note-person" class="setting-note" aria-live="polite"></span></label>
         </form>
         </section>
         <section id="conversation" class="flex min-h-0 flex-1 flex-col" aria-label="Describe your cage">
@@ -97,17 +112,26 @@ const systems = Object.entries(SYSTEM_NAMES) as [keyof typeof SYSTEM_NAMES, stri
           <button id="profile-button" class="link min-w-0 truncate" type="button" data-opens="welcome-dialog">Add your name to save this chat</button>
           <button class="link shrink-0" type="button" data-opens="reset-dialog">Reset</button>
         </div>
+        <p id="link-alert" role="alert" class="setting-note px-5 py-2" hidden></p>
         <ol id="chat-log" class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 sm:p-6" role="log" aria-label="Your design conversation">
           <li class="mr-auto max-w-[85%] rounded-2xl rounded-bl-md bg-raised px-4 py-2.5"><span class="sr-only">Cal Wire: </span><span id="intro-text">Tell me what you need to store or what you’d like to change.</span></li>
         </ol>
         <div id="starters" aria-label="Example messages">
-          <button type="button">Make it two feet wider</button>
+          <button type="button">What if we made it two feet wider?</button>
+          <button type="button">Show me how the gate opens</button>
           <button type="button">What gate types are available?</button>
           <button type="button">How much would this cost?</button>
         </div>
+        <div id="gate-tabs" class="flex shrink-0 gap-1 overflow-x-auto px-4 py-1 text-sm" role="group" aria-label="View and select a gate" hidden>
+          {[1,2,3,4].map(i => <button type="button" class="min-h-9 shrink-0 rounded-lg border border-ink/20 px-2 aria-pressed:bg-ink aria-pressed:text-white" hidden>{i}</button>)}
+        </div>
         <div class="chat-actions">
           <span id="mode" role="status"></span>
-          <button type="button" id="undo-chat" class="link" hidden>Undo edit</button>
+          <div class="flex shrink-0 gap-3">
+            <button type="button" id="stop-reply" class="link" hidden>Stop reply</button>
+            <button type="button" id="undo-chat" class="link" hidden>Undo edit</button>
+            <button type="button" id="redo-chat" class="link" hidden>Redo</button>
+          </div>
         </div>
         <form id="say-form" class="shrink-0 border-t border-ink/10 p-4 sm:px-6">
           <label class="sr-only" for="say-input">Describe your cage</label>
@@ -181,7 +205,7 @@ const systems = Object.entries(SYSTEM_NAMES) as [keyof typeof SYSTEM_NAMES, stri
     <dialog id="send-dialog" class="panel m-auto max-h-[calc(100dvh-2rem)] w-[min(40rem,100%-2rem)] overflow-y-auto backdrop:bg-ink/50" aria-labelledby="send-title">
       <div class="p-5 sm:p-8">
         <div class="flex items-start justify-between gap-4">
-          <h2 id="send-title" class="text-xl font-medium">Send your design</h2>
+          <h2 id="send-title" tabindex="-1" autofocus class="text-xl font-medium">Send your design</h2>
         <button class="btn btn-sm shrink-0 border border-ink/20 bg-white hover:border-ink/40" type="button" data-close>Close</button>
         </div>
         <p class="mt-2 text-sm text-ink-2">Cal Wire will confirm this concept and provide pricing.</p>
@@ -191,13 +215,29 @@ const systems = Object.entries(SYSTEM_NAMES) as [keyof typeof SYSTEM_NAMES, stri
         <ul id="summary" class="mt-4 divide-y divide-ink/10 border-y border-ink/10">
           {summaryLines(DEFAULTS).map(line => <li class="py-2.5">{line}</li>)}
         </ul>
+        <p id="quote-frame" class="mt-2 text-sm text-ink-2 empty:hidden"></p>
+        <p id="gate-review" class="mt-2 text-sm text-ink-2" hidden></p>
+        <section id="layout-tools" aria-label="Layout details" hidden>
+          <details class="mt-3">
+            <summary class="cursor-pointer py-2 font-medium">Wall measurements</summary>
+            <p class="text-sm text-ink-2">Gaps are measured from each end to the gate, facing the wall from outside.</p>
+            <dl id="wall-list" class="mt-2 text-sm"></dl>
+          </details>
+          <div class="flex flex-wrap items-center gap-x-5 text-sm">
+            <a class="link py-2" id="layout-copy" target="_blank" rel="noopener">Open editable copy ↗</a>
+            <button type="button" class="link py-2" id="copy-link">Copy layout link</button>
+          </div>
+          <p class="text-sm text-ink-2">Links include the layout only. {import.meta.env.DEV && "Local links work on this computer."}</p>
+          <p id="copy-feedback" role="status" class="text-sm font-medium"></p>
+          <input id="manual-link" class="field" readonly aria-label="Layout link" hidden />
+        </section>
         <div id="special" class="mt-4 rounded-lg border-l-4 border-amber bg-raised p-4" hidden>
           <p class="font-medium">This looks like a special job</p>
           <p class="mt-1 text-ink-2">Call <a class="link tabular-nums" href="tel:+19513717730">951.371.7730</a> or email <a class="link" href="mailto:info@cawire.com">info@cawire.com</a> and we’ll work through it with you.</p>
           <ul id="special-list" class="mt-3 list-disc pl-5 text-ink-2"></ul>
         </div>
       <form id="send-form" class="mt-6 grid gap-5 sm:grid-cols-2 [&_label]:font-medium">
-        <label>Work email<input class="field" name="email" type="email" autocomplete="email" autofocus required maxlength="150" /></label>
+        <label>Work email<input class="field" name="email" type="email" autocomplete="email" required maxlength="150" /></label>
         <label>Name <span class="font-normal text-ink-2">(optional)</span><input class="field" name="name" autocomplete="name" maxlength="100" /></label>
         <div class="sm:col-span-2">
           <button class="btn btn-primary disabled:cursor-wait disabled:opacity-60" type="submit" disabled={import.meta.env.DEV}>Send design to Cal Wire</button>

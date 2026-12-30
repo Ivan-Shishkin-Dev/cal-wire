@@ -39,10 +39,10 @@ export function parseStore(text) {
 }
 
 // Saves this chat and design under a name and makes it the profile in use.
-export function putProfile(store, name, { state, chat }) {
+export function putProfile(store, name, { state, chat, focus }) {
   const key = profileKey(name);
   if (!key) return store;
-  return { ...store, current: key, profiles: { ...store.profiles, [key]: { name: tidy(name), state, chat: chat.slice(-MAX_CHAT) } } };
+  return { ...store, current: key, profiles: { ...store.profiles, [key]: { name: tidy(name), state, chat: chat.slice(-MAX_CHAT), ...(focus && {focus}) } } };
 }
 
 // A saved setting is kept only when it's the right kind and an allowed value.
@@ -54,7 +54,7 @@ function restoreConfig(saved) {
     if (field in CHOICES && !CHOICES[field].includes(value)) continue;
     patch[field] = value;
   }
-  return applyPatch({ ...DEFAULTS }, patch);
+  return applyPatch({ ...DEFAULTS }, { ...patch, extraGates: saved.extraGates });
 }
 
 const wholeSentence = sentence => isObject(sentence) && Number.isInteger(sentence.id) && isText(sentence.text)
@@ -69,9 +69,14 @@ const wholeMessage = message => isObject(message) && (message.kind === "you" || 
 export function restore(saved) {
   if (!isObject(saved) || !isObject(saved.state) || !isObject(saved.state.config) || !Array.isArray(saved.state.sentences) || !Array.isArray(saved.chat)) return null;
   const sentences = saved.state.sentences.filter(wholeSentence)
-    .map(({ id, text, unclear, notes }) => ({ id, text: text.slice(0, 300), unclear: unclear.map(({ words, why }) => ({ words, why })), notes }));
+    .map(({ id, text, unclear, notes, informational }) => ({ id, ...(informational === true ? { informational:true } : {}), text: text.slice(0, 300), unclear: unclear.map(({ words, why }) => ({ words, why })), notes }));
   const chat = saved.chat.filter(wholeMessage).slice(-MAX_CHAT)
     .map(({ kind, lines, sentence }) => ({ kind, lines: lines.slice(0, 5).map(line => line.slice(0, MAX_LINE)), sentence }));
   const nextId = Math.max(0, ...sentences.map(sentence => sentence.id)) + 1;
-  return { state: { config: restoreConfig(saved.state.config), sentences, nextId }, chat };
+  const result = { state: { config: restoreConfig(saved.state.config), sentences, nextId }, chat };
+  if (isObject(saved.focus)) {
+    const {wall,gateFocused,offer} = saved.focus;
+    result.focus = { wall: CHOICES.gateWall.includes(wall) ? wall : null, gateFocused:gateFocused === true, offer:offer === true };
+  }
+  return result;
 }

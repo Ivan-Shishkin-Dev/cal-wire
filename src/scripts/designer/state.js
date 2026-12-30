@@ -1,6 +1,7 @@
 // What the customer has said and set so far, and the text Cal Wire receives.
 // Every function returns a new state. No page access, so Node can test it.
-import { DEFAULTS, applyPatch, check, summaryLines } from "./config.js";
+import { heightNote } from "./frame.js";
+import { DEFAULTS, applyPatch, resizeDesign, check, summaryLines } from "./config.js";
 import { parse, parseLength } from "./parse.js";
 
 const SENTENCE_LIMIT = 300;
@@ -17,12 +18,19 @@ export function submitSentence(state, text) {
 
 // Adds a sentence that something else has already read, in the same
 // { patch, unclear, notes } shape the fixed rules give.
-export function submitReading(state, text, { patch, unclear, notes = [] }) {
+export function submitReading(state, text, { patch, unclear, notes = [], informational = false }) {
   const said = String(text ?? "").trim().slice(0, SENTENCE_LIMIT);
   if (!said) return state;
+  const config = applyPatch(state.config, patch);
+  // Older saved conversations flagged any second gate as impossible. Keep
+  // the original wording, but retire that flag once a second gate is drawn.
+  const history = config.extraGates?.length && !state.config.extraGates?.length
+    ? state.sentences.map(sentence => ({ ...sentence, unclear: sentence.unclear.filter(reason =>
+        !(reason.why === "not-covered" && /^(?:(?:a|the) )?(?:another|second|2nd|two|2) (?:door|gate)s?(?: on (?:the )?(?:other|opposite|left|right|front|back)(?: side| wall)?)?$/i.test(reason.words))) }))
+    : state.sentences;
   return {
-    config: applyPatch(state.config, patch),
-    sentences: [...state.sentences, { id: state.nextId, text: said, unclear, notes }],
+    config,
+    sentences: [...history, { id: state.nextId, text: said, unclear, notes, ...(informational ? { informational:true } : {}) }],
     nextId: state.nextId + 1,
   };
 }
@@ -41,7 +49,7 @@ export function setControl(state, field, value) {
     if (!Number.isFinite(next)) return state;
   } else if (field === "walls") next = Number(value);
   else if (field === "ceiling") next = value === true || value === "true";
-  return { ...state, config: applyPatch(state.config, { [field]: next }) };
+  return { ...state, config: resizeDesign(state.config, { [field]: next }) };
 }
 
 // Why this design needs a person: reasons from words first, then from values.
@@ -49,15 +57,17 @@ export function setControl(state, field, value) {
 export const reasons = state => [
   ...state.sentences.flatMap(sentence => sentence.unclear.map(reason => ({ ...reason, sentence: sentence.id }))),
   ...check(state.config),
+  ...(state.config.extraGates?.length ? [{ why: "multiple-gates" }] : []),
 ];
 
 const short = words => (words.length > 60 ? words.slice(0, 59) + "…" : words);
 
 export function describeReason(reason) {
+  if (reason.why === "multiple-gates") return "Cal Wire will confirm the layout and clearances for multiple gates";
   if (reason.why === "not-covered") return `“${short(reason.words)}” isn’t something this tool draws`;
   if (reason.why === "not-offered") return `“${short(reason.words)}” isn’t listed for this system`;
   if (reason.why === "not-understood") return `we didn’t understand “${short(reason.words)}”`;
-  if (reason.why === "gate-too-wide") return "the gate is as wide as its wall";
+  if (reason.why === "gate-too-wide") return "the wall needs 1 ft beyond the gate width in this preview";
   if (reason.why === "no-such-wall") return "the gate is on a wall this layout doesn’t have";
   return `the ${FIELD_NAMES[reason.field]} is outside the sizes this tool draws`;
 }
@@ -77,14 +87,16 @@ export function replyLines(before, after) {
   return lines.length ? lines : ["That matches the design already."];
 }
 
-export function detailsText(state) {
+export function detailsText(state, link = "") {
   const why = reasons(state).map(describeReason);
   const colors = [...new Set(state.sentences.flatMap(sentence => sentence.notes))];
-  const said = state.sentences.map(sentence => `"${sentence.text}"`).join(" ");
+  const said = state.sentences.filter(sentence => !sentence.informational).map(sentence => `"${sentence.text}"`).join(" ");
   const build = listed => [
     "Sent from the design tool.",
-    listed.length && `Special job: ${listed.join("; ")}`,
+    link && "Reopen layout " + link,
     ...summaryLines(state.config),
+    heightNote(state.config),
+    listed.length && `Special job: ${listed.join("; ")}`,
     colors.length && `Color mentioned: ${colors.join(", ")}`,
     said && `Customer's words: ${said}`,
   ].filter(Boolean).join("\n");

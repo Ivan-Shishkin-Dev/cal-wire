@@ -232,3 +232,48 @@
   #designer[data-stage="2"] .guide-body { padding-block: 6px; }
   #designer .placement { padding-top: 0; }
 }
+
+/* Trial actions remain visible while the visitor refines the draft. */
+#trial {
+  padding: 12px var(--gutter);
+  background: #fff6e5;
+  border-bottom: 1px solid #e6c58d;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+#trial button { min-height: 38px; }
+#trial .btn { padding-inline: 10px; font-size: inherit; }
+#designer[data-trial] #conversation > div:first-child { display: none; }
+@media (max-width: 420px), (max-height: 600px) {
+  #trial { padding: 6px 12px; gap: 4px; font-size: 13px; }
+  #trial .btn { padding-inline: 6px; }
+}
+
+.reply-choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.reply-choices button {
+  background: white; border: 1px solid #a5b5c4; border-radius: 8px;
+  padding: 7px 10px; min-height: 38px; font-size: 14px; line-height: 1.3;
+  font-variant-numeric: tabular-nums; text-align: left;
+}
+.reply-choices button:hover { border-color: var(--color-ink); }
+#chat-log .thinking { color: var(--color-ink-2); }
+@media (prefers-reduced-motion: no-preference) {
+  #chat-log .thinking p { animation: thinking 1.1s ease-in-out infinite alternate; }
+  @keyframes thinking { to { opacity: .62; } }
+}
+@media (max-height: 740px) and (max-width: 540px) {
+  #designer #say-form { padding: 8px 12px; }
+  #designer #say-form .composer { padding: 6px 8px; }
+  #chat-log { padding: 10px 12px; gap: 8px; font-size: 14px; }
+  #designer #scope { top: 43px; }
+}
+
+.measurement-note.frame-info, .setting-note.frame-info { color: var(--color-ink-2, #45586a); }
+#wall-list > div { display: grid; grid-template-columns: minmax(8rem, 30%) 1fr; gap: 8px; padding: 8px 0; border-bottom: 1px solid #1024371a; }
+#wall-list dt { font-weight: 500; }
+#wall-list dd { font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) {
+  #wall-list > div { grid-template-columns: 1fr; gap: 2px; }
+}

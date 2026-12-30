@@ -1,6 +1,7 @@
+import { frameNote } from "./frame.js";
 import { scopeText } from "./conversation.js";
 import { placement, travelNote } from "./placement.js";
-import { GATES, LIMITS, WALL_NAMES, WALLS, applyPatch, summaryLines, wallLength } from "./config.js";
+import { gateList, gatePatch, resizeDesign, GATES, LIMITS, WALL_NAMES, WALLS, applyPatch, summaryLines, wallLength } from "./config.js";
 
 const steps = [
   ["Layout", "What do you need?", "", "Set dimensions"],
@@ -20,7 +21,7 @@ export function guidePreview(config, step) {
 }
 
 export function revise(config, patch) {
-  const next = applyPatch(config, patch);
+  const next = resizeDesign(config, patch);
   if (next.walls === 1) next.ceiling = false;
   const max = limits(next, "gateWidth")[1];
   return next.gateWidth > max ? applyPatch(next, { gateWidth: max }) : next;
@@ -47,8 +48,11 @@ export function createGuide(root, { preview, finish, cancel, hasProfile }) {
     root.dataset.stage = index;
     $("#step-label").textContent = `Step ${index + 1} of 4 · ${label}`;
     $("#step-title").textContent = index === 1 && draft.walls === 1 ? "Size your partition" : title;
-    $("#step-tip").textContent = tip;
-    $("#step-tip").hidden = !tip;
+    const multiple = draft.extraGates?.length;
+    const info = multiple && index === 0 ? "Move or remove gates in Settings to use a layout without those walls."
+      : multiple && index === 2 ? "Editing gate 1. Use Settings to edit each gate." : tip;
+    $("#step-tip").textContent = info;
+    $("#step-tip").hidden = !info;
     syncPosition(draft, index === 2);
     $("#skip-guide").textContent = canSkip && !index ? "Skip to chat" : "Cancel setup";
     $("#guide-next").textContent = action;
@@ -56,7 +60,11 @@ export function createGuide(root, { preview, finish, cancel, hasProfile }) {
     root.querySelectorAll(".progress span").forEach((bar, i) => bar.classList.toggle("active", i <= index));
     for (const part of form.querySelectorAll("[data-step]")) part.hidden = Number(part.dataset.step) !== index;
     for (const button of form.querySelectorAll("[data-layout]")) button.setAttribute("aria-pressed", Number(button.dataset.layout) === draft.walls);
+    for (const button of form.querySelectorAll("[data-layout]")) {
+      button.disabled = !!multiple && gateList(draft).some(g => !WALLS[button.dataset.layout].includes(g.gateWall));
+    }
     for (const button of form.querySelectorAll("[data-gate]")) {
+      button.disabled = !!multiple && button.dataset.gate === "none";
       button.hidden = button.dataset.gate !== "none" && !GATES[draft.system].includes(button.dataset.gate);
       button.setAttribute("aria-pressed", button.dataset.gate === draft.gate);
     }
@@ -80,10 +88,11 @@ export function createGuide(root, { preview, finish, cancel, hasProfile }) {
     if (fields.gateWall.options.length !== walls.length) {
       fields.gateWall.replaceChildren(...walls.map(wall => new Option(WALL_NAMES[wall], wall)));
     }
+    for (const option of fields.gateWall.options) option.disabled = !!draft.extraGates?.some(g => g.gateWall === option.value);
     fields.gateWall.value = draft.gateWall;
     if (index === 3) {
       const [system, size, layout, gate, ceiling, finish] = summaryLines(draft);
-      $("#guide-summary").replaceChildren(...[size, layout, gate, [system, finish, draft.ceiling && ceiling].filter(Boolean).join(" · "), scopeText(draft), travelNote(draft)].filter(Boolean).map(line => {
+      $("#guide-summary").replaceChildren(...[size, layout, gate, [system, finish, draft.ceiling && ceiling].filter(Boolean).join(" · "), scopeText(draft), frameNote(draft), gateList(draft).map(g => travelNote({...draft, ...g})).find(Boolean)].filter(Boolean).map(line => {
         const p = document.createElement("p");
         p.textContent = line;
         return p;
@@ -98,7 +107,8 @@ export function createGuide(root, { preview, finish, cancel, hasProfile }) {
     const invalid = !input.disabled && !input.validity.valid;
     if (invalid) input.setAttribute("aria-invalid", "true");
     else input.removeAttribute("aria-invalid");
-    note.textContent = invalid ? `Use ${input.min}–${input.max} ft for this preview.` : "";
+    note.classList.toggle("frame-info", !invalid && input.name === "height");
+    note.textContent = invalid ? `Use ${input.min}–${input.max} ft for this preview.` : input.name === "height" ? frameNote(draft) : "";
     return !invalid;
   }
 
@@ -156,6 +166,10 @@ export function createGuide(root, { preview, finish, cancel, hasProfile }) {
       go(0);
     },
     get config() { return draft; },
-    moveGate(gateOffset) { edit({ gateOffset }); },
+    moveGate(gateOffset, wall) {
+      const list = gateList(draft);
+      const gate = list.find(item => item.gateWall === wall);
+      if (gate) edit(gatePatch(list.map(item => item === gate ? { ...item,gateOffset } : item)));
+    },
   };
 }

@@ -26,19 +26,27 @@ To add a wire to a product page's "Choose your wire" section, add it to that pro
 
 ### Design tool
 
-The page at `/design/` lets a customer describe a cage or partition by typing or speaking, see it as a 3D model, and send it to Cal Wire. The live site uses fixed rules and no AI. Its code is in `src/scripts/designer/`:
+The page at `/design/` lets a customer describe a cage or partition by typing or speaking, see it as a 3D model, and send it to Cal Wire. The static build uses built-in commands. Free-form Claude support runs on the development server. Its code is in `src/scripts/designer/`:
 
 - `config.js`: the defaults, the size limits, and the gate types each product offers. The limits are at the top of the file. A design outside them is called a special job.
 - `parse.js`: the words the tool understands. Add a word to `FILLER` to have it ignored, or to `NOT_COVERED` to have it flagged as a special job.
-- `model.js`: the 3D drawing, made with three.js.
+- `turn.js` coordinates chat replies. `quick.js` and `explore.js` handle exact measurements, named doors, camera controls and previews. More involved requests go to the development helper when available.
+- `access.js` checks gate changes. Each mesh wall can have one opening. `options.js` compares footprints, and `feedback.js` describes actual changes.
+- `model.js` draws the cage in Three.js. `motion.js` calculates illustrative swings and sliding travel. Cal Wire must confirm clear openings, operating room and hardware.
+
+The designer previews heights from 7 through 20 ft. Taller requests entered in chat retain the requested height in the review and indicate the displayed height. Frame details are illustrative. Confirm post sections, stacked panels, hardware and quantities with Cal Wire before preparing a parts list.
+
+Open **Send to Cal Wire** to inspect the distances on both sides of each gate. **Open editable copy** and **Copy layout link** reproduce the drawing as a separate guest design. These links contain geometry and product choices only. Anyone with a link can read it. Local links require the local server. Valid layouts also include this link in the quote details, alongside the written summary. An adjusted preview outside the drawing limits has no link.
+
+To try the controls without a provider, ask “I need 150 sq ft”, choose “keep the width”, then “try the other layout”. Compare the original, keep or discard the preview, and try “add another door on the opposite wall” followed by “open both”. A preview stays out of the saved profile and quote until kept. Undo and redo cover 20 chat edits within the session. Settings and drag edits outside a preview establish a new starting point.
 
 Run `npm test` after changing the rules. The tool shows no prices until Cal Wire confirms them. Sending a design needs the Worker, so it doesn't work in the preview.
 
 ### Run the AI demo after pulling
 
-With the project dependencies and your own Claude API access, run `npm run dev:ai` and open [the designer](http://127.0.0.1:4173/design/). It uses your existing `ant auth login` sign-in or an Anthropic API key provided locally. Git never supplies access to someone else's credits. After a design request, look for **AI response**. Simple questions about prices and gate options use local facts. The built site uses only built-in commands.
+With the project dependencies and your own Claude API access, run `npm run dev:ai` and open [the designer](http://127.0.0.1:4173/design/). It uses your existing `ant auth login` sign-in or an Anthropic API key provided locally. Git never supplies access to someone else's credits. After a design request, look for **AI response**. Exact commands, measurements, gate controls and price inquiries can run locally and show **Design controls**. The built site uses only built-in commands.
 
-Ordinary `npm run dev` uses built-in commands unless your ignored `.env.local` contains `DESIGN_ASSIST=on` or an `ANTHROPIC_API_KEY`. Keep credentials out of Git. Use sample designs for demos. The helper sends the request, current design, layout constraints and up to ten previous chat messages to Anthropic.
+Ordinary `npm run dev` uses built-in commands unless your ignored `.env.local` contains `DESIGN_ASSIST=on` or an `ANTHROPIC_API_KEY`. Keep credentials out of Git. Use sample designs for demos. The helper sends the request, current design, previous or original design if available, view, visible choices, layout constraints and up to ten previous chat messages to Anthropic. It includes the opening exchange and recent messages in longer chats. Stopping a reply prevents it from changing the sketch. A request that already reached the provider can still be billed.
 
 **Budget.** Run `npm run ai:budget` to check local usage. Updated previews under one OS login share a cumulative $50 guard, across restarts and clones. It starts with the first guarded request. Each call reserves $0.50 before sending. Reported tokens replace the hold at [standard Opus 5.5 rates](https://platform.claude.com/docs/en/models/opus-5-5/overview). Unknown charges retain the hold. The preview uses built-in commands if a full hold won't fit, the ledger fails or the server reaches 50 calls. On macOS the ledger is `~/Library/Application Support/cal-wire/design-budget.sqlite`. It stores only amounts and hold status. Deleting it clears the local meter.
 

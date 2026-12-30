@@ -2,10 +2,9 @@
 // and when a design needs a person. No page access, so Node can test it.
 // All lengths are decimal feet.
 
-// Size limits. Outside these the tool says "special job"; it never shows
-// them as product facts. Height comes from the Type 202 PDF. The side and
-// gate limits are placeholders until Cal Wire confirms them.
-export const LIMITS = { height: [7, 12], side: [4, 60], gateWidth: [3, 10], person: [4, 7] };
+// Preview limits only. The walkthrough included 15 and 20 ft tall concepts.
+// Cal Wire confirms framing separately. These are not product limits.
+export const LIMITS = { height: [7, 20], side: [4, 60], gateWidth: [3, 10], person: [4, 7] };
 
 // Gate types listed in each system's PDF. "none" is always allowed.
 export const GATES = {
@@ -60,6 +59,43 @@ const hold = (value, fallback, [low, high]) => Math.min(high, Math.max(low, Numb
 // Adding 0 turns a negative zero into a plain zero.
 const heldOffset = config => hold(config.gateOffset, 0, [-gateReach(config), gateReach(config)]) + 0;
 
+// Keep the first opening in the original fields for older profiles and the guide.
+// Each additional gate has its own wall, type, opening width and center offset.
+export function gateList(config) {
+  if (config.gate === "none") return [];
+  const { gate, gateWall, gateWidth, gateOffset } = config;
+  return [{ gate, gateWall, gateWidth, gateOffset }, ...(config.extraGates ?? [])];
+}
+
+export function gatePatch(list) {
+  return { ...(list[0] ?? { gate: "none", gateOffset: 0 }), extraGates: list.slice(1) };
+}
+
+export function gateConfig(config, index) {
+  return { ...config, ...gateList(config)[index], extraGates: [] };
+}
+
+function normalizeExtras(next, drawing = false) {
+  const used = new Set([next.gateWall]);
+  const extras = [];
+  if (next.gate !== "none" && Array.isArray(next.extraGates)) {
+    for (const item of next.extraGates) {
+      if (!item || !Object.hasOwn(GATE_NAMES, item.gate) || item.gate === "none" ||
+          !Object.hasOwn(WALL_NAMES, item.gateWall) || !Number.isFinite(item.gateWidth)) continue;
+      const gateWall = item.gateWall;
+      if (used.has(gateWall) || !WALLS[next.walls].includes(gateWall)) continue;
+      used.add(gateWall);
+      const gate = GATES[next.system].includes(item.gate) ? item.gate : "swing";
+      const gateWidth = drawing ? hold(item.gateWidth, 3, [3, Math.min(10, wallLength(next, gateWall) - 1)]) : item.gateWidth;
+      const gateOffset = heldOffset({ ...next, gateWall, gateWidth, gateOffset: item.gateOffset });
+      extras.push({ gate, gateWall, gateWidth, gateOffset });
+    }
+  }
+  if (extras.length) next.extraGates = extras;
+  else delete next.extraGates;
+  return next;
+}
+
 export function applyPatch(config, patch) {
   const next = { ...config, ...patch };
   if (next.gate !== "none" && !GATES[next.system].includes(next.gate)) next.gate = "swing";
@@ -68,7 +104,26 @@ export function applyPatch(config, patch) {
   if (next.gateWall !== config.gateWall && !("gateOffset" in patch)) next.gateOffset = 0;
   next.gateOffset = heldOffset(next);
   next.person = hold(next.person, DEFAULTS.person, LIMITS.person);
-  return next;
+  return normalizeExtras(next);
+}
+
+// Keep off-center gates referenced to their nearer corner across every
+// editor. Preserve a centered gate even when its wall changes length.
+export function resizedGate(before, gate, after, width = gate.gateWidth) {
+  const reach = gateReach({ ...after, ...gate, gateWidth:width });
+  const oldReach = gateReach({ ...before, ...gate });
+  if (oldReach === reach && width === gate.gateWidth) return { ...gate };
+  const gap = oldReach - Math.abs(gate.gateOffset);
+  const gateOffset = Math.sign(gate.gateOffset) * Math.max(0,reach - gap) + 0;
+  return { ...gate, gateWidth:width, gateOffset };
+}
+
+export function resizeDesign(config, patch) {
+  if (config.gate === "none" || !["width","depth","gateWidth"].some(key => key in patch))
+    return applyPatch(config,patch);
+  const list = gateList(config).map((gate,i) =>
+    resizedGate(config,gate,{ ...config,...patch },i === 0 ? patch.gateWidth : gate.gateWidth));
+  return applyPatch(config,{ ...gatePatch(list), ...patch });
 }
 
 export function check(config) {
@@ -80,8 +135,12 @@ export function check(config) {
   if (config.gate !== "none") {
     if (!inside(config.gateWidth, LIMITS.gateWidth)) flag("gateWidth", "out-of-range");
     // A wall that's already out of range is reported once, as the wall.
-    else if (inside(wallLength(config, config.gateWall), LIMITS.side) && config.gateWidth >= wallLength(config, config.gateWall)) flag("gateWidth", "gate-too-wide");
+    else if (inside(wallLength(config, config.gateWall), LIMITS.side) && config.gateWidth > wallLength(config, config.gateWall) - 1) flag("gateWidth", "gate-too-wide");
     if (!WALLS[config.walls].includes(config.gateWall)) flag("gateWall", "no-such-wall");
+  }
+  for (const extra of config.extraGates ?? []) {
+    if (!inside(extra.gateWidth, LIMITS.gateWidth)) flag("gateWidth", "out-of-range");
+    else if (extra.gateWidth > wallLength(config, extra.gateWall) - 1) flag("gateWidth", "gate-too-wide");
   }
   return issues;
 }
@@ -91,7 +150,8 @@ export function check(config) {
 const PROBLEM_FIELDS = { width: "width", depth: "depth", height: "height", gateWidth: "gate width" };
 export function layoutFacts(config) {
   const problem = ({ field, why }) => {
-    if (why === "gate-too-wide") return "the gate is as wide as its wall or wider";
+    if (why === "gate-too-wide") return gateList(config).some(g => g.gateWidth >= wallLength(config,g.gateWall))
+      ? "the gate is as wide as its wall or wider" : "the preview needs 1 ft of wall beyond the gate width";
     if (why === "no-such-wall") return "the gate is on a wall this layout doesn't have";
     return `the ${PROBLEM_FIELDS[field]} is outside the sizes the drawing shows`;
   };
@@ -118,7 +178,7 @@ export function drawable(config) {
   next.gateWidth = hold(config.gateWidth, DEFAULTS.gateWidth, [LIMITS.gateWidth[0], widest]);
   next.gateOffset = heldOffset(next);
   next.person = hold(config.person, DEFAULTS.person, LIMITS.person);
-  return next;
+  return normalizeExtras(next, true);
 }
 
 export function formatFeet(feet) {
@@ -135,12 +195,13 @@ export function summaryLines(config) {
   const size = config.walls === 1
     ? `${formatFeet(config.width)} long × ${formatFeet(config.height)} high`
     : `${formatFeet(config.width)} wide × ${formatFeet(config.depth)} deep × ${formatFeet(config.height)} high`;
-  // A gate off center is placed by its gap to the nearer corner, seen from outside.
+  const gate = gateList(config).map(item => gateDescription({ ...config, ...item })).join(". ") || GATE_NAMES.none;
+  return [system, size, WALLS_NAMES[config.walls], gate, config.ceiling ? "With ceiling panels" : "No ceiling", FINISH_NAMES[config.finish]];
+}
+
+export function gateDescription(config) {
   const gap = gateReach(config) - Math.abs(config.gateOffset);
   const end = `${config.gateOffset < 0 ? "left" : "right"} ${config.walls === 1 ? "end" : "corner"}`;
   const where = !config.gateOffset ? "" : gap < 1 / 24 ? `, at the ${end}` : `, ${formatFeet(gap)} from the ${end}`;
-  const gate = config.gate === "none"
-    ? GATE_NAMES.none
-    : `${GATE_NAMES[config.gate]}, ${formatFeet(config.gateWidth)} wide, ${config.gateWall} wall${where}`;
-  return [system, size, WALLS_NAMES[config.walls], gate, config.ceiling ? "With ceiling panels" : "No ceiling", FINISH_NAMES[config.finish]];
+  return `${GATE_NAMES[config.gate]}, ${formatFeet(config.gateWidth)} wide, ${config.gateWall} wall${where}`;
 }

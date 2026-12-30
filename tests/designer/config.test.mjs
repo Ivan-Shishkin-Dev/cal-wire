@@ -7,7 +7,7 @@ const with_ = patch => ({ ...DEFAULTS, ...patch });
 test("defaults have no issues", () => assert.deepEqual(check(DEFAULTS), []));
 
 test("check flags sizes outside the limits", () => {
-  assert.deepEqual(check(with_({ height: 13 })), [{ field: "height", why: "out-of-range" }]);
+  assert.deepEqual(check(with_({ height: 21 })), [{ field: "height", why: "out-of-range" }]);
   assert.deepEqual(check(with_({ width: 80 })), [{ field: "width", why: "out-of-range" }]);
   assert.deepEqual(check(with_({ width: 0 })), [{ field: "width", why: "out-of-range" }]);
   assert.deepEqual(check(with_({ gateWidth: 12 })), [{ field: "gateWidth", why: "out-of-range" }]);
@@ -121,7 +121,7 @@ test("layoutFacts says what this layout allows", () => {
     gateOffsetLimit: 3.5,
     problems: [],
   });
-  const corner = layoutFacts(applyPatch(DEFAULTS, { system: "type-202", walls: 2, depth: 6, gateWall: "left", gateWidth: 8, height: 14 }));
+  const corner = layoutFacts(applyPatch(DEFAULTS, { system: "type-202", walls: 2, depth: 6, gateWall: "left", gateWidth: 8, height: 24 }));
   assert.deepEqual(corner.meshWalls, ["front", "left"]);
   assert.deepEqual(corner.gateTypes, ["swing", "double-swing", "sliding"]);
   assert.equal(corner.gateWallLength, 6);

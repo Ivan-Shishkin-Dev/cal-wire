@@ -3,15 +3,17 @@
 // claims about how Cal Wire builds a panel.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { WALLS, drawable, formatFeet, gateReach, wallLength } from "./config.js";
+import { wallFrame, postExample } from "./frame.js";
+import { travelNote } from "./placement.js";
+import { resting, leafPose } from "./motion.js";
+import { WALLS, gateList, drawable, formatFeet, gateReach, wallLength } from "./config.js";
 
 const PAGE = "#eff3f7";
 const INK = "#102437";
 const MUTED = "#5a6979";
 const AMBER = "#ffb347";
 const STEEL = { galvanized: "#8396a8", powder: "#1b1f24" };
-const POST_SPACING = 4;
-const GATE_HEIGHT = 7;
+
 const MESH_CELL = 1 / 3;
 const FONT = '500 44px "Archivo Variable", Archivo, system-ui, sans-serif';
 
@@ -131,7 +133,7 @@ export function figure(height = 6) {
   return person;
 }
 
-export function createModel(canvas, { reducedMotion = false, onGateMove, onView, onSelect } = {}) {
+export function createModel(canvas, { reducedMotion = false, onGateMove, onGatePress, onView, onSelect } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
@@ -202,7 +204,7 @@ export function createModel(canvas, { reducedMotion = false, onGateMove, onView,
   let cage = null;
   let current = null;
   // The gate's opening, so it can be picked up and slid along its wall.
-  let handle = null;
+  const handles = new Map();
   let drag = null;
   // True while the pointer is on the gate, or after a tap on it.
   let selected = false;
@@ -224,6 +226,13 @@ export function createModel(canvas, { reducedMotion = false, onGateMove, onView,
       height: !overhead,
       person: !overhead,
     };
+    // Dimension lines follow the near edges of the floor as the visitor
+    // orbits. Keep height on the projected left silhouette, never through
+    // the middle of an opening on the far wall.
+    const nearX = look.x > 1e-5 ? -1 : 1;
+    const nearZ = look.z > 1e-5 ? -1 : 1;
+    const left = new THREE.Vector3(look.z,0,-look.x).normalize();
+    const {halfWidth,front,gap,labelSize} = cage.userData.measure;
     const area = new THREE.Box3();
     for (const point of bounds) area.expandByPoint(point.clone().applyMatrix4(camera.matrixWorldInverse));
     if (!overhead) area.expandByPoint(cage.userData.foot.clone().applyMatrix4(camera.matrixWorldInverse));
@@ -232,7 +241,29 @@ export function createModel(canvas, { reducedMotion = false, onGateMove, onView,
       const axis = part.userData.axis;
       if (!axis) continue;
       part.visible = visible[axis];
+      if (axis === "width") {
+        if (part.isSprite) part.position.z = nearZ * Math.abs(part.position.z);
+        else part.scale.z = nearZ;
+      } else if (axis === "depth") {
+        if (part.isSprite) part.position.x = nearX * Math.abs(part.position.x);
+        else part.scale.x = nearX;
+      } else if (axis === "height") {
+        part.position.set(-nearZ*halfWidth,part.position.y,nearX*front);
+        part.position.addScaledVector(left,gap*.75 + (part.isSprite ? labelSize*.7 : 0));
+        if (!part.isSprite) part.rotation.y = Math.atan2(-left.z,left.x);
+      }
       if (part.visible && part.isSprite) area.expandByPoint(part.position.clone().applyMatrix4(camera.matrixWorldInverse));
+    }
+    // Allow the entire outward sweep to stay in frame, even at a corner.
+    for (const handle of handles.values()) {
+      if (handle.gate.gate.includes("sliding") || handle.fraction <= resting(handle.gate)) continue;
+      for (const part of handle.leaves) {
+        const leafWidth = handle.gate.gateWidth / handle.leaves.length;
+        for (const y of [0, handle.gateTop]) {
+          const endpoint = part.localToWorld(new THREE.Vector3(leafWidth,y,0));
+          area.expandByPoint(endpoint.applyMatrix4(camera.matrixWorldInverse));
+        }
+      }
     }
     const compact = h < 480 || w < 520;
     const top = compact ? 58 : 94;
@@ -249,11 +280,23 @@ export function createModel(canvas, { reducedMotion = false, onGateMove, onView,
     camera.bottom = cy - h * units / 2;
     camera.updateProjectionMatrix();
     const size = (compact ? 18 : 28) * units / camera.zoom;
+    const placed = [];
     for (const sprite of cage.children) {
-      if (!sprite.isSprite) continue;
+      if (!sprite.isSprite || !sprite.visible) continue;
       sprite.scale.set(size * sprite.userData.aspect, size, 1);
       // Keep the length label below the sill in straight elevations.
-      sprite.center.y = flat && sprite.userData.axis === "width" ? 1.28 : .5;
+      sprite.center.y = flat && ["width","depth"].includes(sprite.userData.axis) ? 1.28 : .5;
+      const point = sprite.position.clone().project(camera);
+      const label = { x: point.x * w / 2, y: point.y * h / 2, width: sprite.userData.aspect * (compact ? 18 : 28) };
+      const line = compact ? 18 : 28;
+      for (const previous of placed) {
+        if (Math.abs(label.x - previous.x) < (label.width + previous.width) / 2 && Math.abs(label.y - previous.y) < line) {
+          const lift = previous.y + line - label.y;
+          sprite.center.y -= lift / line;
+          label.y += lift;
+        }
+      }
+      placed.push(label);
     }
   }
   function render() {
@@ -267,10 +310,38 @@ export function createModel(canvas, { reducedMotion = false, onGateMove, onView,
     controls.update();
   }
 
+  // Orbit the real camera along the shortest arc. Interrupting with a
+  // pointer or another request leaves it exactly where the viewer saw it.
+  function lookAtDirection(target) {
+    stopMotion();
+    select(false);
+    const from = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+    const to = new THREE.Spherical().setFromVector3(target);
+    const delta = to.theta - from.theta;
+    const yaw = Math.atan2(Math.sin(delta), Math.cos(delta));
+    const pitch = to.phi - from.phi;
+    const start = performance.now();
+    const duration = reducedMotion ? 0 : Math.min(360, Math.hypot(yaw,pitch) * 165);
+    stopMotion = () => {
+      cancelAnimationFrame(animation);
+      stopMotion = () => {};
+    };
+    function tick(now) {
+      const elapsed = Math.max(0,now-start);
+      const progress = duration < 40 ? 1 : Math.min(1,elapsed/duration);
+      const t = progress * progress * (3 - 2 * progress);
+      direction.setFromSphericalCoords(1,from.phi + pitch*t,from.theta + yaw*t);
+      frame();
+      if (progress < 1) animation = requestAnimationFrame(tick);
+      else { stopMotion = () => {}; render(); }
+    }
+    tick(start);
+  }
+
   function build(config, entering) {
     const frameOnly = stage === 0;
     const group = new THREE.Group();
-    handle = null;
+    handles.clear();
     const color = STEEL[config.finish];
     const heavy = config.system === "type-333";
     const thick = heavy ? 0.26 : 0.17;
@@ -282,6 +353,12 @@ export function createModel(canvas, { reducedMotion = false, onGateMove, onView,
     const width = config.width;
     const depth = run ? 0 : config.depth;
     const height = config.height;
+    const example = postExample(height);
+    // Neutral styling for sizes without a verified example.
+    const postWidth = example ? example[0] / 12 : thick;
+    // Keep the taller silhouette above the 15 ft example without
+    // assigning an unconfirmed post size to those designs.
+    const postDepth = example ? example[1] / 12 : height > 15 ? Math.max(thick, 4/12) : thick;
 
     const box = (w, h, d, material) => {
       const part = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
@@ -289,6 +366,16 @@ export function createModel(canvas, { reducedMotion = false, onGateMove, onView,
       return part;
     };
     const place = (object, x, y, z, parent) => { object.position.set(x, y, z); parent.add(object); return object; };
+    // Batch fixed steel and foot plates per wall. Gate leaves stay separate
+    // for animation. One draw call per material even on a 60 ft wall.
+    function batch(parts, material, parent) {
+      if (!parts.length) return;
+      const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(), material, parts.length);
+      const transform = new THREE.Matrix4();
+      parts.forEach(([x,y,w,h,d],i) => mesh.setMatrixAt(i,transform.makeScale(w,h,d).setPosition(x,y,0)));
+      mesh.castShadow = true;
+      parent.add(mesh);
+    }
     // A see-through sheet of mesh from x0 to x1 and y0 to y1.
     const sheet = (x0, x1, y0, y1, parent) => {
       const w = x1 - x0;
@@ -299,7 +386,7 @@ export function createModel(canvas, { reducedMotion = false, onGateMove, onView,
       const material = new THREE.MeshBasicMaterial({ map, opacity: frameOnly ? 0.24 : 1, transparent: true, side: THREE.DoubleSide, depthWrite: false });
       place(new THREE.Mesh(new THREE.PlaneGeometry(w, h), material), (x0 + x1) / 2, (y0 + y1) / 2, 0, parent);
     };
-    const leaf = (w, h) => {
+    const leaf = (w, h, sliding) => {
       const part = new THREE.Group();
       place(box(thick, h, thick, amber), 0, h / 2, 0, part);
       place(box(thick, h, thick, amber), w, h / 2, 0, part);
@@ -308,7 +395,7 @@ export function createModel(canvas, { reducedMotion = false, onGateMove, onView,
       sheet(0, w, 0.2, h, part);
       // Give the movable edge a visible handle, even seen through the mesh.
       place(box(0.11, 0.9, 0.34, hardware), w - 0.28, 3.3, 0, part);
-      if (!config.gate.includes("sliding")) for (const y of [1, h - 1]) place(box(0.28, 0.36, 0.28, hardware), 0, y, 0, part);
+      if (!sliding) for (const y of [1, h - 1]) place(box(0.28, 0.36, 0.28, hardware), 0, y, 0, part);
       if (stage === 2) entering.push(part);
       return part;
     };
@@ -317,32 +404,21 @@ export function createModel(canvas, { reducedMotion = false, onGateMove, onView,
       const wall = new THREE.Group();
       const length = wallLength(config, name);
       const half = length / 2;
-      const gate = config.gate !== "none" && config.gateWall === name ? config : null;
+      const gate = gateList(config).find(item => item.gateWall === name);
       const gateWidth = gate ? gate.gateWidth : 0;
-      const gateTop = Math.min(height, GATE_HEIGHT);
       const middle = gate ? gate.gateOffset : 0;
-      const g0 = middle - gateWidth / 2;
-      const g1 = middle + gateWidth / 2;
-
-      const bays = Math.max(1, Math.round(length / POST_SPACING));
-      for (let i = 0; i <= bays; i++) {
-        const x = -half + (i * length) / bays;
-        if (gate && x > g0 - 0.3 && x < g1 + 0.3) continue;
-        place(box(thick, height, thick, steel), x, height / 2, 0, wall);
-        place(box(0.42, 0.075, 0.42, hardware), x, 0.04, 0, wall);
+      const { gateTop, left:g0, right:g1, spans, rails, posts, middle:railY } = wallFrame(length, height, gate);
+      const frame = [[0,height,length,thick,thick]];
+      for (const x of posts) frame.push([x,height/2,postWidth,height,postDepth]);
+      batch(posts.map(x => [x,.04,.42,.075,.42]),hardware,wall);
+      for (const [a,b] of spans) {
+        sheet(a,b,.2,height,wall);
+        if (frameOnly) place(box(b-a,thick,thick,amber),(a+b)/2,.2,0,wall);
+        else frame.push([(a+b)/2,.2,b-a,thick,thick]);
       }
-      place(box(length, thick, thick, steel), 0, height, 0, wall);
-
-      if (!gate) {
-        place(box(length, thick, thick, frameOnly ? amber : steel), 0, 0.2, 0, wall);
-        sheet(-half, half, 0.2, height, wall);
-      } else {
-        place(box(thick, height, thick, steel), g0, height / 2, 0, wall);
-        place(box(thick, height, thick, steel), g1, height / 2, 0, wall);
-        place(box(half + g0, thick, thick, steel), (-half + g0) / 2, 0.2, 0, wall);
-        place(box(half - g1, thick, thick, steel), (g1 + half) / 2, 0.2, 0, wall);
-        sheet(-half, g0, 0.2, height, wall);
-        sheet(g1, half, 0.2, height, wall);
+      for (const [a,b] of rails) frame.push([(a+b)/2,railY,b-a,thick*.7,thick*.8]);
+      batch(frame,steel,wall);
+      if (gate) {
         if (height > gateTop + 0.4) {
           place(box(gateWidth, thick, thick, steel), middle, gateTop + 0.1, 0, wall);
           sheet(g0, g1, gateTop + 0.1, height, wall);
@@ -350,21 +426,22 @@ export function createModel(canvas, { reducedMotion = false, onGateMove, onView,
 
         const sliding = gate.gate.includes("sliding");
         const double = gate.gate.startsWith("double");
-        const out = sliding ? thick * 1.6 : 0;
-        if (double) {
-          const first = place(leaf(gateWidth / 2, gateTop), g0, 0, out, wall);
-          const second = place(leaf(gateWidth / 2, gateTop), g1, 0, out, wall);
-          second.rotation.y = Math.PI;
-          if (!sliding) { first.rotation.y = -0.45; second.rotation.y = Math.PI + 0.45; }
-        } else {
-          const single = place(leaf(gateWidth, gateTop), g0, 0, out, wall);
-          if (!sliding) single.rotation.y = -0.45;
-        }
+        const out = sliding ? (postDepth + thick) / 2 + thick * .6 : 0;
+        const leaves = Array.from({length:double ? 2 : 1}, () =>
+          place(leaf(gateWidth / (double ? 2 : 1), gateTop, sliding), 0, 0, out, wall));
+        const pose = fraction => {
+          for (const [i,part] of leaves.entries()) {
+            const {x,yaw} = leafPose(gate,i,fraction);
+            part.position.x = x;
+            part.rotation.y = yaw;
+          }
+        };
+        pose(resting(gate));
         // The pointer takes hold of this sheet over the opening. It can't be
         // seen until the gate is selected, when it lights up.
         const grip = new THREE.MeshBasicMaterial({ color: AMBER, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
         // An arrow on each side shows which ways the gate can still slide.
-        const reachNow = gateReach(config);
+        const reachNow = gateReach({ ...config, ...gate });
         const mark = 0.9 + Math.max(width, depth, height) * 0.04;
         const arrows = [-1, 1].map(way => {
           const arrow = new THREE.Mesh(arrowShape, new THREE.MeshBasicMaterial({ color: AMBER, side: THREE.DoubleSide }));
@@ -372,7 +449,7 @@ export function createModel(canvas, { reducedMotion = false, onGateMove, onView,
           arrow.userData.canMove = way * middle < reachNow - 0.01;
           return place(arrow, middle + way * (gateWidth / 2 + mark * 0.75), gateTop / 2, thick * 2.4, wall);
         });
-        handle = { mesh: place(new THREE.Mesh(new THREE.PlaneGeometry(gateWidth, gateTop), grip), middle, gateTop / 2, 0, wall), wall, arrows };
+        handles.set(name, { gate, gateTop, pose, fraction:resting(gate), leaves, mesh: place(new THREE.Mesh(new THREE.PlaneGeometry(gateWidth, gateTop), grip), middle, gateTop / 2, 0, wall), wall, arrows });
         light();
         if (sliding) {
           // The track runs past the opening by the distance the gate travels.
@@ -461,7 +538,8 @@ export function createModel(canvas, { reducedMotion = false, onGateMove, onView,
     dimension("width", point(-width / 2, 0.02, front + gap), point(width / 2, 0.02, front + gap), point(0, 0, tick), formatFeet(width), point(0, 0, labelSize * 0.9));
     if (!run) dimension("depth", point(width / 2 + gap, 0.02, -depth / 2), point(width / 2 + gap, 0.02, front), point(tick, 0, 0), formatFeet(depth), point(labelSize * 1.3, 0, 0));
     const side = -width / 2 - gap * 0.6;
-    dimension("height", point(side, 0, front), point(side, height, front), point(tick, 0, 0), `Height ${formatFeet(height)}`, point(-labelSize * .5, height * .03, 0));
+    group.userData.measure = {halfWidth:width/2,front,gap,labelSize};
+    dimension("height", point(0, 0, 0), point(0, height, 0), point(tick, 0, 0), `Height ${formatFeet(height)}`, point(0, height * .03, 0));
 
     const personX = side - labelSize * 3.1;
     const person = place(figure(config.person), personX, 0, front + 0.5, group);
@@ -484,9 +562,10 @@ export function createModel(canvas, { reducedMotion = false, onGateMove, onView,
 
   // Lights the gate and shows its arrows while it's selected.
   function light() {
-    if (!handle) return;
-    handle.mesh.material.opacity = selected ? 0.28 : 0;
-    for (const arrow of handle.arrows) arrow.visible = selected && arrow.userData.canMove;
+    for (const [name, handle] of handles) {
+      handle.mesh.material.opacity = selected === name ? 0.28 : 0;
+      for (const arrow of handle.arrows) arrow.visible = selected === name && arrow.userData.canMove;
+    }
   }
   function select(on) {
     if (on === selected) return;
@@ -499,6 +578,7 @@ export function createModel(canvas, { reducedMotion = false, onGateMove, onView,
   function clear(group) {
     group.traverse(object => {
       // Every gate's arrows share one outline.
+      if (object.isInstancedMesh) object.dispose();
       if (object.geometry !== arrowShape) object.geometry?.dispose();
       const material = object.material;
       if (!material) return;
@@ -509,12 +589,40 @@ export function createModel(canvas, { reducedMotion = false, onGateMove, onView,
     scene.remove(group);
   }
 
-  function update(config, step = 3) {
+  // Motion is visual only. It is independent of the camera, and never
+  // changes the configuration, the saved design or the quote snapshot.
+  let leafAnimation;
+  function operate({action,walls}) {
+    cancelAnimationFrame(leafAnimation);
+    select(false);
+    const targets = walls.map(w => handles.get(w)).filter(Boolean);
+    const from = targets.map(handle => handle.fraction);
+    const to = action === "open" ? 1 : 0;
+    const start = performance.now();
+    const duration = reducedMotion ? 0 : 760;
+    function tick(now) {
+      const t = duration ? Math.min(1,Math.max(0,(now-start)/duration)) : 1;
+      const progress = t*t*(3-2*t);
+      for (const [i,handle] of targets.entries()) {
+        handle.fraction = from[i] + (to-from[i])*progress;
+        handle.pose(handle.fraction);
+      }
+      render();
+      if (t < 1) leafAnimation = requestAnimationFrame(tick);
+    }
+    tick(start);
+  }
+
+  let readOnly = false;
+  function update(config, step = 3, options = {}) {
+    cancelAnimationFrame(leafAnimation);
+    readOnly = !!options.readOnly;
     stopMotion();
     const changedStage = step !== stage;
     const resizeNeeded = !current || ["width", "depth", "height", "walls"].some(key => current[key] !== config[key]);
-    const faceGate = !drag && config.gate !== "none" && current && config.gateWall !== current.gateWall;
-    if (changedStage || config.gate === "none" || current?.gateWall !== config.gateWall) select(false);
+    const previous = current ? gateList(current) : [];
+    const faceGate = !options.retainAngle && !drag && current && gateList(config).find((gate, i) => previous[i]?.gateWall !== gate.gateWall);
+    if (readOnly || changedStage || config.gate === "none" || faceGate || !gateList(config).some(g => g.gateWall === selected)) select(false);
     stage = step;
     current = drawable(config);
     if (cage) {
@@ -522,13 +630,26 @@ export function createModel(canvas, { reducedMotion = false, onGateMove, onView,
       direction = camera.position.clone().sub(controls.target).normalize();
       clear(cage);
     }
+    // Keep open/closed demonstrations through a resize, unless the gate
+    // was replaced or a new track conflict prevents opening it.
+    const poses = new Map();
+    if (!changedStage && !drag && options.retainAngle && !readOnly) {
+      for (const [wall,handle] of handles) poses.set(wall,{type:handle.gate.gate,fraction:handle.fraction});
+    }
     const entering = [];
     cage = build(current, entering);
+    for (const [wall,handle] of handles) {
+      const pose = poses.get(wall);
+      if (pose?.type !== handle.gate.gate || (pose.fraction !== 0 && pose.fraction !== 1)) continue;
+      if (pose.fraction && travelNote({...current,...handle.gate})) continue;
+      handle.fraction = pose.fraction;
+      handle.pose(handle.fraction);
+    }
     scene.add(cage);
     // Sliding the gate rebuilds the cage under the pointer, so the view holds still.
     if (faceGate) {
-      direction.copy(home).applyAxisAngle(new THREE.Vector3(0, 1, 0), TURN[config.gateWall]);
-      onView?.(config.gateWall === "front" ? "3d" : "");
+      direction.copy(home).applyAxisAngle(new THREE.Vector3(0, 1, 0), TURN[faceGate.gateWall]);
+      onView?.(faceGate.gateWall === "front" ? "3d" : "");
     }
     if (!drag && (resizeNeeded || changedStage || faceGate)) frame();
     render();
@@ -543,11 +664,16 @@ export function createModel(canvas, { reducedMotion = false, onGateMove, onView,
     raycaster.setFromCamera(spot, camera);
   };
   const onGate = event => {
-    if (!handle || !onGateMove) return false;
-    // Edge-on walls (including the plan view) have no usable drag plane.
-    if (Math.abs(camera.getWorldDirection(new THREE.Vector3()).dot(new THREE.Vector3(0,0,1).transformDirection(handle.wall.matrixWorld))) < .12) return false;
+    if (readOnly || !handles.size || !onGateMove) return false;
     aim(event);
-    return raycaster.intersectObject(handle.mesh).length > 0;
+    const meshes = [];
+    for (const [name, { wall, mesh }] of handles) {
+      const normal = new THREE.Vector3(0, 0, 1).transformDirection(wall.matrixWorld);
+      if (Math.abs(raycaster.ray.direction.dot(normal)) < .12) continue;
+      mesh.userData.gateWall = name;
+      meshes.push(mesh);
+    }
+    return raycaster.intersectObjects(meshes, false)[0]?.object.userData.gateWall ?? false;
   };
   // Where the pointer's line of sight meets the gate's wall, in feet along that wall.
   const along = (event, { wallPlane, toWall }) => {
@@ -561,13 +687,14 @@ export function createModel(canvas, { reducedMotion = false, onGateMove, onView,
     // A tap on the gate selects it, and a tap anywhere else lets it go.
     select(onGate(event));
     if (!selected) return;
-    const { wall } = handle;
+    onGatePress?.(selected);
+    const { wall, gate } = handles.get(selected);
     wall.updateWorldMatrix(true, false);
     const facing = new THREE.Vector3(0, 0, 1).transformDirection(wall.matrixWorld);
     const start = { wallPlane: new THREE.Plane().setFromNormalAndCoplanarPoint(facing, wall.getWorldPosition(new THREE.Vector3())), toWall: wall.matrixWorld.clone().invert() };
     const held = along(event, start);
     if (held === null) return;
-    drag = { ...start, held: held - current.gateOffset, pointer: event.pointerId };
+    drag = { ...start, name: selected, held: held - gate.gateOffset, pointer: event.pointerId };
     // Turning is off while the gate is held, so the cage doesn't spin.
     controls.enabled = false;
     canvas.setPointerCapture(event.pointerId);
@@ -585,9 +712,11 @@ export function createModel(canvas, { reducedMotion = false, onGateMove, onView,
     const at = along(event, drag);
     if (at === null) return;
     // Half-foot steps, kept inside the wall.
-    const reach = gateReach(current);
+    const gate = handles.get(drag.name)?.gate;
+    if (!gate) return;
+    const reach = gateReach({ ...current, ...gate });
     const offset = Math.min(reach, Math.max(-reach, Math.round((at - drag.held) * 2) / 2)) + 0;
-    if (offset !== current.gateOffset) onGateMove(offset);
+    if (offset !== gate.gateOffset) onGateMove(offset, drag.name);
   }
   function release(event) {
     if (!drag || event.pointerId !== drag.pointer) return;
@@ -622,20 +751,29 @@ export function createModel(canvas, { reducedMotion = false, onGateMove, onView,
   resize();
   // Labels are drawn with the page's font, so redraw once it has loaded.
   if (document.fonts?.status === "loading") document.fonts.ready.then(() => {
-    if (current && stage === 3) update(current, stage);
+    if (current && stage === 3) update(current, stage, {readOnly,retainAngle:true});
   });
 
   return {
     update,
+    operate,
+    context() {
+      const look = camera.getWorldDirection(new THREE.Vector3());
+      const visibleWalls = WALLS[current.walls].filter(w => look.x * Math.sin(TURN[w]) + look.z * Math.cos(TURN[w]) < -.1);
+      // The worker stays at the front-left corner. It touches the left
+      // end of the front wall and the right end of the left wall.
+      const side = visibleWalls.includes("left") && !visibleWalls.includes("front");
+      return { visibleWalls, openWalls:[...handles].filter(([,h])=>h.fraction > .99).map(([w])=>w), byPerson: side ? { gateWall: "left", position: "right" } : { gateWall: "front", position: "left" } };
+    },
+    face(wall) {
+      onView?.(wall === "front" ? "3d" : "");
+      lookAtDirection(home.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), TURN[wall]));
+    },
     fit(view = "3d") {
-      stopMotion();
-      select(false);
       onView?.(view);
-      if (view === "front") direction.set(0, 0, 1);
-      else if (view === "top") direction.set(0, 1, .00001).normalize();
-      else direction.copy(home);
-      frame();
-      render();
+      if (view === "top") lookAtDirection(new THREE.Vector3(0, 1, .00001));
+      else if (Object.hasOwn(TURN,view)) lookAtDirection(new THREE.Vector3(Math.sin(TURN[view]),0,Math.cos(TURN[view])));
+      else lookAtDirection(home);
     },
     snapshot() {
       return new Promise(resolve => {
@@ -643,15 +781,23 @@ export function createModel(canvas, { reducedMotion = false, onGateMove, onView,
           // The picture Cal Wire gets shows the gate without its highlight.
           const was = selected;
           select(false);
-          render();
-          canvas.toBlob(blob => resolve(blob), "image/png");
-          select(was);
+          const fractions = new Map([...handles.values()].map(h => [h,h.fraction]));
+          try {
+            for (const h of fractions.keys()) { h.fraction = resting(h.gate); h.pose(h.fraction); }
+            render();
+            canvas.toBlob(blob => resolve(blob), "image/png");
+          } finally {
+            for (const [h,fraction] of fractions) { h.fraction = fraction; h.pose(fraction); }
+            select(was);
+            render();
+          }
         } catch {
           resolve(null);
         }
       });
     },
     dispose() {
+      cancelAnimationFrame(leafAnimation);
       stopMotion();
       observer.disconnect();
       canvas.removeEventListener("pointerdown", press, { capture: true });
